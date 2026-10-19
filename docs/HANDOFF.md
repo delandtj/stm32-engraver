@@ -588,20 +588,48 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
    ADR 0003 Decision 9 dropped the DC-005 and with it a 30 V ceiling. The
    brick is 24 V, so 30 V is fine, but check the jack's current rating
    (>= 2 A) and which pin is centre-positive.
-3. **Firmware, Frequency mode: strength drops as frequency rises - discuss
-   before changing.** In Frequency mode the pedal sets the frequency and the
-   knob sets the strength (t_on). `limit_t_on` in src/control.rs clamps
-   t_on to `duty_cap_pct / f` (35 % by default). At 20 Hz the cap is 17.5 ms
-   (above T_ON_MAX 15 ms), but at 60 Hz it is 5.8 ms, so pressing the pedal
-   further cuts the energy per hit. Jan's expectation is the other way
-   round. The options to discuss: keep the energy per hit and limit the
-   frequency instead, raise or scale the duty cap, or show on screen when the
-   cap is active. The cap protects the coil thermally (ADR 0001/0002), so
-   any change has to keep that.
-4. **Box**: measure the real GX12 socket (hole, nut AF, depth) and update
+3. **Firmware, Frequency mode: strength drops as frequency rises.** In
+   Frequency mode the pedal sets the frequency and the knob sets the
+   strength (t_on). `limit_t_on` in src/control.rs clamps t_on to
+   `duty_cap_pct / f` (35 % by default). At 100 % strength (15 ms) the cap
+   bites above ~23 Hz, so pressing the pedal further cuts the energy per
+   hit. Strength mode has the mirror case: at a high knob frequency the top
+   of the pedal travel is dead.
+   Discussed 2026-10-19:
+   - Decided: the duty cap stays a user menu setting (5-100 %, default 35 %).
+     The user matches it to their coil's duty rating; not ours to decide.
+   - Decided: the strength the user set is never cut. Limit the frequency
+     instead: f_limit = min(f_max_hz, duty_cap / t_on, 1 / (t_on + t_off_min)).
+     The last term is plunger return time: a 15 ms pulse at 60 Hz leaves
+     1.7 ms to return, which cannot work whatever the cap says.
+   - Open: (a) spread the pedal over 1 Hz .. f_limit and show "max NN Hz" on
+     the run screen (recommended), or keep a fixed Hz per pedal position and
+     stop at f_limit (dead travel at the top, limit marked on screen). In
+     Strength mode the same choice applies to 0 .. the highest allowed
+     strength. (b) t_off_min: ~5 ms constant until measured on the bench, or
+     a menu item next to the duty cap.
+4. **Firmware, coil-resistance check (after the first firing test).** The
+   board handles a hard short: the 0.8 A comparator trips TIM1 break in
+   hardware within a timer clock, latched until the foot lifts (strike.rs),
+   with the PTC (rev 1) / TPS26602 (rev 2) behind it. Consider locking out
+   until power-off after ~3 trips in a row instead of re-arming each time.
+   Not covered: shorted turns, the realistic overheating failure. R drops
+   (141 -> 100 ohm = 240 mA), stays far below the 0.8 A trip, and the coil
+   runs hotter (5.8 W instead of 4.1 W while on) and shorts further.
+   `coil_ma` is measured (analog.rs, I_SENSE, saturates ~300 mA) but never
+   used. Plan: sample the current near the end of each pulse (ADC triggered
+   from TIM1, not the 200 Hz average), R = VIN / I, compare against a
+   per-handpiece baseline (learned on first use or a "calibrate" menu item);
+   warn or stop at a 15-20 % drop. The same reading gives coil temperature
+   without an NTC (copper +0.39 %/C, opposite direction to a short) and an
+   open-coil / broken-wire detection (no current during a pulse). Depends on
+   the coil inductance (open item 2): if L/R is long against short pulses the
+   current never settles and only long pulses can be measured. The first
+   firing test answers that.
+5. **Box**: measure the real GX12 socket (hole, nut AF, depth) and update
    the Params sheet. Print the tray first, then the cover; check the display
    latch and the encoder two-nut fit on the print.
-5. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
+6. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
    board, before any of them sees a brick.
-6. **Rev 2 order** when the above settles: the fab set on `master` is
+7. **Rev 2 order** when the above settles: the fab set on `master` is
    current (TPS26602 is a JLC extended part, about USD 2.3).
