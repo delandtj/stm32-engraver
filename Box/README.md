@@ -41,6 +41,9 @@ relieved over them), FPC_RELIEF at the far end. DISP_T is a formula
 
 Cells most likely to change after measuring: DISP_ACTIVE, ENC_BUSH,
 GX12_D, GX12_NUT, GX12_DEPTH (both sockets).
+Display rails: RAIL_SKIP keeps the lower end of the rails open so the
+module can be lined up with them in front of the front wall (the macro
+prints the slide-in run and its margin; keep the margin above 0).
 Display latch: LATCH_T, LATCH_L, LATCH_W, LATCH_HOOK, LATCH_DX, LATCH_SLIT
 (the macro prints the tongue bending strain; keep it under about 2 % for PLA,
 3 % for PETG). Cable entry: CABLE_Z, TIE_LEN, TIE_SLOT_W/H, COL_RL_DY.

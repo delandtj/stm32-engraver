@@ -92,6 +92,7 @@ DEFAULTS = [
     ("KICAD_Y0", 50.0, "KiCad y of board rear edge"),
     ("DISP_KX", 80.0, "KiCad x of display module centre (J401)"),
     ("DISP_Y0", 0.0, "module lower end, mm behind board front edge (plan)"),
+    ("RAIL_SKIP", 18.0, "rails start this far up the slope from the module lower end (slide-in run)"),
     ("RAIL_W", 2.0, "rail leg width"),
     ("RAIL_LIP_T", 1.2, "rail lip thickness at its tip"),
     ("LIP_ANGLE", 60.0, "rail lip underside slope from horizontal in print orientation, deg"),
@@ -370,11 +371,18 @@ def build(p):
     lip_rise = (p["DISP_LIP"]) * math.tan(math.radians(p["LIP_ANGLE"]))
     rail_z0 = -(slot_h + lip_rise + p["RAIL_LIP_T"])
     rc = p["RAIL_CLR"]
+    # The rails stop short of the module lower end: the module enters them
+    # flat, so the whole module length must fit between the rail mouth and the
+    # front wall inner face, measured along the slope.
+    r0 = p["RAIL_SKIP"]
+    g["slide_run"] = (y_l - WALL) / math.cos(math.radians(p["TILT"])) + r0
+    g["slide_margin"] = g["slide_run"] - p["DISP_L"] - rc
+    g["disp_l"] = p["DISP_L"]
     holder = []
     for s in (-1, 1):
         a = dcx + s * (hw + rc)
         b = dcx + s * (hw + rc + p["RAIL_W"])
-        holder.append(box(min(a, b), max(a, b), 0, p["DISP_L"] + rc, rail_z0, 0.5))
+        holder.append(box(min(a, b), max(a, b), r0, p["DISP_L"] + rc, rail_z0, 0.5))
         # one straight slope through the PCB edge point (xe, -slot_h); outside
         # the module it continues up into the leg, so no flat strip is left
         xl = dcx + s * (hw + rc + 0.5)     # inside the leg
@@ -383,7 +391,8 @@ def build(p):
         zl = -slot_h + (rc + 0.5) * tl
         prof = Part.makePolygon([V(xl, 0, zl), V(xt, 0, -slot_h - lip_rise),
                                  V(xt, 0, rail_z0), V(xl, 0, rail_z0), V(xl, 0, zl)])
-        holder.append(Part.Face(prof).extrude(V(0, p["DISP_L"] + rc, 0)))
+        prof.translate(V(0, r0, 0))
+        holder.append(Part.Face(prof).extrude(V(0, p["DISP_L"] + rc - r0, 0)))
     ow = hw + rc + p["RAIL_W"]
     estop = box(dcx - ow, dcx + ow, p["DISP_L"] + rc, p["DISP_L"] + rc + 2.0, rail_z0, 0.5)
     fr = p["FPC_RELIEF"]
@@ -558,6 +567,8 @@ def report(g):
     for nm, (d_, w_, nr) in g["td"].items():
         print("%s teardrop: flat %.1f mm below axis, flat width %.1f mm, nut inscribed radius %.1f"
               % (nm, d_, w_, nr))
+    print("Display slide-in run: %.1f mm for a %.1f mm module (margin %.1f, keep it > 0)"
+          % (g["slide_run"], g["disp_l"], g["slide_margin"]))
     print("Latch tongue bending strain at full deflection: %.2f %%" % (100 * g["latch_strain"]))
     pairs = [("Cover", "PCB"), ("Cover", "PartsEnvelope"), ("DisplayModule", "PCB"),
              ("DisplayModule", "PartsEnvelope"), ("EncoderKeepout", "PCB"),

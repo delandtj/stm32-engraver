@@ -95,6 +95,15 @@ model is driven from a spreadsheet with exactly these names.
   `DISP_LIP` over the glass edge (inside the black border, outside the active area).
 - The window in the top is the active area plus 0.5 mm per side, chamfered 45 deg on
   the outside so the screen reads at an angle.
+- The rails do not run the full module length: they start `RAIL_SKIP` (18 mm) up
+  the slope from the module's lower end and run to the end stop. The module enters
+  the rails flat, so its whole length must fit between the rail mouth and the front
+  wall inner face, measured along the slope. With full-length rails that run is
+  only about 26 mm (FRONT_BAY at 15 deg) against a 39 mm module, and the first
+  printed cover (2026-10-19) could not take the display. With RAIL_SKIP 18 the run
+  is 43.9 mm (4.7 mm margin; the macro prints it). The lower 18 mm of the module,
+  the header end, is not held by rail lips; the snap tongues stop it sliding back,
+  and the remaining 21 mm of rail holds it flat.
 - The module slides in from the lower (front) end, glass first, header last, until
   it hits an end stop at the upper end. The header end faces J401, so the 7-way
   loom is short. Two snap tongues cut from the top skin in front of the open rail
@@ -146,6 +155,7 @@ model is driven from a spreadsheet with exactly these names.
 | DISP_T | 3.1 mm (1.2 PCB + 1.9 LCD_T) | measured 2026-10-19 |
 | DISP_ACTIVE | 23.4 x 23.4 mm, 6.22 mm from header edge | vendor drawing |
 | DISP_LIP | 1.7 mm from the PCB long edge | active area starts at 2.05 |
+| RAIL_SKIP | 18 mm | slide-in run past the front wall, 2026-10-19 |
 | ENC_BUSH | 7.8 mm, 6 mm long | measured 2026-10-19 |
 | ENC_PANEL | 2.0 mm | bushing length minus two 2 mm nuts |
 
