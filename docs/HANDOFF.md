@@ -626,10 +626,31 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
    the coil inductance (open item 2): if L/R is long against short pulses the
    current never settles and only long pulses can be measured. The first
    firing test answers that.
-5. **Box**: measure the real GX12 socket (hole, nut AF, depth) and update
+5. **Firmware option, PWM within the pulse: 12 V coils and peak-and-hold
+   (after the first firing test).** Chop the gate during t_on at >= 16 kHz
+   with duty = V_coil / VIN; the coil inductance averages it, so a 12 V
+   coil on the 24 V brick sees 12 V: ~0.33 A for a 36 ohm coil, its rated
+   power, under the 0.8 A trip and within the shunt rating. This answers
+   the objections in "12 V coils (b)" above without hardware changes.
+   Needs slow decay while chopping (decay P-FET on, SS110 freewheels; via
+   the TVS the current would collapse every cycle and heat the TVS), then
+   fast decay at pulse end for a crisp release. Peak-and-hold: full VIN for
+   the first 1-2 ms (faster current rise = harder hit), then the hold duty;
+   the full-VIN phase must end before the current reaches the 0.8 A trip.
+   Firmware: TIM1 from one-pulse to PWM with the repetition counter (8 bit:
+   255 cycles = 15 ms at ~17 kHz; 20 kHz needs DMA or a restart), so the
+   hardware still ends the pulse; decay P-FET switched per pulse; a "coil
+   voltage" menu setting (12 / 24 V) - duty from measured VIN also replaces
+   the pulse-lengthening supply compensation. I_SENSE saturates ~0.3 A, at
+   a 12 V coil's current: reading only, not protection (rev 2: R210 10k ->
+   6.8k). Depends on the coil inductance (open item 2; L/R must be long
+   against the ~60 us chop period) and on the decay P-FET working on
+   hardware (not yet exercised). Also the cheapest way to try harder drive
+   for the ADR 0001 punch question.
+6. **Box**: measure the real GX12 socket (hole, nut AF, depth) and update
    the Params sheet. Print the tray first, then the cover; check the display
    latch and the encoder two-nut fit on the print.
-6. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
+7. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
    board, before any of them sees a brick.
-7. **Rev 2 order** when the above settles: the fab set on `master` is
+8. **Rev 2 order** when the above settles: the fab set on `master` is
    current (TPS26602 is a JLC extended part, about USD 2.3).
