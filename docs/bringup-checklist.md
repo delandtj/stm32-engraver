@@ -148,10 +148,9 @@ Reversed handpiece loom = 24 V on the NTC input; reversed display loom =
       0.9 A), `--features bench` (20 x 3 ms): PB12 OC_TRIP goes high, pulses
       are cut, "overcurrent" latched on the screen, clears on pedal release
 - [ ] C5 Pedal unplug: with the box socket wired per HANDOFF.md (100k TIP to
-      SLV at the socket), unplug the pedal and measure J402 pad 1 TIP. R407
-      on the board is a 100k pull-up to +3V3, so this reads about 1.65 V, not
-      0 V, and ring stays at 3V3 so the firmware still thinks the pedal is
-      present. Expected to FAIL until the pedal wiring is changed.
+      SLV at the socket) and R407 lifted (decided 2026-11-04), unplug the
+      pedal and measure J402 pad 1 TIP: expect 0 V. With R407 still fitted
+      it reads about 1.65 V (half pedal) - FAIL, do not fire.
 - [ ] C6 Reverse polarity: PSU reversed on J101, 20 V, 50 mA limit, 2 s: no
       current, board fine afterwards (Q101)
 - [ ] C7 Measure coil inductance (current rise on the scope across R204)

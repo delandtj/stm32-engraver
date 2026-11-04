@@ -548,6 +548,30 @@ Decisions still open (ADR "Open Questions"):
   Measure on the first sample before buying the rest: pot value (5k-50k is
   fine; 10k is typical), pinout (not standardised between brands), smooth
   sweep, and that the switch closes near the start of the travel.
+
+  R407 is removed (decided 2026-11-04). It is a 100k pull-up from TIP to
+  +3V3; against the 100k TIP-SLV at the socket it holds an unplugged TIP at
+  about 1.65 V, which the firmware reads as half pedal and fires. With R407
+  gone the socket 100k holds TIP at 0 V. Ordered boards: lift R407 by hand.
+  Rev 2: drop it from io.kicad_sch and the BOM. The alternative (~4.7k
+  TIP-SLV at the socket, R407 kept) was rejected: it loads the wiper and
+  bends the pedal curve.
+
+  Candidate second sample (2026-11-04): a sewing machine foot controller,
+  "ES01FC" (sold for Singer SC220 / 6160 / 6180 / 5400 / XL-400), label
+  DC 15V MAX. 3mA - a low-voltage signal pedal, not a mains rheostat. No
+  published pinout or values found. Likely a 2-wire variable resistance,
+  open released and falling as pressed. If so, wire it between 3 RING
+  (3V3 via 1k) and 1 TIP, keep the 100k TIP-SLV and R407 removed:
+  TIP = 3.3 V * 100k / (101k + R_pedal). Released or unplugged reads 0 V
+  (fail safe without a switch); the curve is non-linear and wants a
+  firmware lookup table. Never wire it between TIP and SLV with a pull-up -
+  released and unplugged would then read full power. Measure first: wire
+  count; resistance per pair at released, first movement, half and full
+  travel; smooth or stepped. Accept if released is open or > ~1M and full is
+  < ~20k; if full stays >= ~50k, re-pick the socket resistor to match; a
+  3-wire pot wires like the TIG pedal (no interlock); stepped or powered
+  electronics inside: reject.
 - **A manufacturer STEP for J301 (new, 2026-10-01, blocks the enclosure).**
   KiCad 10 ships no 3D model anywhere for the HRO TYPE-C-31-M-12 and nothing
   in the library is the right shape to stand in, so the part is invisible in
@@ -578,8 +602,8 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
 1. **Bring-up, continued** (docs/bringup-checklist.md): 24 V on VIN from the
    bench PSU (board 1 has no fuse - current limit 200 mA, max ~500 mA when
    firing), VIN reading against the PSU, pedal, NTC, then firing into the
-   handpiece. Decide the open R407 pedal safety finding (remove R407 per
-   board, or ~4.7k TIP-SLV at the socket) before trusting the pedal.
+   handpiece. Lift R407 (decided 2026-11-04, see "Pedal" under Open items)
+   before trusting the pedal.
 2. **Power input: DC-005 jack.** J101 is two wire holes (pad 1 GND, pad 2
    +24V). Prepare for a DC-005 female 5.5 x 2.1 mm barrel jack instead. Decide
    between a panel-mount jack in the box rear wall wired into J101 (no board
