@@ -3120,7 +3120,7 @@
 				)
 			)
 		)
-		(property "Value" "Pedal pads 1x4"
+		(property "Value" "Pedal header 1x4"
 			(at 71.11999999999999 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3153,6 +3153,28 @@
 			)
 		)
 		(property "Description" ""
+			(at 73.66 127.0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C32713270"
+			(at 73.66 127.0 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x4P ZZ"
 			(at 73.66 127.0 0)
 			(hide yes)
 			(show_name no)
@@ -3205,7 +3227,7 @@
 				)
 			)
 		)
-		(property "Value" "LCD pads 1x7"
+		(property "Value" "LCD header 1x7"
 			(at 71.12 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3238,6 +3260,28 @@
 			)
 		)
 		(property "Description" ""
+			(at 73.66 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C32713273"
+			(at 73.66 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x7P ZZ"
 			(at 73.66 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4678,7 +4722,7 @@
 				)
 			)
 		)
-		(property "Value" "Encoder pads 1x4"
+		(property "Value" "Encoder header 1x4"
 			(at 158.75 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4711,6 +4755,28 @@
 			)
 		)
 		(property "Description" ""
+			(at 149.86 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C32713270"
+			(at 149.86 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x4P ZZ"
 			(at 149.86 63.5 0)
 			(hide yes)
 			(show_name no)

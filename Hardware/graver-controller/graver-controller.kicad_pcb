@@ -3149,7 +3149,7 @@
 				)
 			)
 		)
-		(property "Value" "Encoder pads 1x4"
+		(property "Value" "Encoder header 1x4"
 			(at 0 10 90)
 			(layer "F.Fab")
 			(uuid "cbc2e9de-5e1c-4784-9870-1b2c19423a11")
@@ -3190,6 +3190,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C32713270"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "0a4d04d9-df6d-4842-a634-f4a333993f47")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x4P ZZ"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "5b1a60d4-092d-4cb2-baa8-1dbfc97f0e90")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -7891,7 +7915,7 @@
 				)
 			)
 		)
-		(property "Value" "Pedal pads 1x4"
+		(property "Value" "Pedal header 1x4"
 			(at 0 10 90)
 			(layer "F.Fab")
 			(uuid "04885af8-c208-4556-81d5-5f7cd0bc61a7")
@@ -7932,6 +7956,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C32713270"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "72ef7994-a5c3-4f97-94f5-e72181e4c289")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x4P ZZ"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "55330ffa-007d-40f4-b4d2-1fe8e21eed16")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -8314,7 +8362,7 @@
 				)
 			)
 		)
-		(property "Value" "LCD pads 1x7"
+		(property "Value" "LCD header 1x7"
 			(at 0 17.62 90)
 			(layer "F.Fab")
 			(uuid "36436b15-d57a-4609-9656-cf6e54d90736")
@@ -8355,6 +8403,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C32713273"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "814bead0-d091-4b2b-b26c-92cc4ffd4e50")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x7P ZZ"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "c908c3d2-3e97-4bd1-8f34-ea8d67c55b7d")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)
@@ -12052,7 +12124,7 @@
 				)
 			)
 		)
-		(property "Value" "Handpiece pads 1x4"
+		(property "Value" "Handpiece header 1x4"
 			(at 0 10 90)
 			(layer "F.Fab")
 			(uuid "146ecdbe-0c01-4aae-a8d4-e4ed450f4e21")
@@ -12093,6 +12165,30 @@
 			(effects
 				(font
 					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C32713270"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "77c815ea-7668-4c76-a7ec-822aefc5fe02")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x4P ZZ"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "65256f17-fbe9-4fb3-a43d-6459c23346b0")
+			(effects
+				(font
+					(size 1.27 1.27)
 					(thickness 0.15)
 				)
 			)

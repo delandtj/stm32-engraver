@@ -38,7 +38,8 @@ not 12 V.
 - [ ] U301 QFN48: no bridges, no tombstoned decoupling caps around it
 - [ ] J301 USB-C: 16 SMD pins without bridges, 4 shell tabs soldered through
 - [ ] C101 470 uF is fitted, + to VIN (polarity stripe = pin 2 = GND)
-- [ ] J302 SWD header is fitted (it was a THT line item)
+- [ ] J302 SWD header is fitted (it was a THT line item); rev 2: also the
+      pin headers J201, J401, J402, J403, straight and on the top side
 - [ ] D102, D202 (TVS), D101, D203 (zener), D103, D105, D201: band matches silk
 - [ ] Q101, Q201, U101 (HSOP-8, exposed pad), U201, U202 seated, pin 1 correct
 - [ ] Y301 crystal, F101 fuse present

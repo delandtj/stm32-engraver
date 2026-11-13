@@ -32,7 +32,24 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
   header), then relink and `krt-reroute --keep NTC +3V3`. R218 sits on the
   old NTC track at 45 deg, R217 moved next to J201, D204 below C207.
   DRC 0 errors / 0 unconnected / 0 parity / 0 warnings, check.py 0 FAIL.
-  Both fab sets regenerated (fab/ 27 of 27 rotations agree; fab-pcbway/).
+  Both fab sets regenerated (fab/ 31 of 31 rotations agree with the
+  headers in; fab-pcbway/).
+- Pin headers (same day, Jan's decision): J201, J402, J403 (1x4, HX
+  PZ2.54-1x4P ZZ, C32713270) and J401 (1x7, HX PZ2.54-1x7P ZZ, C32713273)
+  are now assembled parts on the top side, like J302. This reverses the
+  "solder the looms" half of ADR 0003 Decision 9 for rev 2; J101 (24 V in)
+  stays two wire holes, its 5.4 mm pitch takes no header. No copper
+  changed. Not yet checked or decided:
+  - Box: nothing in Box/build_enclosure.py models the headers. A header
+    is 8.5 mm tall and about 14 mm with a Dupont housing on it. Rough
+    numbers from the Params sheet: the rear pedal GX12 socket sits about
+    12-14 mm above the board right over J201 / J402 (no margin), the
+    display header and the encoder body leave only a few mm over J401 /
+    J403. Add check bodies before printing.
+  - Mix-ups: J201, J402 and J403 are three identical unkeyed 1x4 rows. A
+    handpiece plug on J402 or J403, or any plug turned round, puts 24 V
+    (J201 pin 1) on a logic pin; only the NTC input is protected. Keyed
+    housings, or different pin counts, would stop that.
 - pcbkit da29f15 and KRT v0.24.0+ (4e4a8fb3) since this session. KRT now
   has solder-mask keep-outs on by default; only the small reroute above has
   been run on it.

@@ -48,6 +48,7 @@ MAKERS = [
     (r'LBAT54S',          'LRC',                'equivalent OK: any BAT54S, SOT-23 (dual series Schottky, 30 V)'),
     (r'TYPE-C-31-M-12',   'Korean Hroparts Elec', 'EXACT: footprint is drawn for this connector'),
     (r'PZ254V',           'XFCN',               'equivalent OK: 1x5 2.54 mm vertical pin header'),
+    (r'HX PZ2\.54',       'HX (Hanxia)',        'equivalent OK: 2.54 mm vertical pin header, same pin count, 6 mm mating pin'),
     (r'FXL0630',          'Changjiang Microelectronics (cjiang)', 'EXACT or ask first: 33 uH 6.6 x 7.0 mm, footprint specific'),
     (r'TS-1187A',         'XKB Connection',     'EXACT or ask first: footprint specific'),
     (r'X322525',          'YXC',                'equivalent OK: 25 MHz, 10 pF load, 3225 4-pad'),
@@ -185,8 +186,9 @@ PCB order form
 Assembly
   Sides               top side only
   Parts               %(np)d placements, %(nl)d BOM lines: %(smd)d SMD, %(tht)d through-hole
-  Through-hole        C101 (470 uF electrolytic, observe polarity) and J302
-                      (1x5 pin header)
+  Through-hole        C101 (470 uF electrolytic, observe polarity) and five
+                      2.54 mm pin headers, all on the top side: J302 (1x5),
+                      J201 J402 J403 (1x4), J401 (1x7)
   Files               %(n)s-bom-pcbway.csv, %(n)s-centroid-pcbway.csv
   Centroid file       rotations are KiCad's, as drawn in the Gerbers/silk
                       (0 deg = footprint library orientation, counter-clockwise

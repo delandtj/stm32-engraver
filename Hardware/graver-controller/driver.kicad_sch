@@ -4649,7 +4649,7 @@
 				)
 			)
 		)
-		(property "Value" "Handpiece pads 1x4"
+		(property "Value" "Handpiece header 1x4"
 			(at 129.54 53.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4682,6 +4682,28 @@
 			)
 		)
 		(property "Description" ""
+			(at 138.43 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C32713270"
+			(at 138.43 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "HX PZ2.54-1x4P ZZ"
 			(at 138.43 60.96 0)
 			(hide yes)
 			(show_name no)
