@@ -40,12 +40,15 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
   "solder the looms" half of ADR 0003 Decision 9 for rev 2; J101 (24 V in)
   stays two wire holes, its 5.4 mm pitch takes no header. No copper
   changed. Not yet checked or decided:
-  - Box: nothing in Box/build_enclosure.py models the headers. A header
-    is 8.5 mm tall and about 14 mm with a Dupont housing on it. Rough
-    numbers from the Params sheet: the rear pedal GX12 socket sits about
-    12-14 mm above the board right over J201 / J402 (no margin), the
-    display header and the encoder body leave only a few mm over J401 /
-    J403. Add check bodies before printing.
+  - Box: Box/build_enclosure.py now has check bodies for the five board
+    headers (14 mm with a Dupont housing, HDR_PLUG_H). Result with the
+    current Params: J402 COLLIDES with the rear pedal GX12 socket body and
+    J201 clears it by 0.2 mm; J401, J403 and J302 clear everything by 7 mm
+    or more. Not fixed: raise PEDAL_Z (20 -> about 28, leaving room for the
+    wires to bend) or move PEDAL_KX off the headers, then re-run the macro.
+  - Box, display (same day): the module now slides in sideways from the
+    left instead of up the slope from the front; one latch tongue. See ADR
+    0006 and Box/README.md. Exports regenerated, nothing printed yet.
   - Mix-ups: J201, J402 and J403 are three identical unkeyed 1x4 rows. A
     handpiece plug on J402 or J403, or any plug turned round, puts 24 V
     (J201 pin 1) on a logic pin; only the NTC input is protected. Keyed

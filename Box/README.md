@@ -39,12 +39,18 @@ edge), header row HDR_Y with front pin tails HDR_FRONT (the top skin is
 relieved over them), FPC_RELIEF at the far end. DISP_T is a formula
 (DISP_PCB_T + LCD_T); LCD_T = 1.9 measured 2026-10-19 (module 3.1 total).
 
+Check bodies (group Checks): BoardHeaders are the rev 2 board pin headers
+with a Dupont housing on each (HDR_PLUG_H), DisplaySweep is everything the
+display passes through while sliding in. The macro prints their clearances.
+
 Cells most likely to change after measuring: DISP_ACTIVE, ENC_BUSH,
 GX12_D, GX12_NUT, GX12_DEPTH (both sockets).
-Display rails: RAIL_SKIP keeps the lower end of the rails open so the
-module can be lined up with them in front of the front wall (the macro
-prints the slide-in run and its margin; keep the margin above 0).
-Display latch: LATCH_T, LATCH_L, LATCH_W, LATCH_HOOK, LATCH_DX, LATCH_SLIT
+Display rails: the module slides in sideways (DISP_ENTRY: -1 from the left,
++1 from the right). RAIL_SKIP_X keeps the entry end of the rails open so the
+module fits between the rail mouth and the side wall (the macro prints the
+slide-in run and its margin; keep the margin above 0). DISP_LIP_HDR is the
+lip at the header end; keep it under 1.2 or it hits the header body.
+Display latch: LATCH_T, LATCH_L, LATCH_W, LATCH_HOOK, LATCH_V, LATCH_SLIT
 (the macro prints the tongue bending strain; keep it under about 2 % for PLA,
 3 % for PETG). Cable entry: CABLE_Z, TIE_LEN, TIE_SLOT_W/H, COL_RL_DY.
 
@@ -68,9 +74,9 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_KX, PEDAL_Z
   holes are teardrops pointing to the rim (TEARDROP_ANGLE 60),
   truncated flat 0.5 mm inside the nut's across-flats circle so the shape is
   hidden under the nut.
-  The two latch tongues are part of the top skin (cut free by 0.6 mm slits,
-  thinned to 1.4 mm from the inside) and their hooks grow straight up from
-  them with the ramp facing up, so they need no supports either.
+  The latch tongue is part of the top skin (cut free by 0.6 mm slits,
+  thinned to 1.4 mm from the inside) and its hook grows straight up from
+  it with the ramp facing up, so it needs no supports either.
   The four cover screw bosses are short (COL_H = 10 mm) blocks at the rim,
   merged into the walls, with a gusset above them back into the side wall at
   GUSSET_ANGLE (65 deg from horizontal in print orientation).
@@ -103,11 +109,14 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_KX, PEDAL_Z
 Inserts into the tray and the cover screw bosses, board onto the PCB bosses.
 Encoder into the cover with one nut under the 2.0 mm panel and one on top
 (no anti-rotation slot; the two nuts clamp it). The panel is thinned from
-the inside over a 13.5 mm circle so the inner nut can be turned. Slide the display into the rails from the lower (front)
-end, glass first, header last: the two hooks ride up over the glass, the
-tongues lift out of the top by about 2.8 mm, and they click down behind the
-module's PCB edge when it reaches the end stop. To remove it, lift both
-tongues from outside (thin screwdriver in the slits) and slide it out. Mount
+the inside over a 13.5 mm circle so the inner nut can be turned. Slide the display in
+sideways from the left (seen from the front), before the cover goes on the
+tray: hold it flat against the inside of the top next to the left wall,
+header end towards the front, and push it to the right. The hook rides up
+over the glass edge, the tongue lifts out of the top by about 2.8 mm, and it
+clicks down behind the module's PCB edge when the module reaches the end
+stop. To remove it, lift the tongue from outside (thin screwdriver in the
+slit) and slide it out to the left. Mount
 the GX sockets and solder the looms. Feed the brick cable through the
 rear-left hole, lay it in the cradle on the post and tie it there before it
 runs to J101. Lower the cover over the tray lip and screw it on from below.

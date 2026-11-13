@@ -90,29 +90,35 @@ model is driven from a spreadsheet with exactly these names.
   Active area 23.4 x 23.4 mm, 6.22 mm from the header edge (1.6 mm off the module
   centre, toward the header). Four M2 holes, 22.5 x 34.0 mm, 2.5 mm from the short
   edges. PCB + glass measured 3.1 mm, so the glass stack is 1.9 mm (LCD_T).
-- Two U-rails on the underside of the sloped top, running along the 39 mm edges,
-  long axis running up the slope. Rail slot depth `DISP_T` + 0.3 mm, rail lip
-  `DISP_LIP` over the glass edge (inside the black border, outside the active area).
+- Two U-rails on the underside of the sloped top. Since 2026-11-13 they run
+  across the slope, along the module's two 27.5 mm edges (header end and far,
+  FPC end), and the module slides in sideways. Rail slot depth `DISP_T` + 0.3 mm.
+  The lip under the PCB back is `DISP_LIP` (1.7 mm) at the far end and only
+  `DISP_LIP_HDR` (0.9 mm) at the header end, because the header body starts
+  1.23 mm in from that edge.
 - The window in the top is the active area plus 0.5 mm per side, chamfered 45 deg on
   the outside so the screen reads at an angle.
-- The rails do not run the full module length: they start `RAIL_SKIP` (18 mm) up
-  the slope from the module's lower end and run to the end stop. The module enters
-  the rails flat, so its whole length must fit between the rail mouth and the front
-  wall inner face, measured along the slope. With full-length rails that run is
-  only about 26 mm (FRONT_BAY at 15 deg) against a 39 mm module, and the first
-  printed cover (2026-10-19) could not take the display. With RAIL_SKIP 18 the run
-  is 43.9 mm (4.7 mm margin; the macro prints it). The lower 18 mm of the module,
-  the header end, is not held by rail lips; the snap tongues stop it sliding back,
-  and the remaining 21 mm of rail holds it flat.
-- The module slides in from the lower (front) end, glass first, header last, until
-  it hits an end stop at the upper end. The header end faces J401, so the 7-way
-  loom is short. Two snap tongues cut from the top skin in front of the open rail
-  end (`LATCH_DX` either side of the module centre, outside the header pins) flex
-  up as the module passes and hook `LATCH_HOOK` over the module's PCB end edge.
-  Tongue `LATCH_T` x `LATCH_L` x `LATCH_W`, freed by `LATCH_SLIT` slits; bending
-  strain about 1.5 % for PLA/PETG. The slits show on the cover top. Assumes the
-  header is centred on the short edge and nothing stands on the PCB face within
-  1 mm of its corners - check on the real module.
+- Sideways slide-in (2026-11-13, replaces the slide up the slope from the front).
+  The module enters from the `DISP_ENTRY` side (-1 = left seen from the front,
+  the default: the encoder is on the right) and slides along the roof, which is
+  level in that direction, until it hits an end stop on the other side. The
+  rails stop `RAIL_SKIP_X` (4 mm) short of the module's entry-side edge so the
+  whole 27.5 mm width fits between the rail mouth and the side wall: run
+  29.8 mm, margin 2.0 mm (the macro prints it). The header end still faces
+  J401. History: with rails along the long edges the module had to enter from
+  the front, where the run was too short; RAIL_SKIP 18 fixed that but left the
+  header half of the module held by the latch only.
+- One snap tongue cut from the top skin beside the open rail end, on the entry
+  side, `LATCH_V` (31.9 mm) up the slope from the header edge, so its hook
+  rides the glass bezel beyond the active area while the module passes and
+  then drops `LATCH_HOOK` behind the PCB side edge. Tongue `LATCH_T` x
+  `LATCH_L` x `LATCH_W`, freed by `LATCH_SLIT` slits; bending strain about
+  1.5 %. The slit shows on the cover top and ends 0.3 mm from the window
+  chamfer corner: look at that sliver on the first print.
+- The top-skin reliefs for the header pin tails and the FPC fold strip are
+  channels along the whole slide path. Check on the real module: nothing may
+  stand on the PCB back within 1.7 mm of the far edge or 0.9 mm of the header
+  edge, where the lips are.
 - Picture orientation is set in firmware (`src/ui.rs`); 180/270 deg also needs an
   80 px offset, see ui.rs `OFFSET_X/OFFSET_Y`.
 
@@ -154,8 +160,9 @@ model is driven from a spreadsheet with exactly these names.
 | BL_W x BL_L | 26.16 x 29.22 mm | vendor drawing |
 | DISP_T | 3.1 mm (1.2 PCB + 1.9 LCD_T) | measured 2026-10-19 |
 | DISP_ACTIVE | 23.4 x 23.4 mm, 6.22 mm from header edge | vendor drawing |
-| DISP_LIP | 1.7 mm from the PCB long edge | active area starts at 2.05 |
-| RAIL_SKIP | 18 mm | slide-in run past the front wall, 2026-10-19 |
+| DISP_LIP / DISP_LIP_HDR | 1.7 mm far end / 0.9 mm header end | under the PCB back; header body starts at 1.23 |
+| RAIL_SKIP_X | 4 mm | sideways slide-in run to the side wall, 2026-11-13 |
+| HDR_PLUG_H | 14 mm | board pin header + Dupont housing, check body |
 | ENC_BUSH | 7.8 mm, 6 mm long | measured 2026-10-19 |
 | ENC_PANEL | 2.0 mm | bushing length minus two 2 mm nuts |
 

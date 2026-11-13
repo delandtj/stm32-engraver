@@ -55,7 +55,9 @@ DEFAULTS = [
     ("BL_Y0", 4.89, "BL edge from the PCB header edge"),
     ("DISP_ACTIVE", 23.4, "ADR: active area AA, square, centred left-right (vendor drawing)"),
     ("AA_Y0", 6.22, "AA edge from the PCB header edge (AA centre 17.92)"),
-    ("DISP_LIP", 1.7, "ADR: rail lip, inner edge this far in from the PCB long edge"),
+    ("DISP_LIP", 1.7, "ADR: rail lip on the far (FPC) end edge, inner edge this far in from the PCB edge"),
+    ("DISP_LIP_HDR", 0.9, "rail lip on the header end edge; the header body starts 1.23 in from that edge"),
+    ("DISP_ENTRY", -1.0, "side the module slides in from, seen from the front: -1 left, +1 right (encoder side)"),
     ("HDR_N", 7.0, "header pins"),
     ("HDR_PITCH", 2.54, "header pitch"),
     ("HDR_Y", 2.5, "header row from the PCB header edge"),
@@ -92,7 +94,7 @@ DEFAULTS = [
     ("KICAD_Y0", 50.0, "KiCad y of board rear edge"),
     ("DISP_KX", 80.0, "KiCad x of display module centre (J401)"),
     ("DISP_Y0", 0.0, "module lower end, mm behind board front edge (plan)"),
-    ("RAIL_SKIP", 18.0, "rails start this far up the slope from the module lower end (slide-in run)"),
+    ("RAIL_SKIP_X", 4.0, "rails stop this far short of the module entry-side edge (sideways slide-in run)"),
     ("RAIL_W", 2.0, "rail leg width"),
     ("RAIL_LIP_T", 1.2, "rail lip thickness at its tip"),
     ("LIP_ANGLE", 60.0, "rail lip underside slope from horizontal in print orientation, deg"),
@@ -104,8 +106,8 @@ DEFAULTS = [
     ("LATCH_T", 1.4, "snap tongue thickness (cut from the top, flexes outward)"),
     ("LATCH_L", 20.0, "snap tongue flex length (strain ~1.5 % at full deflection)"),
     ("LATCH_W", 4.0, "snap tongue width"),
-    ("LATCH_HOOK", 0.9, "hook engagement over the module PCB end edge"),
-    ("LATCH_DX", 11.5, "tongue offset from module centre (outside the 7-pin header)"),
+    ("LATCH_HOOK", 0.9, "hook engagement over the module PCB side edge"),
+    ("LATCH_V", 31.9, "tongue centre up the slope from the header edge (rides the glass bezel past the active area)"),
     ("LATCH_SLIT", 0.6, "slit around the tongue, through the top"),
     ("ENC_KX", 108.0, "KiCad x of encoder axis (J403 at 101.5, moved for knob)"),
     ("ENC_BODY", 12.0, "EC11 body square"),
@@ -129,9 +131,21 @@ DEFAULTS = [
     ("C101_D", 12.5, "C101 dia"),
     ("C101_H", 20.0, "C101 height"),
     ("PARTS_H", 5.0, "check envelope: parts + solder joints above board"),
+    ("HDR_PLUG_H", 14.0, "check body: board pin header with a Dupont housing on it, above board top"),
+    ("HDR_BARE_H", 8.5, "check body: bare pin header (J302 SWD), above board top"),
 ]
 
 V = App.Vector
+
+# Board pin headers (rev 2, assembled): (ref, KiCad x, KiCad y of pin 1, pins,
+# direction the row runs in KiCad coordinates, plugged in the box).
+BOARD_HEADERS = [
+    ("J201", 104.5, 53.5, 4, "x", True),    # handpiece
+    ("J402", 117.0, 53.5, 4, "x", True),    # pedal
+    ("J401", 80.0, 106.5, 7, "x", True),    # display
+    ("J403", 101.5, 106.5, 4, "x", True),   # encoder
+    ("J302", 84.5, 61.0, 5, "y", False),    # SWD, no plug in normal use
+]
 
 
 def get_doc():
@@ -239,6 +253,17 @@ def build(p):
     g["PCB"] = fuse_all([slab, c101, j301])
     g["C101"] = c101
     g["PartsEnvelope"] = box(bx0, bx0 + p["PCB_W"], by_front, by_rear, z_pcb_top, z_pcb_top + p["PARTS_H"])
+    # board pin headers with their plugs: 2.54 mm wide blocks over the pin rows
+    g["headers"] = []
+    for ref, hkx, hky, n, d, plugged in BOARD_HEADERS:
+        run = (n - 1) * 2.54
+        xa, xb = kx(hkx), kx(hkx + (run if d == "x" else 0.0))
+        ya, yb = ky(hky), ky(hky + (run if d == "y" else 0.0))
+        h = p["HDR_PLUG_H"] if plugged else p["HDR_BARE_H"]
+        g["Hdr_" + ref] = box(min(xa, xb) - 1.27, max(xa, xb) + 1.27, min(ya, yb) - 1.27, max(ya, yb) + 1.27,
+                              z_pcb_top, z_pcb_top + h)
+        g["headers"].append("Hdr_" + ref)
+    g["BoardHeaders"] = fuse_all([g[k] for k in g["headers"]])
 
     # ---------------- Tray ----------------
     floor = box(0, W, 0, D, 0, WALL)
@@ -365,61 +390,71 @@ def build(p):
 
     dcx = kx(p["DISP_KX"])
     hw = p["DISP_W"] / 2.0
+    dl = p["DISP_L"]
     slot_h = p["DISP_T"] + 0.3
-    # lip underside (the PCB back rests on its edge line) rises at LIP_ANGLE
-    # from the PCB edge inward, so it prints roof-down without supports
-    lip_rise = (p["DISP_LIP"]) * math.tan(math.radians(p["LIP_ANGLE"]))
-    rail_z0 = -(slot_h + lip_rise + p["RAIL_LIP_T"])
     rc = p["RAIL_CLR"]
-    # The rails stop short of the module lower end: the module enters them
-    # flat, so the whole module length must fit between the rail mouth and the
-    # front wall inner face, measured along the slope.
-    r0 = p["RAIL_SKIP"]
-    g["slide_run"] = (y_l - WALL) / math.cos(math.radians(p["TILT"])) + r0
-    g["slide_margin"] = g["slide_run"] - p["DISP_L"] - rc
-    g["disp_l"] = p["DISP_L"]
+    tl = math.tan(math.radians(p["LIP_ANGLE"]))
+    # The module slides in SIDEWAYS along the roof (x), from the DISP_ENTRY
+    # side, so the two rails run along x and hold the short edges: the header
+    # end (y = 0) and the far, FPC end (y = DISP_L). The roof is level in x,
+    # so the module enters flat. Each lip underside (the PCB back rests on its
+    # edge line) rises at LIP_ANGLE from the PCB edge inward, so it prints
+    # roof-down without supports.
+    e = -1.0 if p["DISP_ENTRY"] < 0 else 1.0
+    x_in = dcx + e * hw                 # module edge on the entry side
+    x_st = dcx - e * hw                 # module edge at the end stop
+    lips = ((0.0, -1.0, p["DISP_LIP_HDR"]), (dl, 1.0, p["DISP_LIP"]))   # (edge y, outward, lip)
+    rail_z0 = -(slot_h + max(lw_ for _, _, lw_ in lips) * tl + p["RAIL_LIP_T"])
+    # The rails stop RAIL_SKIP_X short of the entry-side edge: the whole module
+    # width must fit between the rail mouth and the side wall inner face.
+    r0 = p["RAIL_SKIP_X"]
+    wall_gap = (x_in - WALL) if e < 0 else (W - WALL - x_in)
+    g["slide_run"] = wall_gap + r0
+    g["slide_margin"] = g["slide_run"] - p["DISP_W"] - rc
+    g["disp_w"] = p["DISP_W"]
+    rx0, rx1 = sorted((x_st - e * rc, x_in - e * r0))
     holder = []
-    for s in (-1, 1):
-        a = dcx + s * (hw + rc)
-        b = dcx + s * (hw + rc + p["RAIL_W"])
-        holder.append(box(min(a, b), max(a, b), r0, p["DISP_L"] + rc, rail_z0, 0.5))
-        # one straight slope through the PCB edge point (xe, -slot_h); outside
+    for ye, s, lipw in lips:
+        a = ye + s * rc
+        b = ye + s * (rc + p["RAIL_W"])
+        holder.append(box(rx0, rx1, min(a, b), max(a, b), rail_z0, 0.5))
+        # one straight slope through the PCB edge point (ye, -slot_h); outside
         # the module it continues up into the leg, so no flat strip is left
-        xl = dcx + s * (hw + rc + 0.5)     # inside the leg
-        xt = dcx + s * (hw - p["DISP_LIP"])  # lip tip
-        tl = math.tan(math.radians(p["LIP_ANGLE"]))
+        yl = ye + s * (rc + 0.5)         # inside the leg
+        yt = ye - s * lipw               # lip tip
         zl = -slot_h + (rc + 0.5) * tl
-        prof = Part.makePolygon([V(xl, 0, zl), V(xt, 0, -slot_h - lip_rise),
-                                 V(xt, 0, rail_z0), V(xl, 0, rail_z0), V(xl, 0, zl)])
-        prof.translate(V(0, r0, 0))
-        holder.append(Part.Face(prof).extrude(V(0, p["DISP_L"] + rc - r0, 0)))
-    ow = hw + rc + p["RAIL_W"]
-    estop = box(dcx - ow, dcx + ow, p["DISP_L"] + rc, p["DISP_L"] + rc + 2.0, rail_z0, 0.5)
+        prof = Part.makePolygon([V(rx0, yl, zl), V(rx0, yt, -slot_h - lipw * tl),
+                                 V(rx0, yt, rail_z0), V(rx0, yl, rail_z0), V(rx0, yl, zl)])
+        holder.append(Part.Face(prof).extrude(V(rx1 - rx0, 0, 0)))
+    ow = rc + p["RAIL_W"]
+    sa, sb = sorted((x_st - e * rc, x_st - e * (rc + 2.0)))
+    holder.append(box(sa, sb, -ow, dl + ow, rail_z0, 0.5))      # end stop across both rails
     fr = p["FPC_RELIEF"]
-    nw = p["DISP_ACTIVE"] / 2.0  # notch keeps the stop on the PCB corners only
-    estop = estop.cut(box(dcx - nw, dcx + nw, p["DISP_L"] + rc - 0.1, p["DISP_L"] + rc + fr, rail_z0 - 1, 0.4))
-    holder.append(estop)
     holder = roof(fuse_all(holder))
 
-    # snap latch: two tongues cut from the top in front of the open rail end,
-    # free end at the module end edge, hook reaches down over the PCB end edge.
-    # The module slides in glass first, pushes the hooks outward over its ramp,
-    # and the tongues spring back behind the PCB edge (header end).
+    # snap latch: one tongue cut from the top beside the open rail end, on the
+    # entry side, free end at the module side edge, hook reaching down over the
+    # PCB side edge. The module slides in under it, pushes the hook outward
+    # over its ramp (the hook rides the glass bezel at LATCH_V, outside the
+    # active area), and the tongue springs back behind the PCB edge.
     lt, ll, lw, sl = p["LATCH_T"], p["LATCH_L"], p["LATCH_W"], p["LATCH_SLIT"]
-    v_f = -rc                                     # catch face, 0.2 in front of module
+    x_f = x_in + e * rc                           # catch face, 0.2 outside the module
     z_hb = -p["LCD_T"] - p["LATCH_HOOK"]          # hook bottom, PCB front is at -LCD_T
     z_tu = WALL - lt                              # tongue underside
     ramp = (z_tu - z_hb) * 1.2
-    latch_cut, latch_add = [], []
-    for s in (-1, 1):
-        cx = dcx + s * p["LATCH_DX"]
-        latch_cut.append(box(cx - lw / 2 - sl, cx + lw / 2 + sl, v_f - ll, v_f + sl, -1, WALL + 1))
-        latch_add.append(box(cx - lw / 2, cx + lw / 2, v_f - ll - 0.5, v_f, z_tu, WALL))
-        prof = Part.makePolygon([V(cx - lw / 2, v_f, z_tu + 0.2), V(cx - lw / 2, v_f, z_hb),
-                                 V(cx - lw / 2, v_f - 1.0, z_hb),
-                                 V(cx - lw / 2, v_f - 1.0 - ramp, z_tu + 0.2),
-                                 V(cx - lw / 2, v_f, z_tu + 0.2)])
-        latch_add.append(Part.Face(prof).extrude(V(lw, 0, 0)))
+    cy = p["LATCH_V"]
+
+    def xs(*u):                                   # x at u mm outward from the catch face
+        return sorted(x_f + e * v for v in u)
+
+    latch_cut = [box(*xs(-sl, ll), cy - lw / 2 - sl, cy + lw / 2 + sl, -1, WALL + 1)]
+    latch_add = [box(*xs(0.0, ll + 0.5), cy - lw / 2, cy + lw / 2, z_tu, WALL)]
+    y_h = cy - lw / 2
+    prof = Part.makePolygon([V(x_f, y_h, z_tu + 0.2), V(x_f, y_h, z_hb),
+                             V(x_f + e * 1.0, y_h, z_hb),
+                             V(x_f + e * (1.0 + ramp), y_h, z_tu + 0.2),
+                             V(x_f, y_h, z_tu + 0.2)])
+    latch_add.append(Part.Face(prof).extrude(V(0, lw, 0)))
     g["latch_strain"] = 1.5 * lt * (-z_hb) / (ll * ll)
 
     cover = fuse_all([shell, colsolid, holder])
@@ -484,11 +519,18 @@ def build(p):
     # top skin relief over the front pin tails of the header (+0.5 mm)
     hspan = (p["HDR_N"] - 1) * p["HDR_PITCH"] / 2.0 + 1.0
     hd = p["HDR_FRONT"] + 0.5 - p["LCD_T"]
+    # Both reliefs are channels along the slide path: from the seated position
+    # out to where the module enters, kept 0.5 off the side wall.
+    def path(half):
+        far = x_in + e * (p["DISP_W"] - r0 + 0.5)          # entry-side edge of the module as it enters
+        far = max(far, WALL + 0.5) if e < 0 else min(far, W - WALL - 0.5)
+        return sorted((dcx - e * half, far))
+
     if hd > 0.01:
-        rc_cuts.append(box(dcx - hspan, dcx + hspan, p["HDR_Y"] - 1.0, p["HDR_Y"] + 1.0, -1, hd))
+        rc_cuts.append(box(*path(hspan), p["HDR_Y"] - 1.0, p["HDR_Y"] + 1.0, -1, hd))
     # relief over the FPC fold strip past the BL far edge
     bl1 = p["BL_Y0"] + p["BL_L"]
-    rc_cuts.append(box(dcx - p["BL_W"] / 2, dcx + p["BL_W"] / 2, bl1, bl1 + 0.9 + fr, -1, fr))
+    rc_cuts.append(box(*path(p["BL_W"] / 2), bl1, bl1 + 0.9 + fr, -1, fr))
     g["win_v"] = vc
     # encoder
     ecx = kx(p["ENC_KX"])
@@ -501,6 +543,7 @@ def build(p):
         rc_cuts.append(cyl_z(ecx, vc, nut_clr, -1, pz))
     cc.append(roof(fuse_all(rc_cuts)))
     cover = cover.cut(fuse_all(cc))
+    g["CoverNoLatch"] = cover
     g["Cover"] = fuse_all([cover, roof(fuse_all(latch_add))])
 
     # ---------------- check bodies ----------------
@@ -520,6 +563,14 @@ def build(p):
     g["HdrBack"] = roof(back)
     g["LatchHooks"] = roof(fuse_all(latch_add))
     g["DispPCB"] = roof(pcb)
+    # everything the module passes through while sliding in: PCB + glass and
+    # the header behind it, from the entry position to the seated one
+    travel = p["DISP_W"] - r0
+    sw0, sw1 = sorted((dcx - e * hw, dcx + e * (hw + travel)))
+    hb0, hb1 = sorted((dcx - e * (hsp + 1.27), dcx + e * (hsp + 1.27 + travel)))
+    g["DisplaySweep"] = roof(fuse_all([
+        box(sw0, sw1, 0, p["DISP_L"], -p["DISP_T"], -0.05),
+        box(hb0, hb1, p["HDR_Y"] - 1.27, p["HDR_Y"] + 1.27, -p["DISP_T"] - p["HDR_BACK"], -p["DISP_T"])]))
     eb = p["ENC_BODY"] / 2.0
     zb = pz - p["ENC_NUT_T"]   # body sits under the inner nut
     g["EncoderKeepout"] = roof(box(ecx - eb, ecx + eb, vc - eb, vc + eb,
@@ -567,8 +618,8 @@ def report(g):
     for nm, (d_, w_, nr) in g["td"].items():
         print("%s teardrop: flat %.1f mm below axis, flat width %.1f mm, nut inscribed radius %.1f"
               % (nm, d_, w_, nr))
-    print("Display slide-in run: %.1f mm for a %.1f mm module (margin %.1f, keep it > 0)"
-          % (g["slide_run"], g["disp_l"], g["slide_margin"]))
+    print("Display slide-in run (sideways): %.1f mm for a %.1f mm wide module (margin %.1f, keep it > 0)"
+          % (g["slide_run"], g["disp_w"], g["slide_margin"]))
     print("Latch tongue bending strain at full deflection: %.2f %%" % (100 * g["latch_strain"]))
     pairs = [("Cover", "PCB"), ("Cover", "PartsEnvelope"), ("DisplayModule", "PCB"),
              ("DisplayModule", "PartsEnvelope"), ("EncoderKeepout", "PCB"),
@@ -580,7 +631,12 @@ def report(g):
              ("DisplayModule", "Cover"), ("TiePost", "PCB"), ("TiePost", "C101"),
              ("HdrTails", "Cover"), ("HdrTails", "LatchHooks"), ("HdrBack", "Cover"),
              ("HdrBack", "PCB"), ("HdrBack", "PartsEnvelope"), ("LatchHooks", "DispPCB"),
-             ("EncNutClear", "Cover"), ("EncSeat", "Cover")]
+             ("EncNutClear", "Cover"), ("EncSeat", "Cover"),
+             ("DisplaySweep", "CoverNoLatch"), ("DisplaySweep", "EncoderKeepout"),
+             ("DisplaySweep", "PCB"), ("DisplaySweep", "PartsEnvelope")]
+    for h in g["headers"]:
+        pairs += [(h, o) for o in ("Cover", "DisplayModule", "DisplaySweep", "EncoderKeepout",
+                                   "GX12Keepout", "PedalKeepout")]
     for a, b in pairs:
         d, v = clearance(g[a], g[b])
         print("  %-15s vs %-14s dist %6.2f mm  common %8.2f mm3" % (a, b, d, v))
@@ -617,6 +673,8 @@ def main(do_export=EXPORT):
     put(doc, "EncoderKeepout", g["EncoderKeepout"], True, (0.8, 0.1, 0.1), 50, grp)
     put(doc, "GX12Keepout", g["GX12Keepout"], True, (0.6, 0.6, 0.6), 30, grp)
     put(doc, "PedalKeepout", g["PedalKeepout"], True, (0.6, 0.6, 0.6), 30, grp)
+    put(doc, "BoardHeaders", g["BoardHeaders"], True, (0.15, 0.15, 0.15), 40, grp)
+    put(doc, "DisplaySweep", g["DisplaySweep"], False, (0.2, 0.6, 0.9), 80, grp)
     if doc.getObject("GX16Keepout"):
         doc.removeObject("GX16Keepout")
     doc.recompute()
