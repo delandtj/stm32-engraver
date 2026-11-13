@@ -87,7 +87,10 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_KX, PEDAL_Z
 
 ## Hardware (per box)
 
-- 8 x M3 heat-set inserts, hole 4.0 mm x 5.5 mm deep (e.g. M3 x 5.7 x 4.6
+- 8 x M3 heat-set inserts, hole 4.2 mm (INSERT_D; 4.0 until 2026-11-13, the
+  melted plastic filled the hole and blocked the screw), and the hole runs
+  INSERT_RELIEF 2 mm deeper than the insert for that plastic and the screw
+  tip; insert seat 5.5 mm deep (e.g. M3 x 5.7 x 4.6
   short). 4 in the tray PCB bosses (from above), 4 in the bottom ends of the
   cover's screw bosses (pressed in from below, cover upside down).
 - 4 x M3 x 6 screws: board to tray.

@@ -34,7 +34,7 @@ DEFAULTS = [
     ("HOLE_INSET", 4.0, "ADR: holes 4 mm from corners"),
     ("HOLE_D", 3.2, "board NPTH hole"),
     ("WALL", 2.4, "ADR: 6 perimeters at 0.4"),
-    ("STANDOFF", 6.0, "ADR: board bottom above tray floor"),
+    ("STANDOFF", 8.0, "ADR: board bottom above tray floor (6 until 2026-11-13: room for a deeper insert hole)"),
     ("USB_GAP", 0.5, "ADR: rear wall inner face behind board rear edge"),
     ("FRONT_BAY", 25.0, "ADR: tray depth in front of the board"),
     ("TRAY_LIP", 4.0, "ADR: lip height above floor"),
@@ -76,8 +76,9 @@ DEFAULTS = [
     ("SIDE_GAP", 9.5, "board edge to side wall inner face (room for screw columns)"),
     ("LIP_T", 1.6, "tray lip wall thickness"),
     ("LIP_GAP", 0.2, "clearance cover wall to tray lip"),
-    ("INSERT_D", 4.0, "M3 heat-set insert hole dia"),
+    ("INSERT_D", 4.2, "M3 heat-set insert hole dia (4.0 until 2026-11-13)"),
     ("INSERT_L", 5.5, "M3 heat-set insert hole depth"),
+    ("INSERT_RELIEF", 2.0, "the hole runs this much deeper than the insert: room for the plastic it pushes ahead and for the screw tip"),
     ("BOSS_D", 8.0, "insert boss OD"),
     ("CBOSS_H", 6.0, "tray corner boss height above floor"),
     ("COL_D", 9.0, "cover screw boss OD (also tray corner boss OD)"),
@@ -302,7 +303,9 @@ def build(p):
     tray = fuse_all(parts)
     cuts = []
     for x, y in holes:
-        cuts.append(cyl_z(x, y, p["INSERT_D"], z_pcb_bot - p["INSERT_L"], z_pcb_bot + 1))
+        # heat-set insert from above; the hole goes on below it (INSERT_RELIEF)
+        # but keeps 0.8 mm of floor
+        cuts.append(cyl_z(x, y, p["INSERT_D"], max(0.8, z_pcb_bot - p["INSERT_L"] - p["INSERT_RELIEF"]), z_pcb_bot + 1))
     for x, y in cols:
         # M3 from below: counterbore flush with the floor, clearance hole up
         cuts.append(cyl_z(x, y, p["SCREW_CLR"], p["CBORE_H"] + p["SAC_LAYER"], zc0 + 1))
@@ -460,9 +463,11 @@ def build(p):
     cover = fuse_all([shell, colsolid, holder])
 
     cc = []
-    # screw columns: heat-set insert from below, top stays closed
+    # screw columns: heat-set insert from below, top stays closed; the hole
+    # goes on past the insert (INSERT_RELIEF) but keeps 1.5 mm of boss above it
     for x, y in cols:
-        cc.append(cyl_z(x, y, p["INSERT_D"], zc0 - 1, zc0 + p["INSERT_L"]))
+        cc.append(cyl_z(x, y, p["INSERT_D"], zc0 - 1,
+                        min(zc0 + p["INSERT_L"] + p["INSERT_RELIEF"], zb1 - 1.5)))
     # rear wall
     ry0, ry1 = D - WALL - 1, D + 1
     uz = z_pcb_top + p["USB_Z"]

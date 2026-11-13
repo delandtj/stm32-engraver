@@ -146,7 +146,8 @@ model is driven from a spreadsheet with exactly these names.
 | HOLE_PITCH | 77 x 52 mm, 4 mm from corners | .kicad_pcb MH401-404 |
 | SIDE_GAP | 9.5 mm | board edge to side wall, room for the rear columns |
 | WALL | 2.4 mm | default (6 perimeters at 0.4) |
-| STANDOFF | 6 mm | default |
+| STANDOFF | 8 mm | 6 until 2026-11-13; room for the deeper insert hole |
+| INSERT_D / INSERT_RELIEF | 4.2 mm / 2 mm | hole was 4.0 with no relief: melted plastic blocked the screw |
 | USB_GAP | 0.5 mm | J301 overhang |
 | FRONT_BAY | 25 mm | default, check against GX12 depth |
 | TRAY_LIP | 4 mm | default |
