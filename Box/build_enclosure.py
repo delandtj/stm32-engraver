@@ -43,7 +43,7 @@ DEFAULTS = [
     ("USB_W", 13.0, "ADR: USB-C opening width"),
     ("USB_H", 8.0, "ADR: USB-C opening height"),
     ("USB_Z", 1.6, "receptacle centre above board top, confirmed 2026-10-19"),
-    ("GX12_D", 12.2, "TBD measure: GX12 panel hole (ADR 'GX12 hole'), front and rear socket"),
+    ("GX12_D", 12.2, "TBD measure: GX12 panel hole (ADR 'GX12 hole'), both front sockets"),
     ("CABLE_D", 5.0, "brick cable OD (hole = +0.5), confirmed 2026-10-19"),
     ("DISP_W", 27.5, "ADR: module PCB width (vendor drawing)"),
     ("DISP_L", 39.0, "ADR: module PCB length (vendor drawing)"),
@@ -113,8 +113,8 @@ DEFAULTS = [
     ("GX12_Z", 18.0, "GX12 axis height above tray bottom"),
     ("GX12_DEPTH", 20.0, "TBD GX12 depth behind panel (both sockets)"),
     ("GX12_NUT", 15.0, "TBD GX12 nut across flats (both sockets)"),
-    ("PEDAL_KX", 117.0, "KiCad x of the rear pedal GX12 axis (J402)"),
-    ("PEDAL_Z", 20.0, "rear pedal GX12 axis height above board top"),
+    ("PEDAL_FKX", 78.5, "KiCad x of the pedal GX12 axis, front wall, left of the handpiece socket (26 mm between axes)"),
+    ("PEDAL_FZ", 18.0, "pedal GX12 axis height above tray bottom, front wall"),
     ("CABLE_Z", 5.0, "cable hole centre above board top (hole x = middle of left side gap)"),
     ("TIE_LEN", 7.0, "cable-tie post length along the cable, starts 1 mm inside rear wall"),
     ("TIE_SLOT_W", 3.0, "tie slot width (for 2.5 mm ties)"),
@@ -446,7 +446,7 @@ def build(p):
     ub = box(ux - p["USB_W"] / 2, ux + p["USB_W"] / 2, ry0, ry1, uz - p["USB_H"] / 2, uz + p["USB_H"] / 2)
     yedges = [e for e in ub.Edges if abs(e.tangentAt(e.FirstParameter).y) > 0.99]
     cc.append(ub.makeFillet(1.0, yedges))
-    g16x, g16z = kx(p["PEDAL_KX"]), z_pcb_top + p["PEDAL_Z"]
+    g16x, g16z = kx(p["PEDAL_FKX"]), p["PEDAL_FZ"]      # pedal socket: front wall since 2026-11-13
     # GX holes: teardrop pointing down in assembly (= up when the cover prints
     # top-down), truncated inside the nut's across-flats circle
     ct = math.cos(math.radians(p["TEARDROP_ANGLE"])) / math.cos(t)
@@ -469,7 +469,7 @@ def build(p):
 
     g["td"] = {}
     for nm, (hx, hz, hd, nut, y0_, y1_) in {
-            "Pedal GX12": (g16x, g16z, p["GX12_D"], p["GX12_NUT"], ry0, ry1),
+            "Pedal GX12": (g16x, g16z, p["GX12_D"], p["GX12_NUT"], -1, WALL + 1),
             "GX12": (kx(p["GX12_KX"]), p["GX12_Z"], p["GX12_D"], p["GX12_NUT"], -1, WALL + 1)}.items():
         fr_ = nut / 2.0 - 0.5
         cc.append(teardrop_y(hx, hz, hd, y0_, y1_, fr_))
@@ -555,8 +555,9 @@ def build(p):
     n12 = p["GX12_NUT"] / math.cos(math.radians(30))
     g["GX12Keepout"] = fuse_all([cyl_y(g12x, g12z, p["GX12_D"], WALL, WALL + p["GX12_DEPTH"]),
                                  cyl_y(g12x, g12z, n12, WALL, WALL + 2.5)])
-    g["PedalKeepout"] = fuse_all([cyl_y(g16x, g16z, p["GX12_D"], D - WALL - p["GX12_DEPTH"], D - WALL),
-                                  cyl_y(g16x, g16z, n12, D - WALL - 2.5, D - WALL)])
+    g["PedalKeepout"] = fuse_all([cyl_y(g16x, g16z, p["GX12_D"], WALL, WALL + p["GX12_DEPTH"]),
+                                  cyl_y(g16x, g16z, n12, WALL, WALL + 2.5)])
+    g["socket_gap"] = abs(g12x - g16x) - n12       # between the two nuts, corner to corner
     g["knob_gap"] = (ecx - p["KNOB_D"] / 2) - (dcx + win / 2)
     g["print_rot"] = 180.0 - p["TILT"]
     return g
@@ -592,6 +593,7 @@ def report(g):
     for nm, (d_, w_, nr) in g["td"].items():
         print("%s teardrop: flat %.1f mm below axis, flat width %.1f mm, nut inscribed radius %.1f"
               % (nm, d_, w_, nr))
+    print("Front sockets: %.1f mm between the two nuts (corner to corner)" % g["socket_gap"])
     print("Display slide-in run (sideways): %.1f mm for a %.1f mm wide module (margin %.1f, keep it > 0)"
           % (g["slide_run"], g["disp_w"], g["slide_margin"]))
     pairs = [("Cover", "PCB"), ("Cover", "PartsEnvelope"), ("DisplayModule", "PCB"),
@@ -600,7 +602,10 @@ def report(g):
              ("GX12Keepout", "PartsEnvelope"), ("PedalKeepout", "PCB"),
              ("PedalKeepout", "PartsEnvelope"), ("PedalKeepout", "C101"), ("Tray", "PCB"),
              ("Tray", "Cover"), ("GX12Keepout", "DisplayModule"), ("GX12Keepout", "EncoderKeepout"),
-             ("GX12Keepout", "Tray"), ("PedalKeepout", "Tray"), ("EncoderKeepout", "Cover"),
+             ("GX12Keepout", "Tray"), ("PedalKeepout", "Tray"), ("GX12Keepout", "PedalKeepout"),
+             ("PedalKeepout", "DisplayModule"), ("PedalKeepout", "DisplaySweep"),
+             ("PedalKeepout", "EncoderKeepout"), ("PedalKeepout", "Cover"), ("GX12Keepout", "Cover"),
+             ("EncoderKeepout", "Cover"),
              ("DisplayModule", "Cover"), ("TiePost", "PCB"), ("TiePost", "C101"),
              ("HdrTails", "Cover"), ("HdrBack", "Cover"),
              ("HdrBack", "PCB"), ("HdrBack", "PartsEnvelope"),

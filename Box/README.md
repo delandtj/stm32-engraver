@@ -54,7 +54,7 @@ No latch: the display is fixed with a dot of glue (see Assembly). Cable entry: C
 
 The macro rewrites the sheet in its own order on every run and keeps the
 values already in it; a cell whose alias the macro no longer uses is dropped.
-Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_KX, PEDAL_Z
+Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_FKX, PEDAL_FZ
 (KiCad x coordinates or heights).
 
 ## Printing (Creality K2 Plus, 0.4 nozzle)
@@ -98,8 +98,8 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_KX, PEDAL_Z
   inside the rear-left cable hole.
 - 4 x rubber feet, 10 mm dia, up to 1 mm recessed, 15 mm in from the edges
   (clear of the screw counterbores).
-- 2 x GX12 panel sockets: handpiece GX12-4 (front), pedal GX12-3 or -5
-  (rear right, above J402), encoder
+- 2 x GX12 panel sockets, both in the front wall: handpiece GX12-4 (right),
+  pedal GX12-3 or -5 (left, 26 mm between the axes), encoder
   (7.8 mm bushing, 6 mm long) with two nuts, knob up to 20 mm dia.
 
 ## Assembly order

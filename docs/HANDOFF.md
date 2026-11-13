@@ -42,10 +42,10 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
   changed. Not yet checked or decided:
   - Box: Box/build_enclosure.py now has check bodies for the five board
     headers (14 mm with a Dupont housing, HDR_PLUG_H). Result with the
-    current Params: J402 COLLIDES with the rear pedal GX12 socket body and
-    J201 clears it by 0.2 mm; J401, J403 and J302 clear everything by 7 mm
-    or more. Not fixed: raise PEDAL_Z (20 -> about 28, leaving room for the
-    wires to bend) or move PEDAL_KX off the headers, then re-run the macro.
+    rear pedal socket: J402 collided with its body. Fixed the same day by
+    moving the pedal GX12-3 to the FRONT wall, left of the handpiece socket
+    (PEDAL_FKX / PEDAL_FZ, 8.7 mm between the nuts). Every header now
+    clears everything by 7 mm or more. The pedal loom runs front to rear.
   - Box, display (same day): the module now slides in sideways from the
     left instead of up the slope from the front; no latch, a dot of glue
     holds it. See ADR
@@ -585,8 +585,9 @@ Decisions still open (ADR "Open Questions"):
   in the travel, spring return, steel housing. Spring return is the reason
   over an expression pedal, which stays where it was left. The 2+3 pin
   variant has the same five wires on two plugs; avoid it. No board change -
-  the ordered board serves it as is. The box carries a GX12-3 socket at the
-  rear (decided 2026-10-19, ADR 0006): the pedal's own plug is cut off and a
+  the ordered board serves it as is. The box carries a GX12-3 socket in the
+  front wall, left of the handpiece socket (GX12-3 decided 2026-10-19, moved
+  from the rear 2026-11-13, ADR 0006): the pedal's own plug is cut off and a
   GX12-3 plug fitted. Never GX12-4 - that would mate with the handpiece
   socket and put 24 V on the pedal input. Wired to J402:
 

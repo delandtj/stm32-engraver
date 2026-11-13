@@ -64,10 +64,9 @@ model is driven from a spreadsheet with exactly these names.
   - No BOOT0/RESET holes: SW301/SW302 (TS-1187A) are top-press, so a paperclip
     through the wall cannot reach them. DFU is entered by holding the encoder push
     at power-up; anything worse means opening the box.
-  - The pedal socket (GX12-3, decided 2026-10-19; same size as the handpiece
-    socket, only the pin count keys them apart, so never GX12-4 here) on the
-    right, above J402, its body and nut above the
-    board's parts.
+  - Until 2026-11-13 also the pedal socket, on the right above J402. It moved
+    to the front wall: with pin headers on the board (14 mm with a plug) its
+    body collided with J402 and J201.
   - The brick cable entry in the left side gap (the board covers the floor under
     J101): a hole `CABLE_D` + 0.5 mm, and directly inside it a floor post with a
     cradle and a tie slot (`TIE_SLOT_W` x `TIE_SLOT_H`) as strain relief, so a pull
@@ -182,8 +181,13 @@ model is driven from a spreadsheet with exactly these names.
 - Result with the defaults: 108.8 W x 90.3 D, 37.4 mm high at the front and
   61.6 mm at the rear. The encoder sits at KiCad x 108 (6.5 mm right of J403) so a
   20 mm knob clears the display window.
+- Front wall, 2026-11-13: the pedal socket (GX12-3, decided 2026-10-19; same size
+  as the handpiece socket, only the pin count keys them apart, so never GX12-4
+  here) sits left of the handpiece socket at the same height, `PEDAL_FKX` /
+  `PEDAL_FZ`, 26 mm between the axes, 8.7 mm between the nuts. Both sockets are
+  in the front bay, 5 mm clear of the board.
 - The handpiece pigtail and the pedal socket wiring both cross the board under the
-  cover; the cover height leaves room for that.
+  cover (the pedal loom now runs from the front wall to J402 at the rear); the cover height leaves room for that.
 - Heat-set inserts (8 per box) are the only non-printed hardware besides M3 screws.
 
 ## Open items
