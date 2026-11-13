@@ -8,6 +8,7 @@
 #   tools/pcb5/build.sh finish    # gndpour -> DRC -> prune -> silk -> connlabels -> refill
 #   tools/pcb5/build.sh check     # DRC + tools/pcb5/check.py + renders
 #   tools/pcb5/build.sh fab       # jlcfab -> fab/
+#   python3 tools/pcb5/pcbwayfab.py   # PCBWay set -> fab-pcbway/
 #
 # pcbnew Save rewrites the .kicad_pro next to the file it saves, so every
 # pcbnew step writes to $SCRATCH and only the .kicad_pcb is copied back.
