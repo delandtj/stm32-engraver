@@ -58,7 +58,8 @@ pub enum Status {
     LowVin,
     /// NTC over the limit.
     Hot,
-    /// The pedal was not at rest at power-up or plug-in.
+    /// The pedal has not been at rest since power-up, plug-in, a block
+    /// (low supply, hot, overcurrent, menu) or a mode change.
     PedalNotAtRest,
     /// Armed, pedal down, striking.
     Firing,
@@ -177,6 +178,7 @@ pub async fn control_task(
     let mut menu: Option<MenuState> = None;
     let mut readings = Readings::default();
     let mut rest_seen = false;
+    let mut last_mode = settings.mode;
     let mut faulted = false;
     let mut dirty_since: Option<Instant> = None;
     let mut last_ui = UiState::default();
@@ -219,10 +221,27 @@ pub async fn control_task(
         }
 
         // --- safety rules, ADR 0001 "Safety rules" --------------------------
-        if !readings.pedal_present {
-            // Unplugged: the next plug-in has to prove the pedal is at rest.
+        let vin_ok = readings.vin_mv >= VIN_MIN_FIRE_MV;
+        let temp_ok = readings.temp_c.is_none_or(|t| t < TEMP_MAX_C);
+        let mode_changed = settings.mode != last_mode;
+        last_mode = settings.mode;
+        // Anything that stops or redefines firing withdraws the rest proof:
+        // unplugged, low supply, hot, overcurrent, the menu open, or a mode
+        // change (the pedal then means something else). Firing only comes
+        // back after the pedal has been seen at rest again, so it never
+        // starts by itself under a foot that is already down. With the GX12
+        // pedal wiring the ring always reads "present" (HANDOFF "Pedal"), so
+        // the unplug case alone would never re-arm this check.
+        let blocked = !readings.pedal_present
+            || !vin_ok
+            || !temp_ok
+            || faulted
+            || menu.is_some()
+            || mode_changed;
+        if blocked {
             rest_seen = false;
-        } else if readings.pedal == 0 {
+        }
+        if readings.pedal_present && readings.pedal == 0 {
             rest_seen = true;
             if faulted {
                 // The operator lifted the foot: unlatch the overcurrent.
@@ -230,8 +249,6 @@ pub async fn control_task(
             }
         }
 
-        let vin_ok = readings.vin_mv >= VIN_MIN_FIRE_MV;
-        let temp_ok = readings.temp_c.is_none_or(|t| t < TEMP_MAX_C);
         let armed = readings.pedal_present && rest_seen && vin_ok && temp_ok && !faulted;
         let firing = armed && readings.pedal > 0 && menu.is_none();
 
