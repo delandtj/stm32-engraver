@@ -47,7 +47,8 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
     or more. Not fixed: raise PEDAL_Z (20 -> about 28, leaving room for the
     wires to bend) or move PEDAL_KX off the headers, then re-run the macro.
   - Box, display (same day): the module now slides in sideways from the
-    left instead of up the slope from the front; one latch tongue. See ADR
+    left instead of up the slope from the front; no latch, a dot of glue
+    holds it. See ADR
     0006 and Box/README.md. Exports regenerated, nothing printed yet.
   - Mix-ups: J201, J402 and J403 are three identical unkeyed 1x4 rows. A
     handpiece plug on J402 or J403, or any plug turned round, puts 24 V
@@ -732,7 +733,8 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
    for the ADR 0001 punch question.
 6. **Box**: measure the real GX12 socket (hole, nut AF, depth) and update
    the Params sheet. Print the tray first, then the cover; check the display
-   latch and the encoder two-nut fit on the print.
+   slide-in (sideways, glued, no latch since 2026-11-13) and the encoder
+   two-nut fit on the print.
 7. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
    board, before any of them sees a brick.
 8. **Rev 2 order** when the above settles: the fab set on `master` is

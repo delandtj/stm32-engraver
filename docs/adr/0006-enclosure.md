@@ -107,14 +107,11 @@ model is driven from a spreadsheet with exactly these names.
   29.8 mm, margin 2.0 mm (the macro prints it). The header end still faces
   J401. History: with rails along the long edges the module had to enter from
   the front, where the run was too short; RAIL_SKIP 18 fixed that but left the
-  header half of the module held by the latch only.
-- One snap tongue cut from the top skin beside the open rail end, on the entry
-  side, `LATCH_V` (31.9 mm) up the slope from the header edge, so its hook
-  rides the glass bezel beyond the active area while the module passes and
-  then drops `LATCH_HOOK` behind the PCB side edge. Tongue `LATCH_T` x
-  `LATCH_L` x `LATCH_W`, freed by `LATCH_SLIT` slits; bending strain about
-  1.5 %. The slit shows on the cover top and ends 0.3 mm from the window
-  chamfer corner: look at that sliver on the first print.
+  header half of the module held by the latch only (the latch is gone too).
+- No latch (2026-11-13, Jan: "I'd rather fix it with a dot of glue"). The snap
+  tongue and its slits in the cover top are gone, and with them the `LATCH_*`
+  cells. Seated against the end stop, the module is fixed with a dot of
+  removable glue at the open end of a rail.
 - The top-skin reliefs for the header pin tails and the FPC fold strip are
   channels along the whole slide path. Check on the real module: nothing may
   stand on the PCB back within 1.7 mm of the far edge or 0.9 mm of the header
@@ -180,7 +177,7 @@ model is driven from a spreadsheet with exactly these names.
   walls, not full-height columns.
 - Model: `Box/enclosure.FCStd` with a `Params` sheet; `Box/build_enclosure.py`
   rebuilds geometry and exports from the sheet (a cell change needs a rerun).
-  Cells beyond the table above (SIDE_GAP, ENC_KX, LATCH_*, TIE_*, COL_RL_DY,
+  Cells beyond the table above (SIDE_GAP, ENC_KX, TIE_*, COL_RL_DY,
   FOOT_INSET, ...) are documented in the sheet's comment column.
 - Result with the defaults: 108.8 W x 90.3 D, 37.4 mm high at the front and
   61.6 mm at the rear. The encoder sits at KiCad x 108 (6.5 mm right of J403) so a

@@ -104,12 +104,6 @@ DEFAULTS = [
     ("RAIL_CLR", 0.2, "module side/end clearance in rails"),
     ("WIN_MARGIN", 0.5, "ADR: window = active + 0.5 per side"),
     ("WIN_CHAMF", 1.5, "45 deg chamfer depth on window outside"),
-    ("LATCH_T", 1.4, "snap tongue thickness (cut from the top, flexes outward)"),
-    ("LATCH_L", 20.0, "snap tongue flex length (strain ~1.5 % at full deflection)"),
-    ("LATCH_W", 4.0, "snap tongue width"),
-    ("LATCH_HOOK", 0.9, "hook engagement over the module PCB side edge"),
-    ("LATCH_V", 31.9, "tongue centre up the slope from the header edge (rides the glass bezel past the active area)"),
-    ("LATCH_SLIT", 0.6, "slit around the tongue, through the top"),
     ("ENC_KX", 108.0, "KiCad x of encoder axis (J403 at 101.5, moved for knob)"),
     ("ENC_BODY", 12.0, "EC11 body square"),
     ("ENC_BODY_H", 7.0, "EC11 body height below panel"),
@@ -435,30 +429,8 @@ def build(p):
     fr = p["FPC_RELIEF"]
     holder = roof(fuse_all(holder))
 
-    # snap latch: one tongue cut from the top beside the open rail end, on the
-    # entry side, free end at the module side edge, hook reaching down over the
-    # PCB side edge. The module slides in under it, pushes the hook outward
-    # over its ramp (the hook rides the glass bezel at LATCH_V, outside the
-    # active area), and the tongue springs back behind the PCB edge.
-    lt, ll, lw, sl = p["LATCH_T"], p["LATCH_L"], p["LATCH_W"], p["LATCH_SLIT"]
-    x_f = x_in + e * rc                           # catch face, 0.2 outside the module
-    z_hb = -p["LCD_T"] - p["LATCH_HOOK"]          # hook bottom, PCB front is at -LCD_T
-    z_tu = WALL - lt                              # tongue underside
-    ramp = (z_tu - z_hb) * 1.2
-    cy = p["LATCH_V"]
-
-    def xs(*u):                                   # x at u mm outward from the catch face
-        return sorted(x_f + e * v for v in u)
-
-    latch_cut = [box(*xs(-sl, ll), cy - lw / 2 - sl, cy + lw / 2 + sl, -1, WALL + 1)]
-    latch_add = [box(*xs(0.0, ll + 0.5), cy - lw / 2, cy + lw / 2, z_tu, WALL)]
-    y_h = cy - lw / 2
-    prof = Part.makePolygon([V(x_f, y_h, z_tu + 0.2), V(x_f, y_h, z_hb),
-                             V(x_f + e * 1.0, y_h, z_hb),
-                             V(x_f + e * (1.0 + ramp), y_h, z_tu + 0.2),
-                             V(x_f, y_h, z_tu + 0.2)])
-    latch_add.append(Part.Face(prof).extrude(V(0, lw, 0)))
-    g["latch_strain"] = 1.5 * lt * (-z_hb) / (ll * ll)
+    # No latch: once seated against the end stop the module is fixed with a
+    # dot of glue at the open (entry) end of a rail.
 
     cover = fuse_all([shell, colsolid, holder])
 
@@ -520,7 +492,6 @@ def build(p):
     ch = p["WIN_CHAMF"]
     wc = 1.0 / math.tan(math.radians(p["WIN_CHAMF_ANGLE"]))  # widening per mm of depth
     rc_cuts.append(Part.makeLoft([sq(dcx, vc, win, WALL - ch), sq(dcx, vc, win + 2 * (ch + 1) * wc, WALL + 1)], True))
-    rc_cuts.extend(latch_cut)
     # top skin relief over the front pin tails of the header (+0.5 mm)
     hspan = (p["HDR_N"] - 1) * p["HDR_PITCH"] / 2.0 + 1.0
     hd = p["HDR_FRONT"] + 0.5 - p["LCD_T"]
@@ -548,8 +519,7 @@ def build(p):
         rc_cuts.append(cyl_z(ecx, vc, nut_clr, -1, pz))
     cc.append(roof(fuse_all(rc_cuts)))
     cover = cover.cut(fuse_all(cc))
-    g["CoverNoLatch"] = cover
-    g["Cover"] = fuse_all([cover, roof(fuse_all(latch_add))])
+    g["Cover"] = cover
 
     # ---------------- check bodies ----------------
     pcb = box(dcx - hw, dcx + hw, 0, p["DISP_L"], -p["DISP_T"], -p["LCD_T"])
@@ -566,7 +536,6 @@ def build(p):
     g["DisplayModule"] = roof(fuse_all([pcb, bl, back]))
     g["HdrTails"] = roof(tails)
     g["HdrBack"] = roof(back)
-    g["LatchHooks"] = roof(fuse_all(latch_add))
     g["DispPCB"] = roof(pcb)
     # everything the module passes through while sliding in: PCB + glass and
     # the header behind it, from the entry position to the seated one
@@ -625,7 +594,6 @@ def report(g):
               % (nm, d_, w_, nr))
     print("Display slide-in run (sideways): %.1f mm for a %.1f mm wide module (margin %.1f, keep it > 0)"
           % (g["slide_run"], g["disp_w"], g["slide_margin"]))
-    print("Latch tongue bending strain at full deflection: %.2f %%" % (100 * g["latch_strain"]))
     pairs = [("Cover", "PCB"), ("Cover", "PartsEnvelope"), ("DisplayModule", "PCB"),
              ("DisplayModule", "PartsEnvelope"), ("EncoderKeepout", "PCB"),
              ("EncoderKeepout", "PartsEnvelope"), ("GX12Keepout", "PCB"),
@@ -634,10 +602,10 @@ def report(g):
              ("Tray", "Cover"), ("GX12Keepout", "DisplayModule"), ("GX12Keepout", "EncoderKeepout"),
              ("GX12Keepout", "Tray"), ("PedalKeepout", "Tray"), ("EncoderKeepout", "Cover"),
              ("DisplayModule", "Cover"), ("TiePost", "PCB"), ("TiePost", "C101"),
-             ("HdrTails", "Cover"), ("HdrTails", "LatchHooks"), ("HdrBack", "Cover"),
-             ("HdrBack", "PCB"), ("HdrBack", "PartsEnvelope"), ("LatchHooks", "DispPCB"),
+             ("HdrTails", "Cover"), ("HdrBack", "Cover"),
+             ("HdrBack", "PCB"), ("HdrBack", "PartsEnvelope"),
              ("EncNutClear", "Cover"), ("EncSeat", "Cover"),
-             ("DisplaySweep", "CoverNoLatch"), ("DisplaySweep", "EncoderKeepout"),
+             ("DisplaySweep", "Cover"), ("DisplaySweep", "EncoderKeepout"),
              ("DisplaySweep", "PCB"), ("DisplaySweep", "PartsEnvelope")]
     for h in g["headers"]:
         pairs += [(h, o) for o in ("Cover", "DisplayModule", "DisplaySweep", "EncoderKeepout",

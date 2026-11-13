@@ -50,9 +50,7 @@ Display rails: the module slides in sideways (DISP_ENTRY: -1 from the left,
 module fits between the rail mouth and the side wall (the macro prints the
 slide-in run and its margin; keep the margin above 0). DISP_LIP_HDR is the
 lip at the header end; keep it under 1.2 or it hits the header body.
-Display latch: LATCH_T, LATCH_L, LATCH_W, LATCH_HOOK, LATCH_V, LATCH_SLIT
-(the macro prints the tongue bending strain; keep it under about 2 % for PLA,
-3 % for PETG). Cable entry: CABLE_Z, TIE_LEN, TIE_SLOT_W/H, COL_RL_DY.
+No latch: the display is fixed with a dot of glue (see Assembly). Cable entry: CABLE_Z, TIE_LEN, TIE_SLOT_W/H, COL_RL_DY.
 
 The macro rewrites the sheet in its own order on every run and keeps the
 values already in it; a cell whose alias the macro no longer uses is dropped.
@@ -74,9 +72,6 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_KX, PEDAL_Z
   holes are teardrops pointing to the rim (TEARDROP_ANGLE 60),
   truncated flat 0.5 mm inside the nut's across-flats circle so the shape is
   hidden under the nut.
-  The latch tongue is part of the top skin (cut free by 0.6 mm slits,
-  thinned to 1.4 mm from the inside) and its hook grows straight up from
-  it with the ramp facing up, so it needs no supports either.
   The four cover screw bosses are short (COL_H = 10 mm) blocks at the rim,
   merged into the walls, with a gusset above them back into the side wall at
   GUSSET_ANGLE (65 deg from horizontal in print orientation).
@@ -115,11 +110,10 @@ Encoder into the cover with one nut under the 2.0 mm panel and one on top
 the inside over a 13.5 mm circle so the inner nut can be turned. Slide the display in
 sideways from the left (seen from the front), before the cover goes on the
 tray: hold it flat against the inside of the top next to the left wall,
-header end towards the front, and push it to the right. The hook rides up
-over the glass edge, the tongue lifts out of the top by about 2.8 mm, and it
-clicks down behind the module's PCB edge when the module reaches the end
-stop. To remove it, lift the tongue from outside (thin screwdriver in the
-slit) and slide it out to the left. Mount
+header end towards the front, and push it to the right until it reaches the end
+stop. Fix it with a small dot of glue between the module PCB edge and the
+open (left) end of a rail - hot glue or a drop of UHU, something that can be
+cut or peeled again, and well away from the glass. Mount
 the GX sockets and solder the looms. Feed the brick cable through the
 rear-left hole, lay it in the cradle on the post and tie it there before it
 runs to J101. Lower the cover over the tray lip and screw it on from below.
