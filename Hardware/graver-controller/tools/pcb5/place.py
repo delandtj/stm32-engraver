@@ -179,7 +179,11 @@ putc('Q203', 127.5, 68.0, 0)
 putc('D203', 131.5, 68.5, 90)
 # right grid: comparator / NTC / decay network
 col(['C203', 'R214', 'R215', 'R216', 'C206', 'C207'], 127.0, 72.5, 2.5, 0)
-col(['R205', 'R206', 'R207', 'R208', 'R217', 'R203'], 131.0, 72.5, 2.5, 0)
+col(['R205', 'R206', 'R207', 'R208', None, 'R203'], 131.0, 72.5, 2.5, 0)
+# NTC input protection (tools/pcb5/ntc.py has the copper that goes with these spots)
+putc('R217', 114.55, 56.4, 180)    # pull-up, right of J201 on the connector side of R218
+putc('R218', 101.5, 62.5, 225)     # series 10k, on the J201.3 -> MCU diagonal x + y = 164
+putc('D204', 130.6, 88.3, 0)       # BAT54S clamp below C207
 leftover_after_pack = [r for r, f in FP.items() if mm(f.GetPosition().x) < BX0]
 
 # ------------------------------------------------------------ owned copper / areas

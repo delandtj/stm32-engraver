@@ -4,6 +4,7 @@
 # be repeated on its own; the committed .kicad_pcb is the artifact.
 #
 #   tools/pcb5/build.sh board     # netlist -> mkboard -> outline -> setrules -> place -> efuse
+#   (tools/pcb5/ntc.py: one-shot edit of the routed board, 2026-11-13; see its header)
 #   tools/pcb5/build.sh route     # krt-route (slow), then viaout, inner-layer cleanup
 #   tools/pcb5/build.sh finish    # gndpour -> DRC -> prune -> silk -> connlabels -> refill
 #   tools/pcb5/build.sh check     # DRC + tools/pcb5/check.py + renders
