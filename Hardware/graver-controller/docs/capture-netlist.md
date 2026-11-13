@@ -26,7 +26,7 @@ Reference ranges per sheet: Power 1xx, Driver 2xx, MCU 3xx, IO 4xx.
 ## Driver sheet (driver.kicad_sch)
 
 - U201 gate driver: VDD -> +5V, GND -> GND, IN+ -> GATE_IN, IN- -> GND, OUT -> R201 10R -> GATE.
-- R202 100k: GATE_IN -> GND.  R203 100k: GATE -> GND.
+- R202 10k (was 100k until 2026-11-13): GATE_IN -> GND.  R203 100k: GATE -> GND.
 - C201 1 uF + C202 100 nF: +5V - GND at U201.
 - Q201 N-FET 100 V: G -> GATE, D -> COIL_NEG, S -> SHUNT_HI.
 - R204 1R 2512 1%: SHUNT_HI -> GND (Kelvin).
@@ -45,7 +45,8 @@ Reference ranges per sheet: Power 1xx, Driver 2xx, MCU 3xx, IO 4xx.
   R215 33k: +3V3 -> -IN_B (OC_REF).  R216 10k: OC_REF -> GND.  C206 100 nF: OC_REF - GND.  (~0.77 A)
   OUT_B -> OC_TRIP.
 - J201 handpiece terminal 4-pin 5.08: 1 -> VIN (COIL+), 2 -> COIL_NEG, 3 -> NTC, 4 -> GND.
-- R217 10k: +3V3 -> NTC.  C207 100 nF: NTC - GND.
+- R217 10k: +3V3 -> NTC_J (J201.3).  R218 10k: NTC_J -> NTC.  C207 100 nF: NTC - GND.
+  D204 BAT54S: 1 GND, 2 +3V3, 3 NTC (clamp at PB1; R218 + D204 added 2026-11-13).
 
 ## MCU sheet (mcu.kicad_sch)
 
@@ -89,6 +90,6 @@ Reference ranges per sheet: Power 1xx, Driver 2xx, MCU 3xx, IO 4xx.
   TN no-connect. SN pad exists on the footprint only, leave unconnected.
   (no plug: ring shorted to GND -> "no pedal"; mono plug: also ring = 0 V).
   R405 1k: +3V3 -> PEDAL_RING_J.  R406 1k: PEDAL_RING_J -> PEDAL_RING.  C404 10 nF: PEDAL_RING - GND.
-  R407 100k: +3V3 -> PEDAL_TIP_J (footswitch pull-up).  R408 1k: PEDAL_TIP_J -> PEDAL_TIP.  C405 10 nF: PEDAL_TIP - GND.
+  R407 100k: PEDAL_TIP_J -> GND (pull-down since 2026-11-13; was a pull-up to +3V3).  R408 1k: PEDAL_TIP_J -> PEDAL_TIP.  C405 10 nF: PEDAL_TIP - GND.
   U401 PESD5V0S2BT (C49338), symbol Device:D_TVS_Dual_AAC: PEDAL_TIP_J, PEDAL_RING_J, common -> GND.
 - MH401-MH404 M3 mounting holes (MountingHole:MountingHole_3.2mm_M3), not connected.

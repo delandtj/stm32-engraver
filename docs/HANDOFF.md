@@ -1,9 +1,46 @@
 # Handoff: graver controller board
 
-Last updated 2026-10-19. Read this first in a new session; it says what
+Last updated 2026-11-13. Read this first in a new session; it says what
 exists, what is decided, how to work on it and what comes next.
 
 ## Start here
+
+**Session 2026-11-13: design review, rev 2 protection changes.**
+
+A review of the netlist and the firmware (no wiring error found) led to
+four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
+
+- NTC input (driver sheet): R218 10k in series between the J201.3 node and
+  PB1, C207 moved behind it, D204 BAT54S (C12765) clamping PB1 to +3V3 and
+  GND. Before this, J201.3 ran straight to the MCU pin, next to COIL_NEG
+  (about 54 V at every strike) in the handpiece cable. A short now puts
+  about 2 mA into the clamp. The pull-up R217 stays on the connector side,
+  so the NTC reading and the firmware are the same on rev 1 and rev 2.
+- Pedal: R407 100k is now a pull-DOWN from J402.1 (tip) to GND. The
+  unplugged-pedal fail-safe no longer depends on the 100k at the box
+  socket. On rev 2 leave the socket resistor out (fitting both gives 50k,
+  harmless for a 10k pot, wrong for the sewing-pedal formula below).
+  Rev 1 boards are unchanged: lift R407 and fit the socket 100k.
+- R202 (GATE_IN pull-down) 100k -> 10k, so a pull-up on PA8 in the ROM
+  bootloader cannot lift the gate driver input above its threshold. Not
+  checked against AN2606; on rev 1 scope the gate in DFU with 24 V present
+  before trusting it.
+- Firmware c931201: any block (menu, low VIN, hot, overcurrent, unplugged)
+  or a mode change withdraws the pedal-at-rest proof; firing restarts only
+  after the foot has lifted. Not yet run on a board.
+- Board: tools/pcb5/ntc.py (one-shot edit of the routed board, read its
+  header), then relink and `krt-reroute --keep NTC +3V3`. R218 sits on the
+  old NTC track at 45 deg, R217 moved next to J201, D204 below C207.
+  DRC 0 errors / 0 unconnected / 0 parity / 0 warnings, check.py 0 FAIL.
+  Both fab sets regenerated (fab/ 27 of 27 rotations agree; fab-pcbway/).
+- pcbkit da29f15 and KRT v0.24.0+ (4e4a8fb3) since this session. KRT now
+  has solder-mask keep-outs on by default; only the small reroute above has
+  been run on it.
+- Still open from the review: a COIL_NEG short to GND or the cable shield
+  energises the coil continuously and nothing can switch VIN off (U103
+  SHDN is tied to IN); the thermal limit fails open when the NTC reading
+  is noisy (analog.rs, temp None = allowed); pedal calibration accepts a
+  100-count span; R111 on U103 SHDN is still fitted.
 
 **Session 2026-10-16 .. 2026-10-19: first boards on the bench, rev 2, box.**
 
@@ -549,11 +586,13 @@ Decisions still open (ADR "Open Questions"):
   fine; 10k is typical), pinout (not standardised between brands), smooth
   sweep, and that the switch closes near the start of the travel.
 
+  Rev 2 (2026-11-13): R407 is a 100k pull-down on the board, see "Start
+  here". What follows is rev 1.
   R407 is removed (decided 2026-11-04). It is a 100k pull-up from TIP to
   +3V3; against the 100k TIP-SLV at the socket it holds an unplugged TIP at
   about 1.65 V, which the firmware reads as half pedal and fires. With R407
   gone the socket 100k holds TIP at 0 V. Ordered boards: lift R407 by hand.
-  Rev 2: drop it from io.kicad_sch and the BOM. The alternative (~4.7k
+  The alternative (~4.7k
   TIP-SLV at the socket, R407 kept) was rejected: it loads the wiper and
   bends the pedal curve.
 
@@ -602,7 +641,7 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
 1. **Bring-up, continued** (docs/bringup-checklist.md): 24 V on VIN from the
    bench PSU (board 1 has no fuse - current limit 200 mA, max ~500 mA when
    firing), VIN reading against the PSU, pedal, NTC, then firing into the
-   handpiece. Lift R407 (decided 2026-11-04, see "Pedal" under Open items)
+   handpiece. On rev 1 lift R407 (decided 2026-11-04, see "Pedal" under Open items)
    before trusting the pedal.
 2. **Power input: DC-005 jack.** J101 is two wire holes (pad 1 GND, pad 2
    +24V). Prepare for a DC-005 female 5.5 x 2.1 mm barrel jack instead. Decide
