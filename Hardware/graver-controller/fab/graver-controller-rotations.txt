@@ -2,6 +2,7 @@ Rotation/centroid corrections applied (KiCad -> JLC), derived from
 the EasyEDA footprints. Still check them in the JLC placement preview.
 
 D104 LED_0805_2012Metric C2297: rot 90 -> 270, offset (0, 0)
+D204 SOT-23 C12765: rot 0 -> 180, offset (0, 0)
 D301 LED_0603_1608Metric C2286: rot 0 -> 180, offset (0, 0)
 J301 USB_C_Receptacle_HRO_TYPE-C-31-M-12 C165948: rot 180 -> 180, offset (0, -1.424)
 J302 PinHeader_1x05_P2.54mm_Vertical C492404: rot 0 -> 270, offset (0, 0)

@@ -18,7 +18,7 @@ PCB order form
 
 Assembly
   Sides               top side only
-  Parts               108 placements, 58 BOM lines: 106 SMD, 2 through-hole
+  Parts               111 placements, 59 BOM lines: 109 SMD, 2 through-hole
   Through-hole        C101 (470 uF electrolytic, observe polarity) and J302
                       (1x5 pin header)
   Files               graver-controller-bom-pcbway.csv, graver-controller-centroid-pcbway.csv
@@ -63,4 +63,3 @@ Not fitted (left out of the BOM and the centroid file)
   MH402  M3: no part, bare pads or hole
   MH403  M3: no part, bare pads or hole
   MH404  M3: no part, bare pads or hole
-  R407  100k: DO NOT FIT, pedal pull-up removed (HANDOFF "Pedal", decided 2026-11-04)

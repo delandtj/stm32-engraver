@@ -30,9 +30,7 @@ import pcbnew  # noqa: E402
 from pcbkit import jlc  # noqa: E402
 
 # Decided but not yet taken out of the schematic. ref -> reason.
-DO_NOT_FIT = {
-    'R407': 'pedal pull-up removed (HANDOFF "Pedal", decided 2026-11-04)',
-}
+DO_NOT_FIT = {}
 
 # MPN prefix -> manufacturer, and whether PCBWay may substitute an equivalent.
 # Generic = standard-value passives and jellybean discretes in a standard
@@ -47,6 +45,7 @@ MAKERS = [
     (r'KT-0',             'Hubei KENTO',        'equivalent OK (same colour and package)'),
     (r'GZ1608',           'Sunlord',            'equivalent OK: 600 ohm at 100 MHz, 0603'),
     (r'SMBJ|SS1|BZT52|BSS123', 'any',           'equivalent OK (generic part number)'),
+    (r'LBAT54S',          'LRC',                'equivalent OK: any BAT54S, SOT-23 (dual series Schottky, 30 V)'),
     (r'TYPE-C-31-M-12',   'Korean Hroparts Elec', 'EXACT: footprint is drawn for this connector'),
     (r'PZ254V',           'XFCN',               'equivalent OK: 1x5 2.54 mm vertical pin header'),
     (r'FXL0630',          'Changjiang Microelectronics (cjiang)', 'EXACT or ask first: 33 uH 6.6 x 7.0 mm, footprint specific'),
