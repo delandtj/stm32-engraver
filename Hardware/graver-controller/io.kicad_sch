@@ -5461,8 +5461,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3V3")
-		(at 111.76 134.62 0)
+		(lib_id "power:GND")
+		(at 111.76 149.86 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5470,9 +5470,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "df8480a3-a638-4394-adf6-957a2e883062")
+		(uuid "9e8890f5-30e3-4f2a-9f92-08f3de876ed7")
 		(property "Reference" "#PWR416"
-			(at 111.76 128.27 0)
+			(at 111.76 156.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5482,8 +5482,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3"
-			(at 111.76 129.54 0)
+		(property "Value" "GND"
+			(at 107.315 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5493,7 +5493,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 111.76 134.62 0)
+			(at 111.76 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5504,7 +5504,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 134.62 0)
+			(at 111.76 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5515,7 +5515,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 111.76 134.62 0)
+			(at 111.76 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5526,7 +5526,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "2d548a61-0e2d-4d22-ab4b-1cb9a5684c3a")
+			(uuid "a396bc95-733e-439d-bbc3-a122839cc2e6")
 		)
 		(instances
 			(project "graver-controller"
@@ -5539,7 +5539,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 111.76 138.43 0)
+		(at 111.76 146.05 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5549,29 +5549,29 @@
 		(dnp no)
 		(uuid "e86014cc-bdc8-4564-bf01-d2c2ac95b926")
 		(property "Reference" "R407"
-			(at 113.576 137.03 0)
+			(at 113.576 144.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "100k"
-			(at 113.576 139.83 0)
+			(at 113.576 147.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 111.76 138.43 0)
+			(at 111.76 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5582,7 +5582,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 138.43 0)
+			(at 111.76 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5593,7 +5593,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 111.76 138.43 0)
+			(at 111.76 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5604,7 +5604,7 @@
 			)
 		)
 		(property "LCSC" "C25803"
-			(at 111.76 138.43 0)
+			(at 111.76 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5615,7 +5615,7 @@
 			)
 		)
 		(property "MPN" "0603WAF1003T5E"
-			(at 111.76 138.43 0)
+			(at 111.76 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
