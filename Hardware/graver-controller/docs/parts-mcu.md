@@ -25,7 +25,7 @@ feeder fee per unique part per order). Stock is LCSC/JLC stock at time of query.
 | SW1,SW2 | BOOT0, NRST tact | TS-1187A-B-A-B (XKB) | C318884 | Basic | 1.68M | 0.020 | SMD 5.1x5.1, top-actuated | Switch:SW_Push | Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A |
 | J3 | Display loom pads 1x7 (GND VCC SCL SDA RES DC BLK) | none - plated holes | - | - | - | 0 | 7 holes, 1.0 mm drill, 2.54 pitch | Connector_Generic:Conn_01x07 | Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical |
 | J4 | Power-in wire pads (+24V, GND) | none - plated holes | - | - | - | 0 | 2 holes, 1.75 mm drill, 5.4 pitch | Connector_Generic:Conn_01x02 | Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm |
-| J5 | Pedal wire pads (T, R, RN, S) | none - plated holes | - | - | - | 0 | 4 holes, 1.0 mm drill, 2.54 pitch | Connector_Generic:Conn_01x04 | Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical |
+| J5 | Pedal wire pads (1 T, 2 RN, 3 R, 4 S) | none - plated holes | - | - | - | 0 | 4 holes, 1.0 mm drill, 2.54 pitch | Connector_Generic:Conn_01x04 | Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical |
 | J6 | Handpiece wire pads (VIN, COIL_NEG, NTC, GND) | none - plated holes | - | - | - | 0 | 4 holes, 1.0 mm drill, 2.54 pitch | Connector_Generic:Conn_01x04 | Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical |
 | J7 | Encoder wire pads (ENC_A, ENC_B, ENC_SW, GND) | none - plated holes | - | - | - | 0 | 4 holes, 1.0 mm drill, 2.54 pitch | Connector_Generic:Conn_01x04 | Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical |
 | (loose) | Encoder, 30 det / 15 pulse + push, mounts in the cover | EC11E15244G1 (Alps) or any EC11 | C370970 if bought at LCSC | order as a loose part | 5,515 | 2.26 | 20 mm flat shaft, 4 wires to J7 | - | - |
@@ -217,8 +217,8 @@ only limit left.
 ## 10. 6.35 mm jack
 
 **Amended 2026-10-01 (ADR 0003 Decision 9): no jack on the board.** J402 is a 1x4
-pad row carrying T, R, RN and S. Whether the box gets a 6.35 mm socket at all is an
-open question in ADR 0003; the notes below apply if it does, and the fourth pad (RN)
+pad row: 1 T, 2 RN (GND), 3 R, 4 S. Whether the box gets a 6.35 mm socket at all is an
+open question in ADR 0003; the notes below apply if it does, and the RN pad (pad 2)
 exists so the normalling detection still works when it is wired.
 
 - Neutrik NMJ6HCD2 (C368502, 3.34 USD, 2090 stock): 1/4" stereo, **3 switching contacts**
