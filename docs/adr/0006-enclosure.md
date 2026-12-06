@@ -50,7 +50,7 @@ model is driven from a spreadsheet with exactly these names.
   through counterbores in the tray floor (heads 0.4 mm below the floor) into M3
   heat-set inserts at the bottom of the cover's corner columns. The cover top has
   no screw holes. The rear-left column sits `COL_RL_DY` in front of the rear wall,
-  because the cable entry takes that corner.
+  because the power barrel jack takes that corner.
 - Rubber-foot recesses (10 mm diameter, 1 mm deep), `FOOT_INSET` from the edges,
   clear of the screw heads.
 
@@ -68,11 +68,14 @@ model is driven from a spreadsheet with exactly these names.
     to the front wall, then (2026-12-06) to the left side wall: with pin
     headers on the board (14 mm with a plug) its body collided with J402 and
     J201.
-  - The brick cable entry in the left side gap (the board covers the floor under
-    J101): a hole `CABLE_D` + 0.5 mm, and directly inside it a floor post with a
-    cradle and a tie slot (`TIE_SLOT_W` x `TIE_SLOT_H`) as strain relief, so a pull
-    on the cable never reaches the solder joints in J101. From the post the cable
-    runs about 15 mm behind C101 to J101.
+  - The power input, a panel-mount barrel jack (2026-12-06; until then the
+    brick cable came in through a 5.5 mm hole with a cable-tie post as strain
+    relief). Thread `JACK_THREAD` 12.3 mm measured, hole + `JACK_CLR`, as a
+    teardrop like the GX12 holes. Rear-left at `JACK_X` 12.5 mm from the left
+    face, `JACK_Z` 40 mm high: C101 (20 mm tall) stands in front of it, so the
+    body passes over C101 (1.5 mm clear) and under the display slide path
+    (3.5 mm clear). A short pigtail runs down to J101. The brick's plug pulls
+    on the jack, not on any solder joint, so no strain relief is needed.
 - Front wall carries the handpiece socket (GX12-4), in the front bay, placed to
   clear the display holder and the encoder body above it. The GX12 pigtail runs
   back to J201 under the cover (about 100 mm of wire).
@@ -153,7 +156,7 @@ model is driven from a spreadsheet with exactly these names.
 | USB_W x USB_H | 13 x 8 mm | default for a moulded plug, check |
 | USB_Z | 1.6 mm | confirmed 2026-10-19 |
 | GX12 hole | 12.2 mm, nut 15 AF, 20 mm deep | nominal, both sockets, measure |
-| CABLE_D | 5.0 mm | confirmed 2026-10-19 |
+| JACK_THREAD | 12.3 mm | measured 2026-12-06; nut, body and depth TBD |
 | DISP_W x DISP_L | 27.5 x 39 mm | vendor drawing |
 | BL_W x BL_L | 26.16 x 29.22 mm | vendor drawing |
 | DISP_T | 3.1 mm (1.2 PCB + 1.9 LCD_T) | measured 2026-10-19 |
@@ -198,8 +201,8 @@ model is driven from a spreadsheet with exactly these names.
 
 ## Open items
 
-- Measure: GX12 real hole, nut and body depth. USB_Z (1.6) and CABLE_D (5.0)
-  confirmed by Jan 2026-10-19.
+- Measure: GX12 real hole, nut and body depth; barrel jack nut (JACK_NUT),
+  body dia and depth. USB_Z (1.6) confirmed by Jan 2026-10-19.
 - J301 has no STEP model; the USB-C opening is placed from the real board until one
   is added.
 - ADR 0004 (boost rail, Proposed) reserves 25 x 20 mm at the board's front left; if

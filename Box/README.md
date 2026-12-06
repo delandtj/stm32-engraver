@@ -51,7 +51,7 @@ Display rails: the module slides in sideways (DISP_ENTRY: -1 from the left,
 module fits between the rail mouth and the side wall (the macro prints the
 slide-in run and its margin; keep the margin above 0). DISP_LIP_HDR is the
 lip at the header end; keep it under 1.2 or it hits the header body.
-No latch: the display is fixed with a dot of glue (see Assembly). Cable entry: CABLE_Z, TIE_LEN, TIE_SLOT_W/H, COL_RL_DY.
+No latch: the display is fixed with a dot of glue (see Assembly). Power barrel jack (rear wall, rear-left): JACK_THREAD, JACK_CLR, JACK_NUT, JACK_BODY_D, JACK_DEPTH, JACK_X, JACK_Z, COL_RL_DY.
 
 The macro rewrites the sheet in its own order on every run and keeps the
 values already in it; a cell whose alias the macro no longer uses is dropped.
@@ -78,8 +78,8 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_SY, PEDAL_SZ
   merged into the walls, with a gusset above them back into the side wall at
   GUSSET_ANGLE (65 deg from horizontal in print orientation).
   Everything flatter than 60 deg left on the cover is a bridge: USB-C
-  opening top (13 mm), both GX12 teardrop flats
-  (5.8 mm), the 5.5 mm cable hole top.
+  opening top (13 mm), the three teardrop flats (GX12 x 2, barrel jack;
+  about 6 mm each).
   Footprint about 109 x 103 mm, 57 mm high.
 
 ## Hardware (per box)
@@ -95,9 +95,9 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_SY, PEDAL_SZ
   head sits in a 6.0 x 3.4 mm counterbore, 0.4 mm below the floor; 5.0 mm of
   tray (floor + boss) is clamped, leaving 5 mm of thread in the insert.
   The rear-left screw is 30 mm in front of the rear wall, not in the corner:
-  that corner holds the brick cable entry.
-- 1 x cable tie, up to 2.5 mm wide, through the slot in the cable post just
-  inside the rear-left cable hole.
+  that corner holds the power barrel jack.
+- 1 x panel-mount DC barrel jack, 12.3 mm thread (12.6 mm hole), rear wall,
+  rear-left, with a short 2-wire pigtail to J101.
 - 4 x rubber feet, 10 mm dia, up to 1 mm recessed, 15 mm in from the edges
   (clear of the screw counterbores).
 - 2 x GX12 panel sockets: handpiece GX12-4 in the front wall, pedal GX12-3
@@ -116,6 +116,5 @@ header end towards the front, and push it to the right until it reaches the end
 stop. Fix it with a small dot of glue between the module PCB edge and the
 open (left) end of a rail - hot glue or a drop of UHU, something that can be
 cut or peeled again, and well away from the glass. Mount
-the GX sockets and solder the looms. Feed the brick cable through the
-rear-left hole, lay it in the cradle on the post and tie it there before it
-runs to J101. Lower the cover over the tray lip and screw it on from below.
+the GX sockets and the barrel jack and solder the looms; the jack pigtail
+runs down past C101 to J101. Lower the cover over the tray lip and screw it on from below.

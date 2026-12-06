@@ -15,7 +15,14 @@ exists, what is decided, how to work on it and what comes next.
   updated. Rerun headless with
   `freecadcmd` on a two-line runpy wrapper (`run_name="__main__"`): plain
   `freecadcmd build_enclosure.py` does not call main().
-- The BOARD_HEADERS update for the XH rows (below) is still open.
+- Box, same session: the brick cable hole and its cable-tie post are gone.
+  Power now comes in on a panel-mount barrel jack, 12.3 mm thread (Jan
+  measured it), in the rear wall at the rear-left (`JACK_X` 12.5, `JACK_Z` 40,
+  high because C101 stands in front of it). JACK_NUT 15, JACK_BODY_D 13 and
+  JACK_DEPTH 20 are guesses: measure the jack. The JackKeepout check body
+  clears C101 by 1.5 mm and the display slide path by 3.5 mm.
+- The BOARD_HEADERS update for the XH rows (below) is still open. The jack
+  pigtail lands on J101, which has no check body yet.
 - SolidCraft can only view the box: importing the FCStd brings in the solids
   but not the Params sheet or any parameters, so the macro stays the source.
 

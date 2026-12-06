@@ -44,7 +44,6 @@ DEFAULTS = [
     ("USB_H", 8.0, "ADR: USB-C opening height"),
     ("USB_Z", 1.6, "receptacle centre above board top, confirmed 2026-10-19"),
     ("GX12_D", 12.2, "TBD measure: GX12 panel hole (ADR 'GX12 hole'), both sockets"),
-    ("CABLE_D", 5.0, "brick cable OD (hole = +0.5), confirmed 2026-10-19"),
     ("DISP_W", 27.5, "ADR: module PCB width (vendor drawing)"),
     ("DISP_L", 39.0, "ADR: module PCB length (vendor drawing)"),
     ("DISP_PCB_T", 1.2, "module PCB thickness (vendor drawing)"),
@@ -115,11 +114,14 @@ DEFAULTS = [
     ("GX12_NUT", 15.0, "TBD GX12 nut across flats (both sockets)"),
     ("PEDAL_SY", 20.0, "pedal GX12 axis, left side wall, mm behind the front outer face (front bay, behind the front-left screw boss)"),
     ("PEDAL_SZ", 18.0, "pedal GX12 axis height above tray bottom, left side wall"),
-    ("CABLE_Z", 5.0, "cable hole centre above board top (hole x = middle of left side gap)"),
-    ("TIE_LEN", 7.0, "cable-tie post length along the cable, starts 1 mm inside rear wall"),
-    ("TIE_SLOT_W", 3.0, "tie slot width (for 2.5 mm ties)"),
-    ("TIE_SLOT_H", 1.6, "tie slot height"),
-    ("COL_RL_DY", 30.0, "rear-left column centre, mm in front of rear wall inner face (frees cable corner)"),
+    ("JACK_THREAD", 12.3, "power barrel jack thread top dia, measured 2026-12-06"),
+    ("JACK_CLR", 0.3, "barrel jack hole = JACK_THREAD + this"),
+    ("JACK_NUT", 15.0, "TBD barrel jack nut across flats (inside the rear wall)"),
+    ("JACK_BODY_D", 13.0, "TBD barrel jack body dia behind the panel, solder lugs included"),
+    ("JACK_DEPTH", 20.0, "TBD barrel jack depth behind the panel, lugs and wire bends included"),
+    ("JACK_X", 12.5, "barrel jack axis, mm from the left outer face (rear wall, rear-left, near J101)"),
+    ("JACK_Z", 40.0, "barrel jack axis height above tray bottom (high: C101 stands in front of it)"),
+    ("COL_RL_DY", 30.0, "rear-left column centre, mm in front of rear wall inner face (frees the jack corner)"),
     ("USB_KX", 93.0, "KiCad x of J301"),
     ("C101_KX", 56.0, "KiCad x of C101"),
     ("C101_KY", 65.0, "KiCad y of C101"),
@@ -271,7 +273,7 @@ def build(p):
     lip = box(lo, W - lo, lo, D - lo, WALL, WALL + p["TRAY_LIP"]).cut(
         box(li, W - li, li, D - li, WALL - 1, WALL + p["TRAY_LIP"] + 1))
     # cover screw columns: three corners, the rear-left one moved forward
-    # (COL_RL_DY) so the cable entry and its tie post own the rear-left corner
+    # (COL_RL_DY) so the barrel jack owns the rear-left corner
     ci = WALL + p["BOSS_D"] / 2.0
     cols = [(ci, ci), (W - ci, ci), (ci, D - WALL - p["COL_RL_DY"]), (W - ci, D - ci)]
     g["cols"] = cols
@@ -282,22 +284,6 @@ def build(p):
     keep_in = box(lo, W - lo, lo, D - lo, 0, zc0 + 1)  # stay inside the cover walls
     for x, y in cols:
         parts.append(cyl_z(x, y, p["COL_D"], WALL - 0.1, zc0).common(keep_in))
-    # cable entry in the left side gap; tie post just inside the rear wall,
-    # cable lies in a cradle on top, tie goes through a slot under it
-    cab_x = (li + bx0) / 2.0
-    cab_z = z_pcb_top + p["CABLE_Z"]
-    cab_d = p["CABLE_D"] + 0.5
-    tx0, tx1 = li - 0.1, bx0 - 0.5
-    ty1 = D - WALL - 1.0
-    ty0 = ty1 - p["TIE_LEN"]
-    post = box(tx0, tx1, ty0, ty1, WALL - 0.1, cab_z)
-    post = post.cut(cyl_y(cab_x, cab_z, cab_d, ty0 - 1, ty1 + 1))
-    sz1 = cab_z - cab_d / 2.0 - 1.0
-    tym = (ty0 + ty1) / 2.0
-    post = post.cut(box(tx0 - 1, tx1 + 1, tym - p["TIE_SLOT_W"] / 2, tym + p["TIE_SLOT_W"] / 2,
-                        sz1 - p["TIE_SLOT_H"], sz1))
-    parts.append(post)
-    g["TiePost"] = post
     tray = fuse_all(parts)
     cuts = []
     for x, y in holes:
@@ -505,7 +491,15 @@ def build(p):
     cc.append(teardrop_x(psy, psz, hd, -1, WALL + 1, fr_))
     tip_ = hd / 2.0 / math.sin(sd_half)
     g["td"]["Pedal GX12"] = (min(tip_, fr_), 2 * (tip_ - min(tip_, fr_)) * math.tan(sd_half), nut / 2.0)
-    cc.append(cyl_y(cab_x, cab_z, cab_d, ry0, ry1))
+    # power barrel jack, rear wall: a teardrop like the GX12 holes (the rear
+    # wall leans TILT in print just as the front wall does), flat hidden
+    # under the jack nut
+    jx, jz = p["JACK_X"], p["JACK_Z"]
+    jd = p["JACK_THREAD"] + p["JACK_CLR"]
+    jfr = p["JACK_NUT"] / 2.0 - 0.5
+    cc.append(teardrop_y(jx, jz, jd, ry0, ry1, jfr))
+    tip_ = jd / 2.0 / math.sin(td_half)
+    g["td"]["Barrel jack"] = (min(tip_, jfr), 2 * (tip_ - min(tip_, jfr)) * math.tan(td_half), p["JACK_NUT"] / 2.0)
     # front wall
     g12x, g12z = kx(p["GX12_KX"]), p["GX12_Z"]
     # (GX12 hole is cut above, with the teardrop)
@@ -589,6 +583,10 @@ def build(p):
                                   cyl_x(psy, psz, n12, WALL, WALL + 2.5)])
     # pedal nut (corner circle) to the front-left screw boss, socket body to
     # the board front edge (both in plan, y)
+    nj = p["JACK_NUT"] / math.cos(math.radians(30))
+    yi = D - WALL
+    g["JackKeepout"] = fuse_all([cyl_y(jx, jz, p["JACK_BODY_D"], yi - p["JACK_DEPTH"], yi),
+                                 cyl_y(jx, jz, nj, yi - 2.5, yi)])
     g["pedal_boss_gap"] = (psy - n12 / 2.0) - (cols[0][1] + r)
     g["pedal_board_gap"] = by_front - (psy + p["GX12_D"] / 2.0)
     g["knob_gap"] = (ecx - p["KNOB_D"] / 2) - (dcx + win / 2)
@@ -641,7 +639,9 @@ def report(g):
              ("PedalKeepout", "DisplayModule"), ("PedalKeepout", "DisplaySweep"),
              ("PedalKeepout", "EncoderKeepout"), ("PedalKeepout", "Cover"), ("GX12Keepout", "Cover"),
              ("EncoderKeepout", "Cover"),
-             ("DisplayModule", "Cover"), ("TiePost", "PCB"), ("TiePost", "C101"),
+             ("DisplayModule", "Cover"), ("JackKeepout", "PCB"), ("JackKeepout", "C101"),
+             ("JackKeepout", "PartsEnvelope"), ("JackKeepout", "Cover"), ("JackKeepout", "Tray"),
+             ("JackKeepout", "DisplayModule"), ("JackKeepout", "DisplaySweep"),
              ("HdrTails", "Cover"), ("HdrBack", "Cover"),
              ("HdrBack", "PCB"), ("HdrBack", "PartsEnvelope"),
              ("EncNutClear", "Cover"), ("EncSeat", "Cover"),
@@ -649,7 +649,7 @@ def report(g):
              ("DisplaySweep", "PCB"), ("DisplaySweep", "PartsEnvelope")]
     for h in g["headers"]:
         pairs += [(h, o) for o in ("Cover", "DisplayModule", "DisplaySweep", "EncoderKeepout",
-                                   "GX12Keepout", "PedalKeepout")]
+                                   "GX12Keepout", "PedalKeepout", "JackKeepout")]
     for a, b in pairs:
         d, v = clearance(g[a], g[b])
         print("  %-15s vs %-14s dist %6.2f mm  common %8.2f mm3" % (a, b, d, v))
@@ -686,6 +686,7 @@ def main(do_export=EXPORT):
     put(doc, "EncoderKeepout", g["EncoderKeepout"], True, (0.8, 0.1, 0.1), 50, grp)
     put(doc, "GX12Keepout", g["GX12Keepout"], True, (0.6, 0.6, 0.6), 30, grp)
     put(doc, "PedalKeepout", g["PedalKeepout"], True, (0.6, 0.6, 0.6), 30, grp)
+    put(doc, "JackKeepout", g["JackKeepout"], True, (0.6, 0.6, 0.6), 30, grp)
     put(doc, "BoardHeaders", g["BoardHeaders"], True, (0.15, 0.15, 0.15), 40, grp)
     put(doc, "DisplaySweep", g["DisplaySweep"], False, (0.2, 0.6, 0.9), 80, grp)
     if doc.getObject("GX16Keepout"):
