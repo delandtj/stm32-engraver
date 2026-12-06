@@ -48,7 +48,7 @@ MAKERS = [
     (r'LBAT54S',          'LRC',                'equivalent OK: any BAT54S, SOT-23 (dual series Schottky, 30 V)'),
     (r'TYPE-C-31-M-12',   'Korean Hroparts Elec', 'EXACT: footprint is drawn for this connector'),
     (r'PZ254V',           'XFCN',               'equivalent OK: 1x5 2.54 mm vertical pin header'),
-    (r'HX PZ2\.54',       'HX (Hanxia)',        'equivalent OK: 2.54 mm vertical pin header, same pin count, 6 mm mating pin'),
+    (r'B\dB-XH-A',        'JST',                'equivalent OK: any XH 2.50 mm vertical THT header, same pin count (the polarised shroud is the point)'),
     (r'FXL0630',          'Changjiang Microelectronics (cjiang)', 'EXACT or ask first: 33 uH 6.6 x 7.0 mm, footprint specific'),
     (r'TS-1187A',         'XKB Connection',     'EXACT or ask first: footprint specific'),
     (r'X322525',          'YXC',                'equivalent OK: 25 MHz, 10 pF load, 3225 4-pad'),

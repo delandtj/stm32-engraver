@@ -18,7 +18,7 @@ PCB order form
 
 Assembly
   Sides               top side only
-  Parts               115 placements, 61 BOM lines: 109 SMD, 6 through-hole
+  Parts               116 placements, 64 BOM lines: 109 SMD, 7 through-hole
   Through-hole        C101 (470 uF electrolytic, observe polarity) and five
                       2.54 mm pin headers, all on the top side: J302 (1x5),
                       J201 J402 J403 (1x4), J401 (1x7)
@@ -55,7 +55,6 @@ EXACT lines (13)
   PESD5V0S2BT,215        U401
 
 Not fitted (left out of the BOM and the centroid file)
-  J101  Power in 2p: no part, bare pads or hole
   MH401  M3: no part, bare pads or hole
   MH402  M3: no part, bare pads or hole
   MH403  M3: no part, bare pads or hole

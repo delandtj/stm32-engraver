@@ -4649,7 +4649,7 @@
 				)
 			)
 		)
-		(property "Value" "Handpiece header 1x4"
+		(property "Value" "Handpiece header XH-4"
 			(at 129.54 53.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4659,7 +4659,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
 			(at 138.43 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -4692,7 +4692,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C32713270"
+		(property "LCSC" "C144395"
 			(at 138.43 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -4703,7 +4703,7 @@
 				)
 			)
 		)
-		(property "MPN" "HX PZ2.54-1x4P ZZ"
+		(property "MPN" "B4B-XH-A(LF)(SN)"
 			(at 138.43 60.96 0)
 			(hide yes)
 			(show_name no)

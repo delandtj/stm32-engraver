@@ -8043,7 +8043,7 @@
 				)
 			)
 		)
-		(property "Value" "Power in 2p"
+		(property "Value" "Power in XH-2"
 			(at 40.64 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8053,7 +8053,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm"
+		(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 			(at 43.18 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -8076,6 +8076,28 @@
 			)
 		)
 		(property "Description" ""
+			(at 43.18 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C158012"
+			(at 43.18 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B2B-XH-A(LF)(SN)"
 			(at 43.18 106.68 0)
 			(hide yes)
 			(show_name no)
