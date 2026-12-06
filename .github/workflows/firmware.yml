@@ -1,0 +1,128 @@
+# Build the graver controller firmware in the cloud.
+#
+# What it gives you: every push or pull request that touches Firmware/ builds
+# the release firmware and leaves graver-controller.elf and
+# graver-controller.bin as a downloadable artifact, so somebody with no
+# toolchain installed can change a value in Firmware/graver-controller/src/
+# config.rs on github.com, wait a couple of minutes, download the .bin and
+# flash it. See docs/windows-firmware.md, section "No install at all".
+#
+# Pushing a tag that starts with fw-v (for example fw-v1.0) also attaches both
+# files to a GitHub Release, so a built firmware can be handed out by URL.
+#
+#     git tag fw-v1.0 && git push origin fw-v1.0
+#
+# NOTE: this workflow has never been run. It was written offline, without
+# access to GitHub Actions. Expect to fix a line or two on the first push.
+
+name: firmware
+
+on:
+  push:
+    # A push matches when its ref matches one of these branch or tag
+    # patterns. GitHub does not evaluate the paths filter below for tag
+    # pushes, so an fw-v* tag always builds, wherever it points.
+    branches:
+      - "**"
+    tags:
+      - "fw-v*"
+    paths:
+      - "Firmware/**"
+      - ".github/workflows/firmware.yml"
+  pull_request:
+    paths:
+      - "Firmware/**"
+      - ".github/workflows/firmware.yml"
+  # "Run workflow" button on the Actions tab, for a build on demand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: Firmware/graver-controller
+
+env:
+  CARGO_TERM_COLOR: always
+  # STM32F411CEU6 is a Cortex-M4F. Same target as .cargo/config.toml.
+  TARGET: thumbv7em-none-eabihf
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      # Needed only by the release step at the end; harmless otherwise.
+      contents: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install the Rust toolchain, the Cortex-M4F target and clippy
+        run: |
+          set -eux
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup default stable
+          rustup target add "$TARGET"
+          # llvm-objcopy ships with the toolchain as a rustup component. It
+          # was called llvm-tools-preview on older rustup versions.
+          rustup component add llvm-tools || rustup component add llvm-tools-preview
+          rustc -vV
+          cargo --version
+
+      - name: cargo clippy --release
+        # Not -D warnings: src/bin/coil_test.rs has one long-standing doc
+        # warning, and a warning should not stop a class from getting a
+        # firmware. Read the log.
+        run: cargo clippy --release
+
+      - name: cargo build --release
+        run: cargo build --release
+
+      - name: Collect graver-controller.elf and graver-controller.bin
+        run: |
+          set -eux
+          # CARGO_TARGET_DIR may be set in a local checkout, so ask cargo
+          # where the build actually went instead of assuming ./target.
+          target_dir=$(cargo metadata --no-deps --format-version 1 \
+            | tr ',' '\n' \
+            | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
+          elf="$target_dir/$TARGET/release/graver-controller"
+          test -f "$elf"
+          cp "$elf" graver-controller.elf
+          # llvm-objcopy lives inside the toolchain's sysroot.
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          llvm_bin="$(rustc --print sysroot)/lib/rustlib/$host/bin"
+          "$llvm_bin/llvm-objcopy" -O binary graver-controller.elf graver-controller.bin
+          ls -l graver-controller.elf graver-controller.bin
+          # The .bin is what gets written to flash at 0x08000000. The .elf is
+          # bigger because it keeps the debug info, which is not flashed.
+          "$llvm_bin/llvm-size" graver-controller.elf || true
+
+      - name: Upload the firmware as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: graver-controller-firmware
+          path: |
+            Firmware/graver-controller/graver-controller.elf
+            Firmware/graver-controller/graver-controller.bin
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Attach the firmware to a GitHub Release
+        if: startsWith(github.ref, 'refs/tags/fw-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          tag="$GITHUB_REF_NAME"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
+              --title "$tag" \
+              --notes "Graver controller firmware, built by .github/workflows/firmware.yml from $GITHUB_SHA. Flash graver-controller.elf with STM32CubeProgrammer, or graver-controller.bin with dfu-util. See docs/windows-firmware.md."
+          fi
+          gh release upload "$tag" \
+            graver-controller.elf \
+            graver-controller.bin \
+            --clobber

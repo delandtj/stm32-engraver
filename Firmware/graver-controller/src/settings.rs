@@ -17,7 +17,16 @@ use embassy_stm32::Peri;
 use embassy_stm32::flash::{Blocking, Flash, WRITE_SIZE};
 use embassy_stm32::peripherals::FLASH;
 
-/// Offsets are relative to FLASH_BASE (0x0800_0000).
+use crate::config::{
+    BRIGHTNESS_MAX_PCT, BRIGHTNESS_MIN_PCT, DEFAULT_BRIGHTNESS_PCT, DEFAULT_COMPENSATE,
+    DEFAULT_DECAY_SLOW, DEFAULT_DUTY_CAP_PCT, DEFAULT_F_MAX_HZ, DEFAULT_KNOB_F_HZ, DEFAULT_LANG,
+    DEFAULT_MODE, DEFAULT_PEDAL_MAX, DEFAULT_PEDAL_MIN, DEFAULT_STRENGTH_PCT, DUTY_CAP_LIMIT_PCT,
+    DUTY_CAP_MIN_PCT, F_MAX_LIMIT_HZ, F_MAX_MIN_HZ, F_MIN_HZ, PEDAL_CAL_MIN_SPAN,
+};
+
+/// Offsets are relative to FLASH_BASE (0x0800_0000). The flash journal layout
+/// is deliberately not in `config.rs`: it is matched to the chip's sector map
+/// and to the record encoding below, not something to tune.
 const SETTINGS_OFFSET: u32 = 0x0006_0000;
 const SETTINGS_SIZE: u32 = 0x0002_0000;
 /// One record. Must be a multiple of the flash write granularity.
@@ -98,18 +107,19 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
+        // Every value here is named in `src/config.rs`.
         Self {
-            mode: Mode::Frequency,
-            strength_pct: 50,
-            knob_f_hz: 20,
-            f_max_hz: 60,
-            duty_cap_pct: 35,
-            decay_slow: false,
-            compensate: true,
-            brightness_pct: 80,
-            pedal_min: 200,
-            pedal_max: 3900,
-            lang: Lang::En,
+            mode: DEFAULT_MODE,
+            strength_pct: DEFAULT_STRENGTH_PCT,
+            knob_f_hz: DEFAULT_KNOB_F_HZ,
+            f_max_hz: DEFAULT_F_MAX_HZ,
+            duty_cap_pct: DEFAULT_DUTY_CAP_PCT,
+            decay_slow: DEFAULT_DECAY_SLOW,
+            compensate: DEFAULT_COMPENSATE,
+            brightness_pct: DEFAULT_BRIGHTNESS_PCT,
+            pedal_min: DEFAULT_PEDAL_MIN,
+            pedal_max: DEFAULT_PEDAL_MAX,
+            lang: DEFAULT_LANG,
         }
     }
 }
@@ -178,15 +188,23 @@ impl Settings {
 
     /// Clamp anything a corrupt or future record could put out of range, so a
     /// bad byte can never produce a dangerous strike setting.
+    ///
+    /// This is the last line of defence, so it repeats the menu's own limits
+    /// on purpose rather than trusting them. The limits themselves are the
+    /// named values in `src/config.rs`.
     fn sanitised(mut self) -> Self {
         self.strength_pct = self.strength_pct.min(100);
-        self.knob_f_hz = self.knob_f_hz.clamp(1, 60);
-        self.f_max_hz = self.f_max_hz.clamp(5, 60);
-        self.duty_cap_pct = self.duty_cap_pct.clamp(5, crate::control::DUTY_CAP_LIMIT_PCT as u8);
-        self.brightness_pct = self.brightness_pct.clamp(10, 100);
-        if self.pedal_max <= self.pedal_min + 100 {
-            self.pedal_min = 200;
-            self.pedal_max = 3900;
+        self.knob_f_hz = self.knob_f_hz.clamp(F_MIN_HZ, F_MAX_LIMIT_HZ);
+        self.f_max_hz = self.f_max_hz.clamp(F_MAX_MIN_HZ, F_MAX_LIMIT_HZ);
+        self.duty_cap_pct = self
+            .duty_cap_pct
+            .clamp(DUTY_CAP_MIN_PCT as u8, DUTY_CAP_LIMIT_PCT as u8);
+        self.brightness_pct = self
+            .brightness_pct
+            .clamp(BRIGHTNESS_MIN_PCT, BRIGHTNESS_MAX_PCT);
+        if self.pedal_max <= self.pedal_min + PEDAL_CAL_MIN_SPAN {
+            self.pedal_min = DEFAULT_PEDAL_MIN;
+            self.pedal_max = DEFAULT_PEDAL_MAX;
         }
         self
     }

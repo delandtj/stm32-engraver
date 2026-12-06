@@ -5,6 +5,8 @@
 # firmware jumps to the ROM bootloader) or by holding BOOT0 while tapping NRST.
 #
 # Usage: tools/dfu.sh [extra cargo features]
+#
+# Windows: use tools/flash.ps1 instead, and see docs/windows-firmware.md.
 set -eu
 
 crate_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
