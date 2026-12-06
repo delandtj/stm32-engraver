@@ -65,8 +65,9 @@ model is driven from a spreadsheet with exactly these names.
     through the wall cannot reach them. DFU is entered by holding the encoder push
     at power-up; anything worse means opening the box.
   - Until 2026-11-13 also the pedal socket, on the right above J402. It moved
-    to the front wall: with pin headers on the board (14 mm with a plug) its
-    body collided with J402 and J201.
+    to the front wall, then (2026-12-06) to the left side wall: with pin
+    headers on the board (14 mm with a plug) its body collided with J402 and
+    J201.
   - The brick cable entry in the left side gap (the board covers the floor under
     J101): a hole `CABLE_D` + 0.5 mm, and directly inside it a floor post with a
     cradle and a tie slot (`TIE_SLOT_W` x `TIE_SLOT_H`) as strain relief, so a pull
@@ -181,13 +182,18 @@ model is driven from a spreadsheet with exactly these names.
 - Result with the defaults: 108.8 W x 90.3 D, 37.4 mm high at the front and
   61.6 mm at the rear. The encoder sits at KiCad x 108 (6.5 mm right of J403) so a
   20 mm knob clears the display window.
-- Front wall, 2026-11-13: the pedal socket (GX12-3, decided 2026-10-19; same size
-  as the handpiece socket, only the pin count keys them apart, so never GX12-4
-  here) sits left of the handpiece socket at the same height, `PEDAL_FKX` /
-  `PEDAL_FZ`, 26 mm between the axes, 8.7 mm between the nuts. Both sockets are
-  in the front bay, 5 mm clear of the board.
+- Left side wall, 2026-12-06: the pedal socket (GX12-3, decided 2026-10-19; same
+  size as the handpiece socket, only the pin count keys them apart, so never
+  GX12-4 here) sits in the left wall in the front bay, `PEDAL_SY` = 20 mm behind
+  the front face, `PEDAL_SZ` = 18 mm high (same height as the handpiece socket).
+  The handpiece cable leaves at the front, the pedal cable at the side. The nut
+  clears the front-left screw boss by 0.4 mm (nut corner circle), and the socket
+  body stops 1.3 mm in front of the board edge; the macro prints both. The hole
+  is a teardrop turned TILT about X so it points straight up in print.
+  From 2026-11-13 to 2026-12-06 it was in the front wall, 26 mm left of the
+  handpiece socket.
 - The handpiece pigtail and the pedal socket wiring both cross the board under the
-  cover (the pedal loom now runs from the front wall to J402 at the rear); the cover height leaves room for that.
+  cover (the pedal loom runs from the left front corner to J402 at the rear); the cover height leaves room for that.
 - Heat-set inserts (8 per box) are the only non-printed hardware besides M3 screws.
 
 ## Open items

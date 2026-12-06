@@ -5,6 +5,20 @@ exists, what is decided, how to work on it and what comes next.
 
 ## Start here
 
+**Session 2026-12-06 (later): pedal socket to the left side wall.**
+
+- Box: the pedal GX12-3 moved from the front wall to the left side wall, in
+  the front bay (`PEDAL_SY` 20, `PEDAL_SZ` 18, replacing PEDAL_FKX/FZ).
+  Teardrop turned TILT so it prints pointing up. All clearance checks 0; the
+  nut is 0.4 mm behind the front-left screw boss, the body 1.3 mm in front of
+  the board. Exports regenerated, nothing printed. ADR 0006 and Box/README.md
+  updated. Rerun headless with
+  `freecadcmd` on a two-line runpy wrapper (`run_name="__main__"`): plain
+  `freecadcmd build_enclosure.py` does not call main().
+- The BOARD_HEADERS update for the XH rows (below) is still open.
+- SolidCraft can only view the box: importing the FCStd brings in the solids
+  but not the Params sheet or any parameters, so the macro stays the source.
+
 **Session 2026-12-06: keyed JST XH connectors (branch `rev2-xh-connectors`,
 not merged, not ordered).**
 
@@ -52,7 +66,7 @@ Mating halves: XHP-n housings with SXH-001T-P0.6 crimps, 22-28 AWG.
   middle, which opened LCD_DC and OC_TRIP in this run; check DRC after
   `build.sh finish`, not only before it. And a dangling end that carries a
   branch wants trimming, not deleting (xh.py --post does one by hand).
-- **Box is not updated** (Jan has uncommitted FreeCAD work there). What it
+- **Box headers are not updated.** What it
   needs: `BOARD_HEADERS` in Box/build_enclosure.py has the wrong pin 1
   positions, pin counts and a 2.54 pitch for all four rows, and J101 now
   needs a check body of its own. New rows (KiCad x of pin 1, y, pins, 2.50

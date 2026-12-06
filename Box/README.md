@@ -44,7 +44,8 @@ with a Dupont housing on each (HDR_PLUG_H), DisplaySweep is everything the
 display passes through while sliding in. The macro prints their clearances.
 
 Cells most likely to change after measuring: DISP_ACTIVE, ENC_BUSH,
-GX12_D, GX12_NUT, GX12_DEPTH (both sockets).
+GX12_D, GX12_NUT, GX12_DEPTH (both sockets). After changing the GX12 sizes, check
+the pedal socket line the macro prints (gaps to the screw boss and the board).
 Display rails: the module slides in sideways (DISP_ENTRY: -1 from the left,
 +1 from the right). RAIL_SKIP_X keeps the entry end of the rails open so the
 module fits between the rail mouth and the side wall (the macro prints the
@@ -54,7 +55,7 @@ No latch: the display is fixed with a dot of glue (see Assembly). Cable entry: C
 
 The macro rewrites the sheet in its own order on every run and keeps the
 values already in it; a cell whose alias the macro no longer uses is dropped.
-Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_FKX, PEDAL_FZ
+Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_SY, PEDAL_SZ
 (KiCad x coordinates or heights).
 
 ## Printing (Creality K2 Plus, 0.4 nozzle)
@@ -71,7 +72,8 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_FKX, PEDAL_FZ
   line at its edge. The window chamfer is 60 deg (WIN_CHAMF_ANGLE). Both GX12
   holes are teardrops pointing to the rim (TEARDROP_ANGLE 60),
   truncated flat 0.5 mm inside the nut's across-flats circle so the shape is
-  hidden under the nut.
+  hidden under the nut. The pedal hole is in the side wall, which stays
+  vertical in print; its teardrop is turned TILT so it still points up.
   The four cover screw bosses are short (COL_H = 10 mm) blocks at the rim,
   merged into the walls, with a gusset above them back into the side wall at
   GUSSET_ANGLE (65 deg from horizontal in print orientation).
@@ -98,8 +100,8 @@ Layout cells: DISP_KX, ENC_KX, GX12_KX, GX12_Z, PEDAL_FKX, PEDAL_FZ
   inside the rear-left cable hole.
 - 4 x rubber feet, 10 mm dia, up to 1 mm recessed, 15 mm in from the edges
   (clear of the screw counterbores).
-- 2 x GX12 panel sockets, both in the front wall: handpiece GX12-4 (right),
-  pedal GX12-3 or -5 (left, 26 mm between the axes), encoder
+- 2 x GX12 panel sockets: handpiece GX12-4 in the front wall, pedal GX12-3
+  or -5 in the left side wall near the front (PEDAL_SY, PEDAL_SZ), encoder
   (7.8 mm bushing, 6 mm long) with two nuts, knob up to 20 mm dia.
 
 ## Assembly order

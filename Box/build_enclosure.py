@@ -43,7 +43,7 @@ DEFAULTS = [
     ("USB_W", 13.0, "ADR: USB-C opening width"),
     ("USB_H", 8.0, "ADR: USB-C opening height"),
     ("USB_Z", 1.6, "receptacle centre above board top, confirmed 2026-10-19"),
-    ("GX12_D", 12.2, "TBD measure: GX12 panel hole (ADR 'GX12 hole'), both front sockets"),
+    ("GX12_D", 12.2, "TBD measure: GX12 panel hole (ADR 'GX12 hole'), both sockets"),
     ("CABLE_D", 5.0, "brick cable OD (hole = +0.5), confirmed 2026-10-19"),
     ("DISP_W", 27.5, "ADR: module PCB width (vendor drawing)"),
     ("DISP_L", 39.0, "ADR: module PCB length (vendor drawing)"),
@@ -113,8 +113,8 @@ DEFAULTS = [
     ("GX12_Z", 18.0, "GX12 axis height above tray bottom"),
     ("GX12_DEPTH", 20.0, "TBD GX12 depth behind panel (both sockets)"),
     ("GX12_NUT", 15.0, "TBD GX12 nut across flats (both sockets)"),
-    ("PEDAL_FKX", 78.5, "KiCad x of the pedal GX12 axis, front wall, left of the handpiece socket (26 mm between axes)"),
-    ("PEDAL_FZ", 18.0, "pedal GX12 axis height above tray bottom, front wall"),
+    ("PEDAL_SY", 20.0, "pedal GX12 axis, left side wall, mm behind the front outer face (front bay, behind the front-left screw boss)"),
+    ("PEDAL_SZ", 18.0, "pedal GX12 axis height above tray bottom, left side wall"),
     ("CABLE_Z", 5.0, "cable hole centre above board top (hole x = middle of left side gap)"),
     ("TIE_LEN", 7.0, "cable-tie post length along the cable, starts 1 mm inside rear wall"),
     ("TIE_SLOT_W", 3.0, "tie slot width (for 2.5 mm ties)"),
@@ -196,6 +196,10 @@ def cyl_z(x, y, d, z0, z1):
 
 def cyl_y(x, z, d, y0, y1):
     return Part.makeCylinder(d / 2.0, y1 - y0, V(x, y0, z), V(0, 1, 0))
+
+
+def cyl_x(y, z, d, x0, x1):
+    return Part.makeCylinder(d / 2.0, x1 - x0, V(x0, y, z), V(1, 0, 0))
 
 
 def fuse_all(shapes):
@@ -446,7 +450,9 @@ def build(p):
     ub = box(ux - p["USB_W"] / 2, ux + p["USB_W"] / 2, ry0, ry1, uz - p["USB_H"] / 2, uz + p["USB_H"] / 2)
     yedges = [e for e in ub.Edges if abs(e.tangentAt(e.FirstParameter).y) > 0.99]
     cc.append(ub.makeFillet(1.0, yedges))
-    g16x, g16z = kx(p["PEDAL_FKX"]), p["PEDAL_FZ"]      # pedal socket: front wall since 2026-11-13
+    # pedal socket: left side wall, in the front bay, since 2026-12-06
+    # (rear wall until 2026-11-13, then front wall)
+    psy, psz = p["PEDAL_SY"], p["PEDAL_SZ"]
     # GX holes: teardrop pointing down in assembly (= up when the cover prints
     # top-down), truncated inside the nut's across-flats circle
     ct = math.cos(math.radians(p["TEARDROP_ANGLE"])) / math.cos(t)
@@ -467,14 +473,38 @@ def build(p):
         wedge = Part.Face(Part.makePolygon(pts)).extrude(V(0, y1 - y0, 0))
         return cyl_y(x, z, dia, y0, y1).fuse(wedge)
 
+    # Side wall hole: the wall stays vertical in print, so the teardrop needs
+    # no tilt correction on its half-angle; it is built pointing down and
+    # turned TILT about X so it points straight up once the cover is rotated
+    # 180 - TILT for printing.
+    sd_half = math.radians(90.0 - p["TEARDROP_ANGLE"])
+
+    def teardrop_x(y, z, dia, x0, x1, flat_r):
+        rr = dia / 2.0
+        tip = rr / math.sin(sd_half)
+        tz = min(tip, flat_r)
+        hw_ = (tip - tz) * math.tan(sd_half)
+        ty = rr * math.cos(sd_half)
+        tzz = rr * math.sin(sd_half)
+        pts = [V(x0, y - ty, z - tzz), V(x0, y - hw_, z - tz), V(x0, y + hw_, z - tz), V(x0, y + ty, z - tzz)]
+        if hw_ < 1e-3:
+            pts = [pts[0], V(x0, y, z - tip), pts[3]]
+        pts.append(V(x0, y, z))
+        pts.append(pts[0])
+        wedge = Part.Face(Part.makePolygon(pts)).extrude(V(x1 - x0, 0, 0))
+        wedge.rotate(V(x0, y, z), V(1, 0, 0), p["TILT"])
+        return cyl_x(y, z, dia, x0, x1).fuse(wedge)
+
     g["td"] = {}
-    for nm, (hx, hz, hd, nut, y0_, y1_) in {
-            "Pedal GX12": (g16x, g16z, p["GX12_D"], p["GX12_NUT"], -1, WALL + 1),
-            "GX12": (kx(p["GX12_KX"]), p["GX12_Z"], p["GX12_D"], p["GX12_NUT"], -1, WALL + 1)}.items():
-        fr_ = nut / 2.0 - 0.5
-        cc.append(teardrop_y(hx, hz, hd, y0_, y1_, fr_))
-        tip_ = hd / 2.0 / math.sin(td_half)
-        g["td"][nm] = (min(tip_, fr_), 2 * (tip_ - min(tip_, fr_)) * math.tan(td_half), nut / 2.0)
+    nut = p["GX12_NUT"]
+    fr_ = nut / 2.0 - 0.5
+    hd = p["GX12_D"]
+    cc.append(teardrop_y(kx(p["GX12_KX"]), p["GX12_Z"], hd, -1, WALL + 1, fr_))
+    tip_ = hd / 2.0 / math.sin(td_half)
+    g["td"]["GX12"] = (min(tip_, fr_), 2 * (tip_ - min(tip_, fr_)) * math.tan(td_half), nut / 2.0)
+    cc.append(teardrop_x(psy, psz, hd, -1, WALL + 1, fr_))
+    tip_ = hd / 2.0 / math.sin(sd_half)
+    g["td"]["Pedal GX12"] = (min(tip_, fr_), 2 * (tip_ - min(tip_, fr_)) * math.tan(sd_half), nut / 2.0)
     cc.append(cyl_y(cab_x, cab_z, cab_d, ry0, ry1))
     # front wall
     g12x, g12z = kx(p["GX12_KX"]), p["GX12_Z"]
@@ -555,9 +585,12 @@ def build(p):
     n12 = p["GX12_NUT"] / math.cos(math.radians(30))
     g["GX12Keepout"] = fuse_all([cyl_y(g12x, g12z, p["GX12_D"], WALL, WALL + p["GX12_DEPTH"]),
                                  cyl_y(g12x, g12z, n12, WALL, WALL + 2.5)])
-    g["PedalKeepout"] = fuse_all([cyl_y(g16x, g16z, p["GX12_D"], WALL, WALL + p["GX12_DEPTH"]),
-                                  cyl_y(g16x, g16z, n12, WALL, WALL + 2.5)])
-    g["socket_gap"] = abs(g12x - g16x) - n12       # between the two nuts, corner to corner
+    g["PedalKeepout"] = fuse_all([cyl_x(psy, psz, p["GX12_D"], WALL, WALL + p["GX12_DEPTH"]),
+                                  cyl_x(psy, psz, n12, WALL, WALL + 2.5)])
+    # pedal nut (corner circle) to the front-left screw boss, socket body to
+    # the board front edge (both in plan, y)
+    g["pedal_boss_gap"] = (psy - n12 / 2.0) - (cols[0][1] + r)
+    g["pedal_board_gap"] = by_front - (psy + p["GX12_D"] / 2.0)
     g["knob_gap"] = (ecx - p["KNOB_D"] / 2) - (dcx + win / 2)
     g["print_rot"] = 180.0 - p["TILT"]
     return g
@@ -593,7 +626,9 @@ def report(g):
     for nm, (d_, w_, nr) in g["td"].items():
         print("%s teardrop: flat %.1f mm below axis, flat width %.1f mm, nut inscribed radius %.1f"
               % (nm, d_, w_, nr))
-    print("Front sockets: %.1f mm between the two nuts (corner to corner)" % g["socket_gap"])
+    print("Pedal socket (left wall): nut corners %.1f mm behind the front-left screw boss, "
+          "body %.1f mm in front of the board front edge (keep both > 0)"
+          % (g["pedal_boss_gap"], g["pedal_board_gap"]))
     print("Display slide-in run (sideways): %.1f mm for a %.1f mm wide module (margin %.1f, keep it > 0)"
           % (g["slide_run"], g["disp_w"], g["slide_margin"]))
     pairs = [("Cover", "PCB"), ("Cover", "PartsEnvelope"), ("DisplayModule", "PCB"),
