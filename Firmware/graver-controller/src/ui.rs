@@ -16,7 +16,7 @@ use embassy_stm32::peripherals::TIM4;
 use embassy_stm32::spi::Spi;
 use embassy_stm32::spi::mode::Master;
 use embassy_stm32::timer::simple_pwm::SimplePwm;
-use embassy_time::{Delay, Duration, Ticker};
+use embassy_time::{Delay, Ticker};
 use embedded_graphics::mono_font::{MonoTextStyle, MonoTextStyleBuilder};
 use embedded_graphics::mono_font::ascii::FONT_9X18_BOLD;
 use profont::{PROFONT_18_POINT, PROFONT_24_POINT};
@@ -29,36 +29,17 @@ use embedded_hal_bus::spi::{ExclusiveDevice, NoDelay};
 use heapless::String;
 use mipidsi::interface::SpiInterface;
 use mipidsi::models::ST7789;
-use mipidsi::options::{ColorInversion, Orientation, Rotation};
+use mipidsi::options::{ColorInversion, Orientation};
 use mipidsi::{Builder, Display};
 
+use crate::config::{
+    COLOUR_ACCENT as ACCENT, COLOUR_ALARM as ALARM, COLOUR_BG as BG, COLOUR_LABEL as LABEL,
+    COLOUR_OK as OK, COLOUR_VALUE as VALUE, COLOUR_WARN as WARN, HEIGHT, OFFSET_X, OFFSET_Y,
+    REFRESH, ROTATION, T_ON_HYST_US, TEMP_HYST_C, VIN_HYST_MV, VIN_WARN_MV, WIDTH,
+};
 use crate::control::{MENU_ROWS, MenuState, Status, UiState};
 use crate::settings::{Lang, Mode, Settings};
 use crate::text;
-
-/// Panel size.
-pub const WIDTH: u16 = 240;
-pub const HEIGHT: u16 = 240;
-/// Where the visible 240x240 window sits inside the ST7789's 240x320 frame
-/// buffer. The common 1.3" IPS module starts at the origin; 1.14" 240x135 and
-/// some 240x240 round modules do not, so this is a named constant to change.
-/// The offset is given for the unrotated panel; mipidsi mirrors it inside the
-/// frame buffer for a rotated one, so ROTATION needs no offset change.
-pub const OFFSET_X: u16 = 0;
-pub const OFFSET_Y: u16 = 0;
-/// The module slides into the box header end down (ADR 0006), which turns the
-/// panel's native picture (header at the top) upside down.
-pub const ROTATION: Rotation = Rotation::Deg180;
-
-/// Pixel buffer for the SPI interface. One full row of 16-bit pixels.
-pub const LCD_BUFFER_LEN: usize = 512;
-
-/// Refresh rate.
-const REFRESH: Duration = Duration::from_hz(10);
-/// Shown supply voltage only moves in steps larger than this.
-const VIN_HYST_MV: u32 = 200;
-/// Shown on-time only moves in steps larger than this.
-const T_ON_HYST_US: u32 = 50;
 
 /// A chip select that does nothing: the module has no CS pin and is
 /// permanently selected.
@@ -108,16 +89,10 @@ pub fn init(
     lcd
 }
 
-/// Colours.
-const BG: Rgb565 = Rgb565::BLACK;
-const LABEL: Rgb565 = Rgb565::new(16, 32, 16);
-const VALUE: Rgb565 = Rgb565::WHITE;
-const ACCENT: Rgb565 = Rgb565::new(0, 48, 28);
-const WARN: Rgb565 = Rgb565::new(31, 40, 0);
-const ALARM: Rgb565 = Rgb565::new(31, 0, 0);
-const OK: Rgb565 = Rgb565::new(0, 40, 0);
-
 /// Run-screen field geometry: label position, value position, cell width.
+///
+/// The pixel layout stays here, not in `config.rs`: it has to agree with the
+/// per-language string lengths documented in `src/text.rs`.
 ///
 /// Sized for people who switch between a microscope and the screen, or
 /// wear reading glasses: the two steered values (rate, strength) are in a
@@ -215,7 +190,7 @@ fn status_colour(status: Status, vin_mv: u32) -> Rgb565 {
         Status::Overcurrent | Status::Hot | Status::LowVin => ALARM,
         Status::NoPedal | Status::PedalNotAtRest | Status::Booting => WARN,
         Status::Firing => ACCENT,
-        Status::Ready if vin_mv < crate::control::VIN_WARN_MV => WARN,
+        Status::Ready if vin_mv < VIN_WARN_MV => WARN,
         Status::Ready => OK,
     }
 }
@@ -385,7 +360,7 @@ pub async fn ui_task(lcd: Lcd, mut backlight: SimplePwm<'static, TIM4>) {
                 state.t_on_us = prev.t_on_us;
             }
             if let (Some(t), Some(p)) = (state.temp_c, prev.temp_c)
-                && t.abs_diff(p) < 2
+                && t.abs_diff(p) < TEMP_HYST_C
             {
                 state.temp_c = Some(p);
             }

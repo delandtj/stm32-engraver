@@ -4,8 +4,9 @@
 //! averaged with a first-order IIR filter before it is published, so the
 //! control task and the display see quiet numbers.
 //!
-//! Scaling constants come from ADR 0001 "Component Breakdown". They are the
-//! only place where board values live; a hardware revision changes them here.
+//! Scaling constants come from ADR 0001 "Component Breakdown" and live in
+//! `src/config.rs`; a hardware revision changes them there. Only the physics
+//! (the beta equation) and the sweep rate are in this file.
 
 use embassy_stm32::Peri;
 use embassy_stm32::adc::{Adc, SampleTime};
@@ -14,71 +15,19 @@ use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::watch::Watch;
 use embassy_time::{Duration, Ticker};
 
-/// ADC reference. The board runs VDDA off the 3.3 V LDO.
-pub const VREF_MV: u32 = 3300;
-/// 12-bit conversions.
-pub const ADC_MAX: u32 = 4095;
+use crate::config::{
+    ADC_MAX, DEFAULT_PEDAL_MAX, DEFAULT_PEDAL_MIN, FILTER_N, NTC_BETA, NTC_OPEN_MV,
+    NTC_PULLUP_OHM, NTC_R25_OHM, NTC_SHORT_MV, NTC_STABLE_MV, NTC_STABLE_SAMPLES,
+    PEDAL_CAL_MIN_SPAN, PEDAL_DEADBAND, PEDAL_FILTER_N, PEDAL_FULL, PEDAL_RING_PRESENT_MV,
+    PEDAL_STICKY, SENSE_GAIN, SHUNT_MILLIOHM, VIN_DIV_DEN, VIN_DIV_NUM, VREF_MV,
+};
 
-/// VIN divider on the board: 100k over 8.2k, so VIN = Vadc * 108.2 / 8.2.
-#[cfg(not(feature = "vin-div-10k"))]
-pub const VIN_DIV_NUM: u32 = 1082;
-#[cfg(not(feature = "vin-div-10k"))]
-pub const VIN_DIV_DEN: u32 = 82;
-/// Bench rig divider: 100k over 10k, VIN = Vadc * 110 / 10, saturates at
-/// 36 V. Selected with `--features vin-div-10k`.
-#[cfg(feature = "vin-div-10k")]
-pub const VIN_DIV_NUM: u32 = 110;
-#[cfg(feature = "vin-div-10k")]
-pub const VIN_DIV_DEN: u32 = 10;
-
-/// Coil current sense: 1 ohm shunt into a gain-of-11 amplifier.
-/// 1 A would be 11 V, so the usable range stops at about 0.3 A.
-pub const SHUNT_MILLIOHM: u32 = 1000;
-pub const SENSE_GAIN: u32 = 11;
-
-/// NTC divider: 10k from 3V3 to the pin, NTC from the pin to GND.
-pub const NTC_PULLUP_OHM: f32 = 10_000.0;
-/// Assumed handpiece thermistor: 10k at 25 C, B25/50 = 3950 (10k B3950).
-pub const NTC_R25_OHM: f32 = 10_000.0;
-pub const NTC_BETA: f32 = 3950.0;
+/// Absolute zero in the beta equation's units. Physics, not a setting.
 const NTC_T0_K: f32 = 298.15;
 const KELVIN_OFFSET: f32 = 273.15;
-/// Above this the NTC pin is treated as open (no thermistor fitted).
-pub const NTC_OPEN_MV: u32 = 3150;
-/// A real NTC behind 10k and 100 nF is DC-steady; a floating pin (bench rig
-/// without the pull-up) wanders by hundreds of mV. Raw samples that spread
-/// more than this over `NTC_STABLE_SAMPLES` mean "no NTC".
-pub const NTC_STABLE_MV: u32 = 80;
-/// Window for the spread check: 40 samples at 200 Hz = 200 ms.
-pub const NTC_STABLE_SAMPLES: u32 = 40;
-/// Below this it is treated as shorted, which is also "do not trust it".
-pub const NTC_SHORT_MV: u32 = 60;
 
-/// Ring sense threshold. An expression pedal lifts the ring to about 3 V
-/// through the 1k series resistor; the jack's normalling contact (or a mono
-/// plug) ties it to ground. Anything below this is "no pedal".
-///
-/// Bench note: a cheap breadboard jack often has no normalling contact, so the
-/// ring floats when nothing is plugged in. Wire ring to GND through 10k on the
-/// bench, otherwise the firmware may believe a pedal is present.
-pub const PEDAL_RING_PRESENT_MV: u32 = 1000;
-
-/// Pedal travel is reported on this scale.
-pub const PEDAL_FULL: u16 = 1000;
-/// Counts below this fraction of travel are "at rest".
-pub const PEDAL_DEADBAND: u16 = 40;
-/// The published travel only moves when the new value differs from the
-/// last published one by at least this much (of PEDAL_FULL), so ADC noise
-/// does not twitch the strike rate or the screen. 0 and PEDAL_FULL always
-/// pass, so rest and full travel are exact.
-pub const PEDAL_STICKY: u16 = 8;
-
-/// IIR smoothing: new = (old * (N-1) + sample) / N.
-const FILTER_N: u32 = 8;
-/// Pedal follows the foot, so it is filtered lighter than the rails.
-const PEDAL_FILTER_N: u32 = 4;
-
-/// Sample period.
+/// Sample period. Not in `config.rs`: `NTC_STABLE_SAMPLES` and the display
+/// filters are expressed in samples, so they assume this rate.
 const PERIOD: Duration = Duration::from_hz(200);
 
 /// Pedal heel/toe calibration, published by the control task from settings.
@@ -94,7 +43,10 @@ impl Default for PedalCal {
     fn default() -> Self {
         // Conservative default: ignore the bottom and top 5% of the range so
         // an uncalibrated pedal still reaches both ends.
-        Self { min: 200, max: 3900 }
+        Self {
+            min: DEFAULT_PEDAL_MIN,
+            max: DEFAULT_PEDAL_MAX,
+        }
     }
 }
 
@@ -150,7 +102,7 @@ pub fn ntc_temp_c(mv: u32) -> Option<i16> {
 /// Map raw pedal counts to 0..PEDAL_FULL with a deadband at the heel.
 pub fn pedal_travel(raw: u16, cal: PedalCal) -> u16 {
     let (min, max) = (cal.min.min(cal.max), cal.max.max(cal.min));
-    if max <= min + 100 {
+    if max <= min + PEDAL_CAL_MIN_SPAN {
         return 0;
     }
     let raw = raw.clamp(min, max);

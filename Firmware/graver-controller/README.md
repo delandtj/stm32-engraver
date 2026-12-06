@@ -4,6 +4,11 @@ Rust (embassy) firmware for the solenoid graver controller described in
 `docs/adr/0001-graver-controller-board.md`. The design of the firmware itself
 is `docs/adr/0002-firmware.md`; read that before changing anything here.
 
+**Not an embedded person, on a Windows PC?** You do not need this file. Read
+[`docs/windows-firmware.md`](../../docs/windows-firmware.md) instead: it walks
+through installing the tools, changing a value in `src/config.rs` and flashing
+over USB-C, and it has a route that needs nothing installed at all.
+
 One binary runs on two boards:
 
 * the bench rig: a WeAct Blackpill (STM32F411CEU6, 25 MHz crystal) with the
@@ -42,6 +47,27 @@ target, linker flags and runner are set in `.cargo/config.toml`, so:
     cargo build --release
     cargo clippy --release
 
+`.github/workflows/firmware.yml` runs the same two commands on every push and
+pull request that touches `Firmware/`, and uploads `graver-controller.elf` and
+`graver-controller.bin` as an artifact. Pushing a `fw-v*` tag attaches both to
+a GitHub Release. The workflow has never been run.
+
+## Configuration
+
+`src/config.rs` holds the constants somebody might reasonably want to tune -
+strike rate and on-time ranges, menu limits, factory defaults, pedal
+thresholds, the VIN and temperature cut-outs, the NTC type, the board
+dividers, `COUNTS_PER_DETENT`, and the display geometry, hysteresis and
+colours - each with its unit and a safe range. Every user-visible string is in
+`src/text.rs`.
+
+Deliberately not in `config.rs`, because moving them would be risky: the TIM1
+one-pulse engine (`src/strike.rs`), the watchdog pair and the clock tree
+(`src/main.rs`), the flash journal layout and the settings sanitiser
+(`src/settings.rs`), the ROM bootloader jump (`src/bootloader.rs`), and the
+pixel layout that has to agree with the string lengths in `src/text.rs`
+(`src/ui.rs`). Each of those has a comment at the definition saying so.
+
 ## Flash with a debug probe (development)
 
 With any probe-rs supported probe (ST-Link, CMSIS-DAP, J-Link) on SWD:
@@ -67,9 +93,15 @@ Two ways into the ROM bootloader:
 
 Then:
 
-    tools/dfu.sh                  # build, objcopy, dfu-util, leave DFU
+    tools/dfu.sh                  # Linux/macOS: build, objcopy, dfu-util, leave DFU
+    .\tools\flash.ps1             # Windows: build, STM32CubeProgrammer or dfu-util
 
-or by hand:
+`flash.ps1` prefers `STM32_Programmer_CLI` (it takes the ELF directly) and
+falls back to `dfu-util`; `-File <path>` flashes a prebuilt `.bin`/`.elf`
+without building, and `-List` reports what is on the USB bus. It has never
+been run on Windows. See `docs/windows-firmware.md`.
+
+Or by hand:
 
     cargo build --release
     llvm-objcopy -O binary \
@@ -125,9 +157,10 @@ Internal pull-ups, 20 ms debounce, auto-repeat after 400 ms at 10 detents per
 second, and the step grows the longer a direction is held. The rest of the
 firmware sees exactly the same events as with the encoder.
 
-With the encoder backend (the default), `COUNTS_PER_DETENT` in `src/input.rs`
-is 2, which matches the Alps EC11E15244G1 (30 detents / 15 pulses per turn,
-x4 decoding). A 24-pulse/24-detent or 20/20 encoder needs 4.
+With the encoder backend (the default), `COUNTS_PER_DETENT` in `src/config.rs`
+is 4, which matches the generic EC11 parts bought for the class and the
+20/20 and 24/24 types. An Alps EC11E15244G1 (30 detents / 15 pulses per turn,
+x4 decoding) needs 2.
 
 ## Operating notes
 
@@ -146,7 +179,7 @@ x4 decoding). A 24-pulse/24-detent or 20/20 encoder needs 4.
   firmware refuses to fire: feed PB0 from the 100k/8.2k divider on the brick.
 * Coil current assumes the PCB's gain-of-11 amplifier on a 1 ohm shunt. On a
   bench rig with PA6 straight across a 1 ohm resistor (gain 1) the reading is
-  eleven times too low; see `SENSE_GAIN` in `src/analog.rs`. Nothing acts on
+  eleven times too low; see `SENSE_GAIN` in `src/config.rs`. Nothing acts on
   that value yet, so it does not affect firing.
 
 Full bench wiring is in `docs/bench-rig.md`.

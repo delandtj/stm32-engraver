@@ -13,10 +13,17 @@
 //! configuring the pin as AF2/input releases it, so it is free to use.
 //! The Blackpill's own KEY button on PA0 is deliberately unused so the bench
 //! pin map and the PCB pin map are identical.
+//!
+//! `COUNTS_PER_DETENT`, the long-press time, the debounce time and the turn
+//! acceleration are all in `src/config.rs`.
 
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use embassy_time::{Duration, Instant};
+
+use crate::config::{
+    DEBOUNCE_MS, FAST_FACTOR, FAST_TURN_MS, LONG_PRESS_MS, MEDIUM_FACTOR, MEDIUM_TURN_MS,
+};
 
 /// What the UI reacts to.
 #[derive(Clone, Copy, PartialEq, Eq, defmt::Format)]
@@ -32,28 +39,9 @@ pub enum InputEvent {
 /// Input backend -> control task.
 pub static EVENTS: Channel<CriticalSectionRawMutex, InputEvent, 16> = Channel::new();
 
-/// Quadrature counts per detent.
-///
-/// The encoders bought for the class (generic EC11, 7.8 mm bushing) rest with
-/// A and B both open at every detent, so one detent is a full quadrature cycle:
-/// 4 counts in x4 decoding (measured on board 2, 2026-10-19). The same holds
-/// for 20/20 and 24/24 parts (Bourns PEC11R-4220F-S0024). An Alps
-/// EC11E15244G1 (30 detents, 15 pulses) gives 2 counts per detent instead.
-#[cfg_attr(feature = "buttons", allow(dead_code))]
-pub const COUNTS_PER_DETENT: i32 = 4;
-
-/// Poll period for both backends.
+/// Poll period for both backends. Not in `config.rs`: it bounds the debounce
+/// and repeat timings rather than being a preference of its own.
 const POLL: Duration = Duration::from_millis(5);
-/// Push must be stable this long before an edge counts.
-const DEBOUNCE_MS: u64 = 20;
-/// Hold longer than this and it is a long press.
-pub const LONG_PRESS_MS: u64 = 600;
-
-/// Turn acceleration: detents inside this window are multiplied.
-const FAST_TURN_MS: u64 = 40;
-const MEDIUM_TURN_MS: u64 = 100;
-const FAST_FACTOR: i32 = 8;
-const MEDIUM_FACTOR: i32 = 3;
 
 /// Multiply a detent step by how fast the knob is being turned.
 fn accelerate(step: i32, since_ms: u64) -> i32 {
@@ -123,7 +111,8 @@ mod backend {
     use embassy_stm32::timer::qei::{Config as QeiConfig, Qei, QeiMode};
     use embassy_time::{Instant, Ticker};
 
-    use super::{COUNTS_PER_DETENT, EVENTS, InputEvent, POLL, PushButton, accelerate};
+    use super::{EVENTS, InputEvent, POLL, PushButton, accelerate};
+    use crate::config::COUNTS_PER_DETENT;
 
     /// Read the encoder with TIM3 and the push switch on PB7.
     #[embassy_executor::task]
@@ -191,13 +180,12 @@ mod backend {
     use embassy_time::{Instant, Ticker};
 
     use super::{EVENTS, InputEvent, POLL, PushButton, accelerate};
+    use crate::config::DEBOUNCE_MS;
 
     /// Hold a direction button this long before it repeats.
     const REPEAT_DELAY_MS: u64 = 400;
     /// Then one detent every this many milliseconds (10 per second).
     const REPEAT_PERIOD_MS: u64 = 100;
-    /// Same debounce as the push button.
-    const DEBOUNCE_MS: u64 = 20;
 
     /// Debounced direction button with auto-repeat.
     struct Repeater {

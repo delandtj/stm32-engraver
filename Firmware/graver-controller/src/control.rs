@@ -3,6 +3,10 @@
 //! This is the only task that decides whether the coil may be energised. It
 //! owns the settings, reacts to input events, turns pedal travel into strike
 //! parameters and publishes both the strike command and the screen contents.
+//!
+//! The limits and defaults this file enforces are in `src/config.rs`. The
+//! safety *rules* (which conditions block firing, and in what order) stay
+//! here: they are logic, not numbers.
 
 use embassy_futures::select::{Either, select};
 use embassy_stm32::gpio::Output;
@@ -11,38 +15,17 @@ use embassy_sync::watch::Watch;
 use embassy_time::{Duration, Instant, Timer};
 
 use crate::analog::{self, PedalCal, Readings};
+use crate::config::{
+    BRIGHTNESS_MAX_PCT, BRIGHTNESS_MIN_PCT, DEFAULT_BRIGHTNESS_PCT, DEFAULT_LANG, DEFAULT_MODE,
+    DUTY_CAP_LIMIT_PCT, DUTY_CAP_MIN_PCT, F_MAX_LIMIT_HZ, F_MAX_MIN_HZ, F_MIN_HZ, PEDAL_FULL,
+    SAVE_DELAY, TEMP_MAX_C, T_ON_MAX_US, T_ON_MIN_US, T_ON_STEP_US, VIN_MIN_FIRE_MV, V_NOMINAL_MV,
+};
 use crate::input::{EVENTS, InputEvent};
 use crate::settings::{Lang, Mode, Settings, Store};
 use crate::strike::{CLEAR_FAULT, COMMAND, OVERCURRENT, StrikeParams};
 
-/// Strike rate limits, ADR 0001 "Ranges".
-pub const F_MIN_HZ: u16 = 1;
-pub const F_MAX_LIMIT_HZ: u16 = 60;
-/// Coil on-time limits, microseconds.
-pub const T_ON_MIN_US: u32 = 500;
-pub const T_ON_MAX_US: u32 = 15_000;
-/// On-time resolution.
-pub const T_ON_STEP_US: u32 = 10;
-/// Upper end of the menu's duty cap (t_on * f). The menu default stays 35 %;
-/// above that, heat is the operator's call and the NTC limit is the guard.
-/// T_ON_MAX_US still bounds a single pulse, so 100 % is never a stuck gate.
-pub const DUTY_CAP_LIMIT_PCT: u32 = 100;
-/// Supply compensation keeps t_on * VIN constant at this reference.
-pub const V_NOMINAL_MV: u32 = 24_000;
-/// Below this the firmware refuses to fire ("no brick").
-#[cfg(not(feature = "low-vin"))]
-pub const VIN_MIN_FIRE_MV: u32 = 15_000;
-/// Bench rig with a 12 V test supply and a 30 V-class FET module: fire from
-/// 10 V. Never for the production board. Selected with `--features low-vin`.
-#[cfg(feature = "low-vin")]
-pub const VIN_MIN_FIRE_MV: u32 = 10_000;
-/// Below this the hits are weak and the screen says so.
-pub const VIN_WARN_MV: u32 = 18_000;
-/// Handpiece over-temperature cut-out.
-pub const TEMP_MAX_C: i16 = 70;
-/// Settle time before settings go to flash.
-const SAVE_DELAY: Duration = Duration::from_secs(3);
-/// Control loop period when no input event arrives.
+/// Control loop period when no input event arrives. Not in `config.rs`: the
+/// loop also drives the watchdog heartbeat in `main.rs`.
 const TICK: Duration = Duration::from_millis(10);
 
 /// What the status line shows, worst case first.
@@ -110,7 +93,7 @@ pub struct UiState {
 impl Default for UiState {
     fn default() -> Self {
         Self {
-            mode: Mode::Frequency,
+            mode: DEFAULT_MODE,
             f_hz: 0,
             strength_pct: 0,
             t_on_us: 0,
@@ -118,8 +101,8 @@ impl Default for UiState {
             temp_c: None,
             decay_slow: false,
             status: Status::Booting,
-            brightness_pct: 80,
-            lang: Lang::En,
+            brightness_pct: DEFAULT_BRIGHTNESS_PCT,
+            lang: DEFAULT_LANG,
             menu: None,
         }
     }
@@ -130,8 +113,8 @@ pub static UI: Watch<CriticalSectionRawMutex, UiState, 2> = Watch::new();
 
 /// Map pedal travel (0..1000) onto an inclusive integer range.
 fn map_pedal(travel: u16, lo: u32, hi: u32) -> u32 {
-    let t = travel.min(analog::PEDAL_FULL) as u32;
-    lo + (hi - lo) * t / analog::PEDAL_FULL as u32
+    let t = travel.min(PEDAL_FULL) as u32;
+    lo + (hi - lo) * t / PEDAL_FULL as u32
 }
 
 /// Strength percent -> coil on-time, rounded to the step size.
@@ -388,16 +371,18 @@ fn handle_event(
             match m.selected {
                 MENU_MAX_FREQ => {
                     let v = settings.f_max_hz as i32 + steps;
-                    settings.f_max_hz = v.clamp(5, F_MAX_LIMIT_HZ as i32) as u16;
+                    settings.f_max_hz = v.clamp(F_MAX_MIN_HZ as i32, F_MAX_LIMIT_HZ as i32) as u16;
                     settings.knob_f_hz = settings.knob_f_hz.min(settings.f_max_hz);
                 }
                 MENU_DUTY => {
                     let v = settings.duty_cap_pct as i32 + steps;
-                    settings.duty_cap_pct = v.clamp(5, DUTY_CAP_LIMIT_PCT as i32) as u8;
+                    settings.duty_cap_pct =
+                        v.clamp(DUTY_CAP_MIN_PCT as i32, DUTY_CAP_LIMIT_PCT as i32) as u8;
                 }
                 MENU_BRIGHT => {
                     let v = settings.brightness_pct as i32 + steps;
-                    settings.brightness_pct = v.clamp(10, 100) as u8;
+                    settings.brightness_pct =
+                        v.clamp(BRIGHTNESS_MIN_PCT as i32, BRIGHTNESS_MAX_PCT as i32) as u8;
                 }
                 _ => return false,
             }

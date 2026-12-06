@@ -19,6 +19,7 @@ mod analog;
 #[cfg(feature = "bench")]
 mod bench;
 mod bootloader;
+mod config;
 mod control;
 mod input;
 mod settings;
@@ -41,22 +42,19 @@ use embassy_stm32::{Config, spi};
 use embassy_time::{Duration, Instant, Timer};
 use static_cell::StaticCell;
 
+use crate::config::{BACKLIGHT_HZ, LCD_BUFFER_LEN, LCD_HZ};
 use crate::strike::StrikeEngine;
 
 /// Watchdog period. The main loop feeds it five times faster than this.
+/// Deliberately not in `config.rs`: this and `HEARTBEAT_TIMEOUT` are coupled
+/// to each other and to how long a flash write stalls the core.
 const WATCHDOG_US: u32 = 1_000_000;
 /// The control task must have run within this long, or the watchdog is not
 /// fed and the chip resets with the gate pin released (and pulled low).
 const HEARTBEAT_TIMEOUT: Duration = Duration::from_millis(500);
-/// Backlight PWM frequency: well above flicker, well below the LED driver's
-/// limits.
-const BACKLIGHT_HZ: Hertz = Hertz(1_000);
-/// SPI clock for the panel. 24 MHz = 84 MHz / 4, the fastest divider the
-/// ST7789 is specified for on a short cable.
-const LCD_HZ: Hertz = Hertz(24_000_000);
 
 static HEARTBEAT: AtomicU32 = AtomicU32::new(0);
-static LCD_BUFFER: StaticCell<[u8; ui::LCD_BUFFER_LEN]> = StaticCell::new();
+static LCD_BUFFER: StaticCell<[u8; LCD_BUFFER_LEN]> = StaticCell::new();
 
 /// Called by the control task on every pass; watched by the main loop.
 pub fn heartbeat() {
@@ -117,7 +115,7 @@ async fn main(spawner: Spawner) {
     let lcd_spi = spi::Spi::new_blocking_txonly(p.SPI1, p.PA5, p.PA7, spi_config);
     let lcd_dc = Output::new(p.PB10, Level::Low, Speed::VeryHigh);
     let lcd_rst = Output::new(p.PB15, Level::High, Speed::Low);
-    let lcd_buffer = LCD_BUFFER.init([0u8; ui::LCD_BUFFER_LEN]);
+    let lcd_buffer = LCD_BUFFER.init([0u8; LCD_BUFFER_LEN]);
     let lcd = ui::init(lcd_spi, lcd_dc, lcd_rst, lcd_buffer);
 
     // Backlight on TIM4_CH1 (PB6).
