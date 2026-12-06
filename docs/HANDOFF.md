@@ -20,7 +20,8 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
   unplugged-pedal fail-safe no longer depends on the 100k at the box
   socket. On rev 2 leave the socket resistor out (fitting both gives 50k,
   harmless for a 10k pot, wrong for the sewing-pedal formula below).
-  Rev 1 boards are unchanged: lift R407 and fit the socket 100k.
+  Rev 1 boards: lift R407 and fit the 100k on the board, J402 pad 1 to
+  pad 2 (GND), bottom side (decided 2026-12-06, see docs/build-guide-rev1.md A3).
 - R202 (GATE_IN pull-down) 100k -> 10k, so a pull-up on PA8 in the ROM
   bootloader cannot lift the gate driver input above its threshold. Not
   checked against AN2606; on rev 1 scope the gate in DFU with 24 V present
@@ -614,6 +615,9 @@ Decisions still open (ADR "Open Questions"):
   +3V3; against the 100k TIP-SLV at the socket it holds an unplugged TIP at
   about 1.65 V, which the firmware reads as half pedal and fires. With R407
   gone the socket 100k holds TIP at 0 V. Ordered boards: lift R407 by hand.
+  Amended 2026-12-06: on rev 1 the 100k goes on the BOARD (J402 pad 1 to
+  pad 2, GND), not at the socket, so a loom that falls off J402 cannot
+  leave TIP floating. The socket formulas below hold for either place.
   The alternative (~4.7k
   TIP-SLV at the socket, R407 kept) was rejected: it loads the wiper and
   bends the pedal curve.
