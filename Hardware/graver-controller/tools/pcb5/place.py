@@ -12,6 +12,16 @@ Blocks (x ranges): power 51.5-82 (rear-left) + 77-88 front extension,
 MCU 83-101 centre, driver 103-133.5 (rear-right), IO along the front edge.
 ADR 0004 boost reserve keeps x 51.5-76.5, y 88.5-108.5 empty (L-shaped
 around the MH403 hole keepout).
+
+The five JST XH connector spots and the two parts they displaced (Q201,
+R217) are the ones tools/pcb5/xh.py set; its header has the reasoning. An
+XH courtyard is 6.75 mm deep against the 6.74 mm the rear band had, so the
+connector rows sit closer to the board edges than the 1.5 mm this script
+wants, and four pairs (J201/Q201 0.30, J201/D201 and J402/D201 0.26,
+Q201/R201 0.29) are inside its 0.5 mm courtyard gap, on top of the twelve
+pairs efuse.py and ntc.py had already put there. The two placement checks
+below therefore FAIL on the committed board; DRC (0 courtyard overlaps) is
+the gate that matters, and the board file, not this script, is the artifact.
 """
 import math, os, shutil, sys
 sys.path.insert(0, os.path.expanduser('~/Electronics/pcbkit'))
@@ -79,12 +89,12 @@ for r, (x, y) in HOLES.items():
 pl.placed.append(BOOST)
 
 # ------------------------------------------------------------ rear edge row (y 53.5 pad line)
-put('J101', 60.5, 53.5, 0)          # power in, pad 1 GND left
+put('J101', 61.0, 53.0, 0)          # power in XH-2, pad 1 GND left
 putc('SW301', 72.5, 54.5, 0)       # BOOT0, on the rear edge
 putc('SW302', 81.0, 54.5, 0)      # RESET
 put('J301', 93.0, 54.0, 180)        # USB-C, mouth flush with the rear edge (courtyard 0.2 proud)
-put('J201', 104.5, 53.5, 90)        # handpiece 1..4 left to right
-put('J402', 117.0, 53.5, 90)        # pedal
+put('J201', 102.0, 53.0, 0)         # handpiece XH-4, 1..4 left to right
+put('J402', 118.75, 53.0, 0)        # pedal XH-3
 
 # ------------------------------------------------------------ power block
 put('C101', 56.0, 65.0, 0)          # 470 uF radial, rear-left (origin = pad 1)
@@ -128,7 +138,7 @@ putc('R305', 100.0, 59.0, 90)       # CC1
 putc('R306', 102.5, 59.0, 90)       # CC2
 
 # ------------------------------------------------------------ driver block
-put('Q201', 108.0, 61.5, 90)        # tab (COIL_NEG) up towards J201 pin 2
+put('Q201', 108.0, 62.0, 90)        # tab (COIL_NEG) up towards J201 pin 2
 putc('R201', 106.0, 69.5, 180)      # gate resistor, pad 1 (OUT) right
 putc('U201', 106.0, 73.5, 0)        # UCC27517
 putc('R204', 110.5, 70.0, 180)      # 1R shunt, SHUNT_HI pad right, under the source
@@ -141,8 +151,8 @@ putc('Q202', 122.5, 64.0, 0)
 putc('U401', 122.5, 59.0, 0)        # pedal ESD at J402
 
 # ------------------------------------------------------------ IO front row
-put('J401', 80.0, 106.5, 90)        # display 1..7 left to right
-put('J403', 101.5, 106.5, 90)       # encoder
+put('J401', 80.0, 105.5, 0)         # display XH-7, 1..7 left to right
+put('J403', 101.5, 105.5, 0)        # encoder XH-5, pin 5 = 2nd GND
 
 # ------------------------------------------------------------ passive rows
 def row(refs, x0, dx, y, rot=90):
@@ -181,7 +191,7 @@ putc('D203', 131.5, 68.5, 90)
 col(['C203', 'R214', 'R215', 'R216', 'C206', 'C207'], 127.0, 72.5, 2.5, 0)
 col(['R205', 'R206', 'R207', 'R208', None, 'R203'], 131.0, 72.5, 2.5, 0)
 # NTC input protection (tools/pcb5/ntc.py has the copper that goes with these spots)
-putc('R217', 114.55, 56.4, 180)    # pull-up, right of J201 on the connector side of R218
+putc('R217', 114.0, 54.5, 270)     # pull-up, upright between J201 and J402 (connector side of R218)
 putc('R218', 101.5, 62.5, 225)     # series 10k, on the J201.3 -> MCU diagonal x + y = 164
 putc('D204', 130.6, 88.3, 0)       # BAT54S clamp below C207
 leftover_after_pack = [r for r, f in FP.items() if mm(f.GetPosition().x) < BX0]
