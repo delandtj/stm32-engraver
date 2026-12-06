@@ -696,8 +696,34 @@ def main(do_export=EXPORT):
     if do_export:
         export(g)
     if doc.FileName:
+        gui = None if App.GuiUp else read_gui_entries(doc.FileName)
         doc.save()
+        if gui:
+            restore_gui_entries(doc.FileName, gui)
     return g
+
+
+def read_gui_entries(path):
+    """Headless (freecadcmd) saves drop GuiDocument.xml and the colour files,
+    so the colours and transparency set in the GUI would be lost. Keep the
+    entries the saved file has that are not model data."""
+    import zipfile
+    if not os.path.exists(path):
+        return None
+    with zipfile.ZipFile(path) as z:
+        return [(z.getinfo(n), z.read(n)) for n in z.namelist()
+                if n == "GuiDocument.xml" or n.startswith("thumbnails/")
+                or n.startswith(("LineColorArray", "PointColorArray", "ShapeAppearance", "DiffuseColor"))]
+
+
+def restore_gui_entries(path, gui):
+    import zipfile
+    with zipfile.ZipFile(path) as z:
+        have = set(z.namelist())
+    with zipfile.ZipFile(path, "a", zipfile.ZIP_DEFLATED) as z:
+        for info, data in gui:
+            if info.filename not in have:
+                z.writestr(info, data)
 
 
 if __name__ == "__main__":
