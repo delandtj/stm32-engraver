@@ -510,8 +510,10 @@ git checkout -- src/config.rs
 * The status bar says `LOW VIN`: the 24 V brick is not plugged in, or the
   measured voltage is below `VIN_MIN_FIRE_MV`. With only USB connected this
   is normal and correct.
-* The status bar says `PEDAL?`: the pedal is not plugged in, or it is a mono
-  plug. The firmware will not fire without a pedal.
+* An unplugged pedal: with the GX12-3 pedal socket (rev 1 with the board
+  100k, and rev 2) `PEDAL?` never shows; an unplugged pedal shows `READY`
+  and cannot fire, because the pull-down makes it read foot-off. See
+  docs/build-guide-rev1.md.
 * The status bar says `RELEASE PEDAL`: lift your foot once. The firmware
   insists on seeing the pedal at rest before it will fire.
 * Anything else: flash the last known-good firmware first, so you know
