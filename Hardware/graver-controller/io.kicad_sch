@@ -224,6 +224,438 @@
 		)
 		(embedded_fonts no)
 		)
+		(symbol "Connector_Generic:Conn_01x03"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x03"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x03_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x05"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x05"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x05_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector_Audio:AudioJack3_SwitchTR"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -2100,7 +2532,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "no plug or mono plug: RN grounds the ring -> firmware sees no pedal (needs a TRS socket)"
+	(text "GX12-3 socket, no ring-normal contact: ring always reads present, R407 is the fail-safe"
 		(exclude_from_sim no)
 		(at 58.42 157.48 0)
 		(effects
@@ -2111,7 +2543,7 @@
 		)
 		(uuid "03891b8b-0383-42cf-bae7-97281564e52a")
 	)
-	(text "Encoder is OFF-BOARD, in the cover plate: 4 wires to J403"
+	(text "Encoder is OFF-BOARD, in the cover plate: 5 wires to J403 (pin 5 = 2nd GND)"
 		(exclude_from_sim no)
 		(at 109.22 92.71 0)
 		(effects
@@ -2381,7 +2813,7 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 129.54) (xy 86.36 129.54)
+			(xy 78.74 127) (xy 86.36 127)
 		)
 		(stroke
 			(width 0)
@@ -2421,17 +2853,7 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 127) (xy 83.82 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "84efe6a7-b5b3-43ec-9ecd-0f2f83c41b0a")
-	)
-	(wire
-		(pts
-			(xy 144.78 66.04) (xy 142.24 66.04)
+			(xy 144.78 66.04) (xy 139.7 66.04)
 		)
 		(stroke
 			(width 0)
@@ -2451,7 +2873,7 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 129.54) (xy 86.36 142.24)
+			(xy 86.36 127) (xy 86.36 142.24)
 		)
 		(stroke
 			(width 0)
@@ -2461,7 +2883,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 66.04) (xy 142.24 78.74)
+			(xy 139.7 66.04) (xy 139.7 78.74)
 		)
 		(stroke
 			(width 0)
@@ -2471,7 +2893,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 78.74) (xy 109.22 78.74)
+			(xy 139.7 78.74) (xy 109.22 78.74)
 		)
 		(stroke
 			(width 0)
@@ -2735,6 +3157,103 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 142.24 68.58) (xy 142.24 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "175f2035-25b2-43aa-a922-2aedd5d46a54")
+	)
+	(wire
+		(pts
+			(xy 144.78 71.12) (xy 144.78 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "274971cc-6249-4960-a8c1-af34c89c1992")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 144.78 73.66 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "adfa9a94-c0da-4b9e-9f81-13a0e5c9a81c")
+		(property "Reference" "#PWR418"
+			(at 144.78 80.00999999999999 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 144.78 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8dea2c5e-02cf-4c94-82bb-f048001f52f5")
+		)
+		(instances
+			(project "graver-controller"
+				(path "/d303ff23-e0bc-456d-81fe-4c8aea3d493e/2f15ba9a-6165-4167-85f8-f67e3d99cc62"
+					(reference "#PWR418")
+					(unit 1)
 				)
 			)
 		)
@@ -3100,8 +3619,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x04")
-		(at 73.66 127.0 180)
+		(lib_id "Connector_Generic:Conn_01x03")
+		(at 73.66 124.46 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3111,7 +3630,7 @@
 		(dnp no)
 		(uuid "3d005073-c195-41f4-bc63-34bf6755864b")
 		(property "Reference" "J402"
-			(at 71.11999999999999 116.84 0)
+			(at 71.11999999999999 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3120,8 +3639,8 @@
 				)
 			)
 		)
-		(property "Value" "Pedal header 1x4"
-			(at 71.11999999999999 137.16 0)
+		(property "Value" "Pedal header XH-3"
+			(at 71.11999999999999 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3130,8 +3649,8 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-			(at 73.66 127.0 0)
+		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+			(at 73.66 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3142,7 +3661,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 73.66 127.0 0)
+			(at 73.66 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3153,7 +3672,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 73.66 127.0 0)
+			(at 73.66 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3163,8 +3682,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C32713270"
-			(at 73.66 127.0 0)
+		(property "LCSC" "C144394"
+			(at 73.66 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3174,8 +3693,8 @@
 				)
 			)
 		)
-		(property "MPN" "HX PZ2.54-1x4P ZZ"
-			(at 73.66 127.0 0)
+		(property "MPN" "B3B-XH-A(LF)(SN)"
+			(at 73.66 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3193,9 +3712,6 @@
 		)
 		(pin "3"
 			(uuid "cf343447-aebb-4313-85f9-924406306289")
-		)
-		(pin "4"
-			(uuid "b3204fc8-b0b2-4887-9167-20ace344f3da")
 		)
 		(instances
 			(project "graver-controller"
@@ -3227,7 +3743,7 @@
 				)
 			)
 		)
-		(property "Value" "LCD header 1x7"
+		(property "Value" "LCD header XH-7"
 			(at 71.12 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3237,7 +3753,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical"
 			(at 73.66 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3270,7 +3786,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C32713273"
+		(property "LCSC" "C144398"
 			(at 73.66 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3281,7 +3797,7 @@
 				)
 			)
 		)
-		(property "MPN" "HX PZ2.54-1x7P ZZ"
+		(property "MPN" "B7B-XH-A(LF)(SN)"
 			(at 73.66 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3498,83 +4014,6 @@
 			(project "graver-controller"
 				(path "/d303ff23-e0bc-456d-81fe-4c8aea3d493e/2f15ba9a-6165-4167-85f8-f67e3d99cc62"
 					(reference "U401")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 83.82 127 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "30b59a34-6c9b-4cdb-980f-b0f56ee6a44b")
-		(property "Reference" "#PWR412"
-			(at 83.82 133.35 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 88.9 127 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 83.82 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 83.82 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 83.82 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d2befc0c-b8de-4bd9-99c8-6b5dcabb4817")
-		)
-		(instances
-			(project "graver-controller"
-				(path "/d303ff23-e0bc-456d-81fe-4c8aea3d493e/2f15ba9a-6165-4167-85f8-f67e3d99cc62"
-					(reference "#PWR412")
 					(unit 1)
 				)
 			)
@@ -4702,8 +5141,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x04")
-		(at 149.86 63.5 0)
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 149.86 66.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4722,7 +5161,7 @@
 				)
 			)
 		)
-		(property "Value" "Encoder header 1x4"
+		(property "Value" "Encoder header XH-5"
 			(at 158.75 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4732,8 +5171,8 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
-			(at 149.86 63.5 0)
+		(property "Footprint" "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical"
+			(at 149.86 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4744,7 +5183,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 149.86 63.5 0)
+			(at 149.86 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4755,7 +5194,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 149.86 63.5 0)
+			(at 149.86 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4765,8 +5204,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C32713270"
-			(at 149.86 63.5 0)
+		(property "LCSC" "C157991"
+			(at 149.86 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4776,8 +5215,8 @@
 				)
 			)
 		)
-		(property "MPN" "HX PZ2.54-1x4P ZZ"
-			(at 149.86 63.5 0)
+		(property "MPN" "B5B-XH-A(LF)(SN)"
+			(at 149.86 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4798,6 +5237,9 @@
 		)
 		(pin "4"
 			(uuid "429d1bc6-3ac8-456a-9724-35b457ac2921")
+		)
+		(pin "5"
+			(uuid "dcd98280-3c38-42d2-8612-690b4ed8d483")
 		)
 		(instances
 			(project "graver-controller"
@@ -6045,7 +6487,7 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 68.58) (xy 144.78 71.12)
+			(xy 144.78 68.58) (xy 142.24 68.58)
 		)
 		(stroke
 			(width 0)
@@ -6055,7 +6497,7 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 71.12) (xy 160.02 71.12)
+			(xy 142.24 81.28) (xy 160.02 81.28)
 		)
 		(stroke
 			(width 0)
@@ -6065,7 +6507,7 @@
 	)
 	(wire
 		(pts
-			(xy 160.02 71.12) (xy 160.02 60.96)
+			(xy 160.02 81.28) (xy 160.02 60.96)
 		)
 		(stroke
 			(width 0)
