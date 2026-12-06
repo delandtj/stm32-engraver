@@ -1,7 +1,8 @@
 # 0003 - PCB layout and board production
 
 **Status**: Accepted (review asks answered 2026-09-17; connectors and board size
-amended 2026-10-01, see Decision 9)
+amended 2026-10-01, see Decision 9; connectors amended again 2026-12-06, see
+Decision 10)
 **Date**: 2026-09-17
 
 ---
@@ -119,6 +120,11 @@ first-article bring-up alone with an ST-LINK, the class never sees a probe.
    were still unverified against real hardware. Soldering a wire costs a joint; a
    wrong THT footprint costs a re-spin.
 
+   **Superseded 2026-12-06 by Decision 10**: the five rows below are keyed JST
+   XH sockets now, J402 with 3 pins and J403 with 5. The table is kept because
+   the rest of this decision (no screw terminals, no jack, the encoder off the
+   board) still stands.
+
    | Ref | Function | Footprint | Pads | Drill |
    |---|---|---|---|---|
    | J101 | Power in from the brick | `Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm` | 2 | 1.75 mm |
@@ -163,14 +169,15 @@ first-article bring-up alone with an ST-LINK, the class never sees a probe.
 
    Consequences that are decisions in their own right:
 
-   - **The encoder is now 4 wires**: ENC_A, ENC_B, ENC_SW and one GND. The EC11's
+   - **The encoder is now 4 wires** (5 since Decision 10): ENC_A, ENC_B, ENC_SW and one GND. The EC11's
      two commons (encoder C and switch S2) are already the same net, so they join at
      the encoder body. Run 5 wires instead if that bridge is unwanted. The 10k
      pull-ups R402-R404 and the 10 nF debounce caps C401-C403 stay on the board at the
      MCU. Risk: the A/B lines now leave the board at 10k impedance. Keep the encoder
      loom away from the handpiece cable; if it miscounts on the bench, drop R402-R404
      to 2.2k.
-   - **The pedal gets 4 pads, not 3**: tip, ring-normal, ring, sleeve. The pedal
+   - **The pedal gets 4 pads, not 3** (back to 3 in Decision 10, once the socket
+     was settled as a GX12-3): tip, ring-normal, ring, sleeve. The pedal
      socket choice is deliberately deferred (see Open Questions). Four pads keep both
      answers alive: a 6.35 mm TRS socket in the box wall wires all four and the
      plugged-in detection of ADR 0001 section 8 keeps working untouched, because the
@@ -188,6 +195,76 @@ first-article bring-up alone with an ST-LINK, the class never sees a probe.
      literally true while it is on the board. Whether the THT service still earns its
      fee is an open question below; default is to keep it, because changing the bulk
      capacitor is a separate decision with its own stock and ripple-rating risk.
+
+10. **Keyed JST XH, one pin count per connector** (added 2026-12-06, rev 2, not
+    yet ordered; supersedes the connector half of Decision 9 and the pin-header
+    decision of 2026-11-13). J201, J402 and J403 had become three identical
+    unkeyed 1x4 2.54 mm pin headers. A plug on the wrong header, or any plug
+    turned round, puts 24 V (J201 pin 1) on a logic pin, and the boxes are
+    assembled by someone with no electronics background who should not have to
+    read a pin number. Every board connector except USB-C is now a polarised
+    JST XH socket (2.50 mm, THT, top side, fitted by JLC), with a different pin
+    count on each, so no plug fits a header it does not belong to and none goes
+    in backwards:
+
+    | Ref | Function | Footprint (`Connector_JST:`) | LCSC | MPN |
+    |---|---|---|---|---|
+    | J101 | Power in | `JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical` | C158012 | B2B-XH-A(LF)(SN) |
+    | J402 | Pedal | `JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical` | C144394 | B3B-XH-A(LF)(SN) |
+    | J201 | Handpiece | `JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical` | C144395 | B4B-XH-A(LF)(SN) |
+    | J403 | Encoder | `JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical` | C157991 | B5B-XH-A(LF)(SN) |
+    | J401 | Display | `JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical` | C144398 | B7B-XH-A(LF)(SN) |
+
+    All five are JST originals, LCSC extended parts, in JLC's assembly library,
+    stock between 16k and 457k on 2026-12-06 and USD 0.04-0.12 each, about
+    USD 0.35 of connector per board. Generic XH (XYECONN XY-B#B-XH-A and the
+    like) is a third of the price but not stocked in every pin count; the JST
+    numbers also match the KiCad footprint names, which is one less thing to
+    get wrong. The mating halves are XHP-n housings with SXH-001T-P0.6 crimps,
+    22-28 AWG, bought as a kit; the board side needs nothing else.
+
+    Pin order (verified against the exported netlist 2026-12-06), pin 1 leftmost
+    seen from the front on every row:
+
+    | Ref | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+    |---|---|---|---|---|---|---|---|
+    | J101 | GND | +24V | | | | | |
+    | J402 | tip (wiper) | ring (3V3 via 1k) | sleeve (GND) | | | | |
+    | J201 | VIN | COIL_NEG | NTC | GND | | | |
+    | J403 | ENC_A | GND | ENC_B | ENC_SW | GND | | |
+    | J401 | GND | +3V3 | SCL | SDA | RES | DC | BLK |
+
+    Four consequences are decisions in their own right:
+
+    - **J101 at 3 A.** XH is rated 3 A per contact. The worst case the board can
+      draw is about 0.29 A (coil 0.17 A at 24 V into 141 ohm plus the buck's full
+      0.5 A at 5 V budget, HANDOFF "Brick sizing"), so the connector is loafing
+      by an order of magnitude. What it does lose is the 1.75 mm hole that took
+      an 18 AWG brick lead directly: the brick now ends in a crimped XH plug, or
+      in a joint to a 22 AWG pigtail, and the strain relief in the box becomes
+      load-bearing rather than a nicety.
+    - **The pedal loses the ring-normal pad.** The box socket has been a GX12-3
+      with no normalling contact since 2026-10-19, so pad 2 was dead copper; the
+      firmware's `pedal_present` already reads "present" whatever is plugged in
+      (`analog.rs`, HANDOFF "Pedal"), and the fail-safe when nothing is plugged
+      in is R407, the 100k pull-down on TIP added in rev 2. Three pins keep it
+      intact. PEDAL_RING's auto-generated net name follows its anchor pin and is
+      now `Net-(J402-Pin_2)`. No firmware change.
+    - **The encoder gets a fifth pin, a second GND, not a no-connect.** It fills
+      the housing, so no empty cavity invites a stray crimp, and it gives the
+      loom a return per common instead of one shared wire; on the board both
+      pins are the same net, as the EC11's two commons already are. An unused
+      cavity in a 5-way shell is the one way left to get an encoder loom wrong.
+    - **Silkscreen.** The XH bodies leave no room beside J201, J402 and J401 for
+      pcbkit connlabels' pin legends, so those three carry them inside the body
+      outline (visible on the bare board and in the assembly drawing, hidden
+      under the housing once fitted). J201's name label had to shrink to "J201";
+      J403 and J101 keep legends outside the body. Keying and five different pin
+      counts, not the legends, are what make a wrong plug impossible.
+
+    Layout: `tools/pcb5/xh.py`, run on the routed board as described in its
+    header. DRC after it: 0 errors, 0 warnings, 0 unconnected, 0 parity;
+    `tools/pcb5/check.py` 0 FAIL.
 
 ---
 

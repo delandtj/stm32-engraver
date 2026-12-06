@@ -1,9 +1,73 @@
 # Handoff: graver controller board
 
-Last updated 2026-11-13. Read this first in a new session; it says what
+Last updated 2026-12-06. Read this first in a new session; it says what
 exists, what is decided, how to work on it and what comes next.
 
 ## Start here
+
+**Session 2026-12-06: keyed JST XH connectors (branch `rev2-xh-connectors`,
+not merged, not ordered).**
+
+The three identical unkeyed 1x4 rows are gone. Every board connector except
+USB-C is a polarised JST XH socket with a different pin count, so no plug
+fits a header it does not belong to and none goes in backwards. ADR 0003
+Decision 10 has the reasoning, the part table and the pin order; in short:
+
+| Ref | | LCSC | pins |
+|---|---|---|---|
+| J101 | power in | C158012 B2B-XH-A(LF)(SN) | GND, +24V |
+| J402 | pedal | C144394 B3B-XH-A(LF)(SN) | tip, ring, sleeve |
+| J201 | handpiece | C144395 B4B-XH-A(LF)(SN) | VIN, COIL_NEG, NTC, GND |
+| J403 | encoder | C157991 B5B-XH-A(LF)(SN) | A, GND, B, SW, GND |
+| J401 | display | C144398 B7B-XH-A(LF)(SN) | GND, 3V3, SCL, SDA, RES, DC, BLK |
+
+Pin 1 leftmost on every row, 2.50 mm pitch. All five are JST originals, JLC
+extended parts with stock far above the batch, about USD 0.35 per board.
+Mating halves: XHP-n housings with SXH-001T-P0.6 crimps, 22-28 AWG.
+
+- J402 dropped the ring-normal pad: the box socket is a GX12-3 with no
+  normalling contact, so it was dead copper. The unplugged fail-safe is
+  R407, the rev 2 100k pull-down on TIP, and `pedal_present` in analog.rs
+  already reads "present" always. Firmware unchanged. PEDAL_RING's board net
+  name followed its anchor pin to `Net-(J402-Pin_2)`.
+- J403's fifth pin is a second GND, not a no-connect: it fills the housing
+  so no cavity invites a stray crimp, and gives the loom a return per
+  common. Pins 1-4 unchanged.
+- J101 at XH-2: worst case input is ~0.29 A against XH's 3 A. But the
+  1.75 mm hole that took an 18 AWG brick lead directly is gone - the brick
+  now ends in a crimped XH plug (or a joint to a 22 AWG pigtail), so the
+  strain relief in the box is now load-bearing.
+- Board: `tools/pcb5/xh.py` (read its header), then relink, `krt-reroute
+  --keep` on 19 nets, `xh.py --post`, `build.sh finish`. The XH courtyard is
+  6.75 mm deep where the pin header's was 3.62, so the rear row moved to
+  y 53.0 and Q201 0.5 mm down, R217 stands upright between J201 and J402,
+  J201 slid 2.5 mm left, J402 1.75 mm right, and the front row moved to
+  y 105.5. DRC 0 errors / 0 unconnected / 0 parity / 0 warnings, check.py
+  0 FAIL. Both fab sets regenerated; cplcheck 32 of 32 rotations agree.
+- Silk: the pin legends no longer fit beside J201, J402 and J401, so xh.py
+  draws them inside the body outline (bare board and assembly drawing only).
+  J201's name label shrank to "J201". J403 and J101 are unchanged.
+- Two tool gotchas met here: **`pcbkit prune` can cut a live net** - it
+  deletes a dangling segment whole even when another track T's off its
+  middle, which opened LCD_DC and OC_TRIP in this run; check DRC after
+  `build.sh finish`, not only before it. And a dangling end that carries a
+  branch wants trimming, not deleting (xh.py --post does one by hand).
+- **Box is not updated** (Jan has uncommitted FreeCAD work there). What it
+  needs: `BOARD_HEADERS` in Box/build_enclosure.py has the wrong pin 1
+  positions, pin counts and a 2.54 pitch for all four rows, and J101 now
+  needs a check body of its own. New rows (KiCad x of pin 1, y, pins, 2.50
+  pitch): J101 (61.0, 53.0, 2), J201 (102.0, 53.0, 4), J402 (118.75, 53.0,
+  3), J401 (80.0, 105.5, 7), J403 (101.5, 105.5, 5). The body is wider than
+  the 1.27 mm margin the script adds: it runs pin1_x - 2.45 to
+  pin_n_x + 2.45 along the row and 2.35 mm in front of the row to 3.40 mm
+  behind it (behind = towards the board centre on both edges). Height: the
+  bare XH header is 7.0 mm above the board (KiCad's own STEP), and a mated
+  XHP housing with its wires leaving vertically stays under the 14 mm
+  HDR_PLUG_H check body used for a Dupont housing, so that parameter can
+  stay - confirm on the first sample before printing. J101 moving 0.5 mm
+  left and 0.5 mm back changes nothing in the tray, but the rear cable entry
+  now wants a strain-relief post that takes the pull, because the XH crimp
+  will not.
 
 **Session 2026-11-13: design review, rev 2 protection changes.**
 
@@ -34,7 +98,8 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
   DRC 0 errors / 0 unconnected / 0 parity / 0 warnings, check.py 0 FAIL.
   Both fab sets regenerated (fab/ 31 of 31 rotations agree with the
   headers in; fab-pcbway/).
-- Pin headers (same day, Jan's decision): J201, J402, J403 (1x4, HX
+- Pin headers (same day, Jan's decision; superseded 2026-12-06 by the keyed
+  XH connectors above): J201, J402, J403 (1x4, HX
   PZ2.54-1x4P ZZ, C32713270) and J401 (1x7, HX PZ2.54-1x7P ZZ, C32713273)
   are now assembled parts on the top side, like J302. This reverses the
   "solder the looms" half of ADR 0003 Decision 9 for rev 2; J101 (24 V in)
@@ -53,7 +118,9 @@ four rev 2 changes, all on `master`; rev 2 has NOT been ordered yet:
   - Mix-ups: J201, J402 and J403 are three identical unkeyed 1x4 rows. A
     handpiece plug on J402 or J403, or any plug turned round, puts 24 V
     (J201 pin 1) on a logic pin; only the NTC input is protected. Keyed
-    housings, or different pin counts, would stop that.
+    housings, or different pin counts, would stop that. **Answered
+    2026-12-06**: keyed JST XH, a different pin count on each, see the top
+    of this file.
 - pcbkit da29f15 and KRT v0.24.0+ (4e4a8fb3) since this session. KRT now
   has solder-mask keep-outs on by default; only the small reroute above has
   been run on it.
@@ -346,7 +413,9 @@ needs their geometry instead, plus a loom exit for each pad row.
 
 Pad rows all read left to right in ascending pad order, pad 1 leftmost seen
 from the front - the old "J201 is rotated 180, so it reverses" rule is gone.
-J201: 1 VIN, 2 COIL_NEG, 3 NTC, 4 GND.
+J201: 1 VIN, 2 COIL_NEG, 3 NTC, 4 GND. (Since 2026-12-06 they are keyed JST
+XH sockets, same rule, 2.50 mm pitch; J402 has 3 pins and J403 5. The five
+bullets below still describe the circuit correctly, not the connector.)
 
 Key facts (details in the ADR):
 
@@ -366,28 +435,30 @@ Key facts (details in the ADR):
   and USB VBUS into +5V, AP2112K-3.3 LDO. USB alone runs the logic.
 - UI: 1.3" ST7789 240x240 3.3 V module (no CS, SPI mode 3, backlight PWM
   from PB6 through 100 R). It sits in the cover plate on a 7-way loom
-  soldered into the J401 pad row: 1 GND, 2 +3V3, 3 SCL, 4 SDA, 5 RES, 6 DC,
-  7 BLK, pad 1 leftmost. The encoder (30 detents / 15 pulses, TIM3 encoder
+  crimped into an XH-7 plug for J401: 1 GND, 2 +3V3, 3 SCL, 4 SDA, 5 RES,
+  6 DC, 7 BLK, pin 1 leftmost. The encoder (30 detents / 15 pulses, TIM3 encoder
   mode, push on PB7) also mounts in the cover plate and takes 4 wires into
   J403: 1 ENC_A, 2 GND, 3 ENC_B, 4 ENC_SW. The EC11's encoder common and
   switch common are the same net, so they join at the encoder body - run 5
-  wires if that bridge is unwanted. The 10k pull-ups R402-R404 and the 10 nF
+  wires if that bridge is unwanted - which J403's fifth pin, a second GND,
+  now invites (2026-12-06). The 10k pull-ups R402-R404 and the 10 nF
   debounce C401-C403 stay on the board at the MCU, so the A/B lines leave the
   board at 10k impedance: keep that loom away from the handpiece cable, and
   if it miscounts on the bench drop R402-R404 to 2.2k. Any EC11 now works -
   it is off the JLC BOM, so no footprint has to match it.
-- Pedal: no jack on the board. J402 is a 4-pad row - 1 TIP, 2 RN, 3 RING,
-  4 SLV - and the socket lives in the box. The circuit is unchanged: ring =
+- Pedal: no jack on the board. J402 is an XH-3 - 1 TIP, 2 RING, 3 SLV
+  (a 4-pad row, 1 TIP 2 RN 3 RING 4 SLV, until 2026-12-06) - and the socket
+  lives in the box. The circuit is unchanged: ring =
   3V3 through 1k, tip = wiper to PA1, ring sense on PA2, PESD5V0S2BT on tip
   and ring. RN (pad 2) is GND and only matters for a TRS socket with a
   ring-normal contact. The chosen 5-pin TIG pedal does not use it - see
   "Pedal" under Open items for the wiring.
 - Handpiece: 4-pin GX12 aviation socket on the box (pre-wired pigtail), its
-  four wires soldered into the J201 pad row: 1 VIN, 2 COIL_NEG, 3 NTC
-  (optional), 4 GND, pad 1 leftmost. The 5.08 mm terminal and screw plug are
+  four wires crimped into an XH-4 plug for J201: 1 VIN, 2 COIL_NEG, 3 NTC
+  (optional), 4 GND, pin 1 leftmost. The 5.08 mm terminal and screw plug are
   gone.
-- Power in: J101, two 1.75 mm holes, pad 1 GND and pad 2 +24V, brick leads
-  soldered straight in. With no barrel jack the DC-005's 30 V ceiling no
+- Power in: J101, an XH-2 since 2026-12-06 (two 1.75 mm wire holes before
+  that), pin 1 GND and pin 2 +24V, 0.29 A worst case against XH's 3 A. With no barrel jack the DC-005's 30 V ceiling no
   longer applies, so the 18-36 V electronics rating is the only limit left.
   The pair wants a strain-relief anchor so the solder is not the mechanical
   joint.
@@ -665,8 +736,9 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
    firing), VIN reading against the PSU, pedal, NTC, then firing into the
    handpiece. On rev 1 lift R407 (decided 2026-11-04, see "Pedal" under Open items)
    before trusting the pedal.
-2. **Power input: DC-005 jack.** J101 is two wire holes (pad 1 GND, pad 2
-   +24V). Prepare for a DC-005 female 5.5 x 2.1 mm barrel jack instead. Decide
+2. **Power input: DC-005 jack.** J101 is an XH-2 since 2026-12-06 (pin 1
+   GND, pin 2 +24V); it was two wire holes before that.
+   Prepare for a DC-005 female 5.5 x 2.1 mm barrel jack instead. Decide
    between a panel-mount jack in the box rear wall wired into J101 (no board
    change; the Box cable entry and tie post become a jack hole) and a
    PCB-mount jack on the rear edge (rev 2 board change). Mind the history:
@@ -739,4 +811,7 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
 7. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
    board, before any of them sees a brick.
 8. **Rev 2 order** when the above settles: the fab set on `master` is
-   current (TPS26602 is a JLC extended part, about USD 2.3).
+   current (TPS26602 is a JLC extended part, about USD 2.3). Merge
+   `rev2-xh-connectors` first, and order the XHP-n housings and
+   SXH-001T-P0.6 crimps (or a crimp kit) with it - 12 of each pin count,
+   plus a crimp tool if there is none.
