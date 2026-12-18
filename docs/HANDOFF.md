@@ -1,9 +1,68 @@
 # Handoff: graver controller board
 
-Last updated 2026-12-06. Read this first in a new session; it says what
+Last updated 2026-12-18. Read this first in a new session; it says what
 exists, what is decided, how to work on it and what comes next.
 
 ## Start here
+
+**Session 2026-12-06 .. 2026-12-18: a non-electronics builder (Bert).**
+
+Goal: Bert (GitHub `bert-prog`, write collaborator since 2026-12-06), who
+has no electronics background, assembles and tests two REV 1 boards in the
+box and changes the firmware on his Windows PC. Decisions (Jan): keyed JST
+XH on rev 2 (done, section below), both firmware paths (local Rust build and
+CI-built .bin), minimal soldering for the builder.
+
+Done, all on master and pushed (9917592):
+
+- docs/build-guide-rev1.md: Part A is Jan's checklist before handing over
+  (F101 PTC rework, R407, R202 note, XH headers into the rev 1 holes,
+  labels, jack wires into J101, first flash and first 24 V power-up by Jan);
+  Part B is Bert's build, wiring and staged test (USB only, then a
+  current-limited supply ramped from 0 V into the barrel jack, then pedal,
+  then handpiece). Follows the side-wall pedal socket and the rear barrel
+  jack.
+- Rev 1 pedal decision (2026-12-06): lift R407 and fit the 100k on the
+  BOARD, J402 pad 1 to pad 2 (GND), bottom side, not at the socket; a loom
+  that falls off J402 then cannot leave TIP floating. An unplugged pedal
+  shows READY (never PEDAL?) and cannot fire.
+- Firmware: src/config.rs holds the tunables (values moved, not changed;
+  .text byte-identical), tools/flash.ps1 (CubeProgrammer CLI, dfu-util
+  fallback, -File for a downloaded image), .github/workflows/firmware.yml
+  (builds .elf/.bin artifacts on every Firmware/ push, attaches them to a
+  Release on a `fw-v*` tag; first run passed), docs/windows-firmware.md.
+- Manual page for Bert: a public claude.ai artifact, EN/NL switch, ticks
+  kept in his browser (artifact slug 2c47f966-6cc0-479a-86dc-9b7b82a54ac0,
+  https://claude.ai/artifact/6U9SK7ypwaCcmU6BcAh76P). Its source is
+  docs/build-manual.html; it is a hand-built page, NOT generated from the
+  markdown guides, so a guide change must be made in both, in both the EN
+  and the NL block (Dutch anchors are #nl-..., accents as HTML entities,
+  checkbox ids ck-... shared by both languages, never renumber them), then
+  republished from that file.
+
+Not verified:
+
+- Nothing on Windows has run: flash.ps1 only parses (pwsh in a podman
+  container), the CubeProgrammer CLI syntax and the rustup gnu-host steps
+  are from memory. Bert is the first tester; expect questions.
+- The DFU jump (encoder held at power-up) has never run on a board. Check it
+  on board 1 before Bert depends on it.
+- Still nothing at 24 V on any board (see the 2026-11-13 entry).
+
+Next steps:
+
+1. Answer the TODO(Jan) items in docs/build-guide-rev1.md (wire colours,
+   loom lengths, GX12-3 pin numbers, XH fit in the rev 1 holes, jack part,
+   brick polarity, firmware commit), then update docs/build-manual.html in
+   both languages and republish. Replace the [PHOTO: ...] markers with
+   photos as the boxes get built.
+2. Do Part A on both rev 1 boards, including the first 24 V power-up.
+3. Box: BOARD_HEADERS for the XH rows and a J101 check body (below).
+4. Consider branch protection on master now that bert-prog can push.
+
+Open questions: whether the Dutch Windows labels on the page
+("Apparaatbeheer", "Universal Serial Bus-apparaten") are right; whether
+Bert works on master or through pull requests.
 
 **Session 2026-12-06 (later): pedal socket to the left side wall.**
 
@@ -27,7 +86,7 @@ exists, what is decided, how to work on it and what comes next.
   but not the Params sheet or any parameters, so the macro stays the source.
 
 **Session 2026-12-06: keyed JST XH connectors (branch `rev2-xh-connectors`,
-not merged, not ordered).**
+merged to master 2026-12-06 as 59a85bb, not ordered).**
 
 The three identical unkeyed 1x4 rows are gone. Every board connector except
 USB-C is a polarised JST XH socket with a different pin count, so no plug
