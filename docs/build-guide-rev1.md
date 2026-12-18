@@ -10,7 +10,8 @@ How to read this guide:
 - Part A is for Jan. Everything that needs real electronics skill on a
   rev 1 board is done there, before the boards leave the bench.
 - Part B is for the builder: no electronics background needed. The only
-  solder joints are the cups on the back of the two round metal sockets.
+  solder joints are the cups on the back of the two round metal sockets
+  and the two tabs of the power jack.
 - `[PHOTO: ...]` marks a place where a photo goes. Take it during Jan's
   own first build.
 - `TODO(Jan): ...` marks something the repo does not say. Do not guess it:
@@ -186,25 +187,38 @@ So:
 
 ### A7 Power lead in J101
 
-J101 is two 1.75 mm holes at 5.4 mm pitch (pad 1 G, pad 2 +), no header
-fits. Pad 1 is a no-thermal-relief GND pad: Jan solders it.
+Power comes in on a panel-mount barrel jack in the rear wall of the cover,
+rear-left (Box/README.md, ADR 0006; 12.3 mm thread, 12.6 mm hole, nut on
+the inside). The brick plugs into the jack, so its plug pulls on the jack
+and never on a solder joint: no cable hole, no cable tie. The path is:
 
-- [ ] TODO(Jan): how the brick connects on these two boxes. The Box has a
-      5.5 mm cable hole at the rear left with a tie post inside, sized for
-      the brick's own cable (5.0 mm). A bare cable has to go through that
-      hole BEFORE it is soldered into J101, so either Jan solders J101 after
-      the builder has mounted the board, or a panel DC jack replaces the
-      hole (HANDOFF "Next steps" 2, not decided). Write the decision here
-      and in B6.
-- [ ] TODO(Jan): wire colours of the power lead and which one is +.
+brick plug -> barrel jack (rear wall) -> two short wires soldered to the
+jack's tabs -> soldered into J101.
+
+J101 is two 1.75 mm holes at 5.4 mm pitch (pad 1 G, pad 2 +), no header
+fits. Pad 1 is a no-thermal-relief GND pad, so Jan solders both wires into
+J101 here; the builder solders their other ends to the jack tabs (B6).
+
+- [ ] Two wires into J101: GND into pad 1, +24V into pad 2, from the top
+      side, soldered on the bottom. Tin the free ends and mark the + wire.
+- [ ] TODO(Jan): the jack part bought, its nut size (JACK_NUT 15 mm across
+      flats in the Box is a guess) and body diameter and depth (guesses:
+      13 mm and 20 mm); measure them and update the Box cells.
+- [ ] TODO(Jan): confirm the class brick is centre-positive (+24V on the
+      centre pin), and which jack tab is the centre pin and which the
+      sleeve (some jacks have a third, switch tab: leave it free).
+- [ ] TODO(Jan): wire colours and gauge of the two jack wires, and their
+      length: long enough to reach J101 from the jack with the cover lying
+      open behind the tray (B6).
 - [ ] Meter, before any power: J101 + to G not a short.
 
-`[PHOTO: power lead soldered into J101, both sides, with the polarity marked]`
+`[PHOTO: two jack wires soldered into J101, both sides, with the polarity marked]`
 
 ### A8 Looms
 
-The builder only solders the GX12 cups. Jan supplies every loom with its
-board-end plug already made and its socket end ready.
+The builder only solders the GX12 cups and the two power jack tabs. Jan
+supplies every loom with its board-end plug already made and its socket
+end ready.
 
 | Loom | Board end | Other end | Wires | Length |
 |---|---|---|---|---|
@@ -212,6 +226,7 @@ board-end plug already made and its socket end ready.
 | Pedal | XH-4 plug for J402, cavity 2 empty | tinned ends for the GX12-3 socket cups | 3 (pads 1, 3, 4) | TODO(Jan) |
 | Encoder | XH-4 plug for J403 | soldered to the encoder lugs by Jan | 4 | TODO(Jan) |
 | Display | XH-7 plug for J401 | 7-way female Dupont housing for the module header | 7 | TODO(Jan) |
+| Power | soldered into J101 by Jan (A7) | tinned ends for the barrel jack tabs | 2 | TODO(Jan), A7 |
 
 - [ ] Handpiece loom colours follow ADR 0001 (same on all handpieces and
       pigtails): pin 1 COIL+ red, pin 2 COIL- black, pin 3 NTC white, pin 4
@@ -290,7 +305,7 @@ Never run on any board yet. Follow docs/bringup-checklist.md A3 and A6:
 ## Part B - Building it (for the builder)
 
 You will print a box, fit the board and the parts into it, solder seven or
-eight joints on two round sockets, and test it in four steps. Take your
+eight joints on two round sockets and two on the power jack, and test it in four steps. Take your
 time. If a test result is not what this guide says, stop and call Jan; do
 not carry on "to see what happens".
 
@@ -319,15 +334,15 @@ Three rules that protect the board:
 | 1 | Knob, up to 20 mm across | |
 | 1 | GX12 4-pin panel socket (female) | handpiece |
 | 1 | GX12 3-pin panel socket (female) | pedal |
+| 1 | Panel-mount DC barrel jack, 12.3 mm thread, with its nut | power in, rear wall. TODO(Jan): part and nut size (A7) |
 | 1 | Handpiece loom (XH-4 plug, red/black/white/green) | from Jan |
 | 1 | Pedal loom (XH-4 plug, 3 wires) | from Jan |
 | 1 | Display loom (XH-7 to 7-way socket) | from Jan |
 | 8 | M3 heat-set inserts, short (e.g. M3 x 5.7 x 4.6) | |
 | 4 | M3 x 6 screws | board to tray |
 | 4 | M3 x 10 socket head screws (ISO 4762) | cover to tray, from below |
-| 1 | Cable tie, up to 2.5 mm wide | brick cable strain relief |
 | 4 | Rubber feet, 10 mm across | |
-| 1 | 24 V, 2 A power brick | |
+| 1 | 24 V, 2 A power brick | its plug fits the barrel jack; TODO(Jan): centre-positive (A7) |
 | 1 | Handpiece with GX12-4 plug, pedal with GX12-3 plug | from Jan |
 | | Heat-shrink tube, 2-3 mm and 5 mm | over the solder cups |
 | | Glue that can be peeled off again (hot glue or UHU) | display |
@@ -339,11 +354,12 @@ Three rules that protect the board:
 - Soldering iron for the GX12 cups, solder with flux core, helping hands.
 - Multimeter with a beep (continuity) setting and an ohm setting.
 - 2.5 mm hex key (M3 socket head), small screwdriver.
-- Spanner or pliers for the GX12 nuts and the encoder nuts.
+- Spanner or pliers for the GX12 nuts, the barrel jack nut and the
+  encoder nuts.
 - Side cutters, wire stripper, lighter or heat gun for heat-shrink.
 - 3.5 mm drill bit (by hand is fine).
 - Bench power supply 0-30 V with a current limit (borrow one from Jan),
-  and a USB-C cable and a USB charger or computer.
+  with a lead that ends in a plug for the barrel jack, and a USB-C cable and a USB charger or computer.
 
 ### B3 Print the parts
 
@@ -377,7 +393,7 @@ posts at the corners, cover upside down).
 `[PHOTO: insert flush in a tray post]`
 `[PHOTO: four inserts in the cover posts]`
 
-### B5 Sockets, encoder and display in the cover
+### B5 Sockets, power jack, encoder and display in the cover
 
 #### Encoder
 
@@ -407,15 +423,32 @@ Do this before the cover goes on the tray.
 
 #### GX12 sockets: where they go
 
-Both sockets are in the front wall. Seen from the front: pedal socket
-(3-pin) on the LEFT, handpiece socket (4-pin) on the RIGHT. They are the
-same size; only the pin count tells them apart, so check the pin count
-before you tighten the nut.
+The two sockets are on different walls:
+
+- Handpiece socket (4-pin): the FRONT wall, the only hole there.
+- Pedal socket (3-pin): the LEFT side wall (left as seen from the front),
+  near the front corner (20 mm behind the front face, 18 mm up, the same
+  height as the handpiece socket).
+
+They are the same size; only the pin count tells them apart, so check the
+pin count before you tighten the nut.
 
 Push each socket through its hole from outside, nut on from inside,
-tighten firmly.
+tighten firmly. The pedal socket's nut sits close to the front-left screw
+post (less than half a millimetre): turn it with the spanner in small
+steps.
 
-`[PHOTO: front wall from outside, both sockets fitted, labels]`
+`[PHOTO: front wall from outside, handpiece socket fitted, label]`
+`[PHOTO: left side wall from outside, pedal socket fitted, label]`
+
+#### Barrel jack: where it goes
+
+The power jack goes in the REAR wall, at the left end (seen from the
+front), high up, above the big capacitor on the board. Push it through
+from outside, nut on from inside, tighten firmly. Its two wires are
+soldered later (B6), when the board is in the tray.
+
+`[PHOTO: rear wall from outside, barrel jack fitted]`
 
 #### GX12 sockets: the solder joints
 
@@ -474,12 +507,26 @@ not a beep).
    socket at the rear wall opening.
 2. Four M3 x 6 screws, finger tight plus a quarter turn. Do not crush the
    board.
-3. Power lead: TODO(Jan) - depends on A7 (brick cable through the
-   rear-left hole, laid in the cradle on the post and tied there with the
-   cable tie before it runs to J101; or a panel jack).
+3. Power wires: the two wires from J101 (Jan soldered them, A7) go to the
+   barrel jack in the cover. Lay the cover upside down behind the tray,
+   rear wall towards the tray, and solder each wire to its jack tab the
+   same way as a GX12 cup (heat-shrink first):
+
+| Jack tab | Wire | Board J101 pad |
+|---|---|---|
+| centre pin | + (marked) | 2 (+24V) |
+| sleeve | GND | 1 (G) |
+| switch tab, if there is one | nothing | - |
+
+   TODO(Jan): which tab is which on the jack bought (A7). Check with the
+   multimeter on beep: a plug pushed into the jack, its centre pin beeps
+   to the + wire, its outside to the GND wire, and the two wires do not
+   beep to each other.
+4. Later, when the cover goes on (B8), the wires run down past the big
+   capacitor to J101; keep them clear of the display.
 
 `[PHOTO: board screwed into the tray, USB-C lined up with the opening]`
-`[PHOTO: brick cable through the hole, tied on the post]`
+`[PHOTO: barrel jack back, both tabs soldered, heat-shrink on]`
 
 ### B7 Plug the looms in
 
@@ -558,8 +605,9 @@ Unplug USB. No pedal, no handpiece.
 
 1. Set the bench supply to 0 V and its current limit to 100 mA, output
    OFF.
-2. Connect it where the brick goes (TODO(Jan): how, see A7). Check
-   polarity with the multimeter before you switch on.
+2. Plug the bench supply's barrel lead into the jack on the rear wall.
+   Check polarity with the multimeter before you switch on: centre pin +
+   (TODO(Jan): confirm centre-positive, A7).
 3. Output ON at 0 V. Turn the voltage up slowly to 24 V, watching the
    current. If the supply hits its current limit (the CC light comes on and
    the voltage stops rising) and stays there after a second or two, turn
@@ -610,8 +658,8 @@ nothing in front of it. Current limit 500 mA. Supply on, ramp to 24 V.
 
 `[PHOTO: test set-up: bench supply, box, pedal, handpiece]`
 
-Only after all four stages pass: the box goes to Jan for the brick
-connection (if A7 says so) and a last check.
+Only after all four stages pass: the box goes to Jan for a last check
+before the brick is plugged in.
 
 ### B10 What the status bar says
 
