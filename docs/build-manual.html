@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graver Box Build Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm reference manual, read at the bench, page by page
+   IDEA a printed workshop/assembly manual: numbered step codes (B3, B4...), ruled tables, yellow-black hazard callouts, tick boxes in the margin
+   PICTURE the board's four plug rows drawn as pad strips (square pad 1, 24 V pad marked) the front wall with the handpiece socket, and a top view with the pedal socket (left wall) and barrel jack (rear wall)
+   COLOUR paper white / night grey ground, black ink, hazard yellow #ffd400 for safety, signal red for 24 V danger, one sober blue for links
+   TYPE Barlow Condensed (manual headings, step codes) + Barlow (text)
+   LAYOUT one 760px column of text; sticky section strip above 900px; tables and code in their own scroll wrappers; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151515);--ink:light-dark(#141414,#ececec);--mute:light-dark(#555,#a8a8a8);--rule:light-dark(#141414,#d8d8d8);--hair:light-dark(#cfcfcf,#3a3a3a);--panel:light-dark(#f3f3f0,#1f1f1f);--yel:#ffd400;--red:light-dark(#c8102e,#ff5a6e);--redbg:light-dark(#fdecee,#2c1518);--blue:light-dark(#0b4fa8,#7fb2ff);--jan:light-dark(#8a5a00,#ffc94d);--janbg:light-dark(#fff6dc,#2a2312);--ok:light-dark(#1d6b2f,#6fd48a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700;margin-top:28px}
+h2{font-size:clamp(28px,4.4vw,36px);font-weight:700;border-top:3px solid var(--rule);padding-top:14px;margin-top:56px}
+h3{font-size:24px;font-weight:600;margin-top:34px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h4{font-size:19px;font-weight:600;margin-top:24px}
+.code{font-family:"Barlow Condensed",sans-serif;font-weight:700;background:var(--ink);color:var(--bg);padding:1px 7px;font-size:.85em}
+.lead{font-size:19px;margin:8px 0 0;max-width:62ch}
+.meta{color:var(--mute);margin:10px 0 0}
+p,ul,ol{max-width:68ch}
+li{margin:4px 0}
+code,pre,kbd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:14.5px}
+p code,li code,td code{background:var(--panel);padding:1px 4px;overflow-wrap:anywhere}
+.note{border-left:4px solid var(--blue);background:var(--panel);padding:10px 14px;margin:16px 0}
+.untested{border:2px solid var(--blue);padding:10px 14px;margin:16px 0;background:var(--panel)}
+.danger{border:3px solid var(--red);background:var(--redbg);padding:12px 16px;margin:18px 0}
+.danger h4,.danger strong.t{color:var(--red)}
+.hazard{margin:22px 0;border:3px solid #141414;background:var(--yel);color:#141414}
+.hazard .stripe{height:14px;background:repeating-linear-gradient(-45deg,#141414 0 12px,var(--yel) 12px 24px)}
+.hazard .in{padding:14px 18px 6px}
+.hazard h2{border:0;margin:0;padding:0;color:#141414}
+.hazard ol{padding-left:24px;margin:10px 0 12px}
+.hazard li{margin:10px 0;font-size:17px}
+.hazard a{color:#141414}
+.jan{display:inline;background:var(--janbg);color:var(--jan);border:1.5px dashed var(--jan);padding:1px 6px;font-weight:600;font-size:.95em}
+.jan::before{content:"Waiting for Jan: ";font-weight:700}
+.jan.short::before{content:""}
+.photo{border:2px dashed var(--hair);color:var(--mute);padding:14px 16px;margin:12px 0;display:flex;gap:12px;align-items:center;font-size:15px;min-height:64px}
+.photo::before{content:"";flex:0 0 34px;height:26px;border:2px solid var(--hair);border-radius:4px;background:radial-gradient(circle at 50% 55%,var(--hair) 0 5px,transparent 6px)}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+th{text-align:left;font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:600;border-bottom:1.5px solid var(--rule);padding:7px 8px;vertical-align:bottom}
+td{border-top:1px solid var(--hair);padding:7px 8px;vertical-align:top}
+td.n{white-space:nowrap}
+.pre{position:relative;margin:12px 0}
+.pre pre{background:var(--panel);border:1px solid var(--hair);padding:12px 14px;padding-right:84px;margin:0;overflow-x:auto;line-height:1.45}
+.copy{position:absolute;top:6px;right:6px;min-height:36px;min-width:64px;font:600 14px Barlow,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--rule);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+nav.sections{background:var(--bg);border-bottom:2px solid var(--rule);margin-top:20px;z-index:5}
+nav.sections ul{list-style:none;margin:0 auto;padding:6px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:2px 4px;max-width:820px}
+nav.sections a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;color:var(--ink);font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:18px}
+nav.sections a:hover{background:var(--ink);color:var(--bg)}
+@media(min-width:900px){nav.sections{position:sticky;top:0}}
+.prog{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:8px 12px;border:1.5px solid var(--rule);background:var(--panel)}
+.prog .count{font-weight:700;font-variant-numeric:tabular-nums}
+.prog .bar{flex:1 1 120px;height:8px;background:var(--hair)}
+.prog .bar i{display:block;height:100%;width:0;background:var(--ok)}
+.reset{min-height:44px;padding:0 14px;font:600 15px Barlow,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--rule);cursor:pointer}
+.reset:hover{background:var(--ink);color:var(--bg)}
+ul.ck{list-style:none;padding:0;max-width:70ch}
+ul.ck li{margin:0;border-top:1px solid var(--hair)}
+ul.ck li:last-child{border-bottom:1px solid var(--hair)}
+ul.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;min-height:44px;cursor:pointer}
+ul.ck input{flex:0 0 22px;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok)}
+ul.ck input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--hair)}
+ul.ck .no{font-family:"Barlow Condensed",sans-serif;font-weight:700;margin-right:4px}
+details.jan-list{border:2px solid var(--rule);margin:16px 0;padding:0 16px}
+details.jan-list>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:600}
+.status{margin:6px 0 12px;font-weight:600}
+.pads{margin:16px 0;display:grid;gap:14px}
+.hdr{border:1.5px solid var(--hair);padding:10px 12px}
+.hdr .name{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:700}
+.chip{display:inline-block;width:18px;height:18px;border:1.5px solid var(--rule)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pad{width:42px;text-align:center;font-size:13px}
+.pad b{display:block;width:30px;height:30px;margin:0 auto 3px;border-radius:50%;background:#c9a23a;border:3px solid light-dark(#8c6c1c,#e6c56a)}
+.pad.sq b{border-radius:2px}
+.pad.hot b{background:var(--red);border-color:var(--red)}
+.pad.hot{color:var(--red);font-weight:700}
+.legend{color:var(--mute);font-size:14px}
+.fig{margin:14px 0;max-width:460px}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{font:600 15px Barlow,sans-serif;fill:var(--ink)}
+footer{margin:60px 0 40px;border-top:3px solid var(--rule);padding-top:14px;color:var(--mute);font-size:15px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--hair)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left}h3{font-size:22px}}
+@media print{nav.sections,.copy,.reset{display:none}details.jan-list{display:block}}
+.langsw{display:flex;justify-content:flex-end;gap:6px;padding-top:12px}
+.langsw button{min-height:44px;min-width:44px;padding:0 10px;font:700 16px "Barlow Condensed",Barlow,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--rule);cursor:pointer}
+.langsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.langsw button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+:root[lang=en] .L[lang=nl],:root[lang=nl] .L[lang=en]{display:none}
+.L[lang=nl] .jan::before{content:"Wacht op Jan: "}
+.L[lang=nl] .jan.short::before{content:""}
+@media print{.langsw{display:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap langsw" role="group" aria-label="Language / Taal">
+<button type="button" data-setlang="en" aria-pressed="true" lang="en" title="English">EN</button>
+<button type="button" data-setlang="nl" aria-pressed="false" lang="nl" title="Nederlands">NL</button>
+</div>
+
+<div class="L" lang="en">
+<header class="wrap">
+<h1>Graver controller box: build manual for the two rev 1 boards</h1>
+<p class="lead">How to print the box, fit the board, solder the two round sockets, test it in four stages, and change or flash the firmware from a Windows PC.</p>
+<p class="meta">Updated 2026-12-06. For the two REV 1 boards (tag <code>rev1-ordered</code>). Not the guide for rev 2 (<code>master</code>), which has an input eFuse, thermal relief, pin headers and a pedal pull-down on the board. Project files: <a href="https://github.com/delandtj/stm32-engraver">github.com/delandtj/stm32-engraver</a>.</p>
+<div class="untested"><strong>The Windows steps have not been tested on a Windows PC.</strong> They were written on Linux, from the documentation of each tool. The firmware itself builds and passes its checks; the Windows-specific steps, the PowerShell script <code>Firmware/graver-controller/tools/flash.ps1</code> and the GitHub Actions build have never been run. If a menu or a prompt looks different from what is written here, trust what is on your screen, and please tell Jan so the guide can be corrected.</div>
+</header>
+
+<nav class="sections" aria-label="Sections"><ul>
+<li><a href="#safety">Safety rules</a></li>
+<li><a href="#parts">Parts and tools</a></li>
+<li><a href="#build">Build steps</a></li>
+<li><a href="#wiring">Wiring</a></li>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#messages">Screen messages</a></li>
+<li><a href="#software">Changing the software</a></li>
+<li><a href="#flashing">Flashing</a></li>
+<li><a href="#trouble">Troubleshooting</a></li>
+<li><a href="#jan">Jan's checklist</a></li>
+</ul></nav>
+
+<main class="wrap">
+
+<section id="safety">
+<div class="hazard"><div class="stripe"></div><div class="in">
+<h2>Safety rules: read before you touch the board</h2>
+<ol>
+<li><strong>Power off before you plug or unplug anything</strong> (handpiece, pedal, any loom). Unplug the power first. The round metal (GX12) plugs can touch the wrong pins for a moment while you push and screw them in, and one of those pins carries 24 V.</li>
+<li><strong>Never connect a live supply to the box.</strong> On rev 1, never hot-plug 24 V. During the build, power comes only from a bench supply with a current limit that you turn up slowly from 0 V. <span class="jan">when the class brick may be plugged in live (see Jan's checklist, A2).</span></li>
+<li><strong>Never hold the knob pushed in while you switch the power on with the 24 V supply connected.</strong> That is the "firmware update" mode, and on this board it has not been checked with 24 V present.</li>
+<li><strong>Flash the firmware only with 24 V unplugged.</strong> USB only. While a firmware is being written, nothing is in control of the coil driver; with 24 V present, a half-written firmware could in principle hold the coil on.</li>
+<li><strong>Three identical 4-pin connectors.</strong> Handpiece (J201), pedal (J402) and encoder (J403) look the same. A handpiece plug on the pedal or encoder header puts 24 V where 3.3 V belongs and destroys the board. Match the colours, and have Jan or a second person check before closing the box (<a href="#wiring">Wiring</a>).</li>
+</ol>
+</div><div class="stripe"></div></div>
+
+<div class="danger"><strong class="t">Nothing at 24 V has run yet.</strong> On rev 1, 24 V, the pedal, the temperature sensor (NTC) and firing the handpiece have NEVER run on any board yet. Board 1 has only been run from USB (display, knob, settings) and from a bench supply with the fuse bridged. The first 24 V power-up and the first strike are Jan's, on his bench, with a current-limited supply.</div>
+
+<p>If a test result is not what this guide says, stop and call Jan; do not carry on "to see what happens". Take your time.</p>
+
+<h3>How to read this manual</h3>
+<ul>
+<li>You will print a box, fit the board and the parts into it, solder seven or eight joints on two round sockets and two on the power jack, and test it in four stages. No electronics background is needed: the only solder joints are the cups on the back of the two round metal sockets and the two tabs of the power jack.</li>
+<li>Everything that needs real electronics skill on a rev 1 board is done by Jan before the boards leave his bench (<a href="#jan">Jan's checklist</a>).</li>
+<li><span class="jan short">Dashed boxes like this</span> mark something the project files do not say yet. Do not guess it: Jan fills it in before handing over.</li>
+<li>Dashed frames with a camera mark where a photo will go; Jan takes them during his own first build.</li>
+<li>The tick boxes save themselves in this browser, so you can close the page and come back. Each section has a reset button.</li>
+</ul>
+</section>
+
+<section id="parts">
+<h2>Parts and tools</h2>
+<h3><span class="code">B1</span> Parts per box</h3>
+<div class="scroll"><table>
+<thead><tr><th>Qty</th><th>Part</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Printed tray</td><td><code>Box/tray.stl</code></td></tr>
+<tr><td>1</td><td>Printed cover</td><td><code>Box/cover.stl</code></td></tr>
+<tr><td>1</td><td>Prepared board, rev 1</td><td>from Jan, serial on the board</td></tr>
+<tr><td>1</td><td>Display 1.3 inch, 240x240, 7 pins</td><td>from Jan</td></tr>
+<tr><td>1</td><td>Rotary encoder with its loom, 2 nuts</td><td>from Jan</td></tr>
+<tr><td>1</td><td>Knob, up to 20 mm across</td><td></td></tr>
+<tr><td>1</td><td>GX12 4-pin panel socket (female)</td><td>handpiece</td></tr>
+<tr><td>1</td><td>GX12 3-pin panel socket (female)</td><td>pedal</td></tr>
+<tr><td>1</td><td>Panel-mount DC barrel jack, 12.3 mm thread, with its nut</td><td>power in, rear wall. <span class="jan short">part and nut size (A7)</span></td></tr>
+<tr><td>1</td><td>Handpiece loom (XH-4 plug, red/black/white/green)</td><td>from Jan</td></tr>
+<tr><td>1</td><td>Pedal loom (XH-4 plug, 3 wires)</td><td>from Jan</td></tr>
+<tr><td>1</td><td>Display loom (XH-7 to 7-way socket)</td><td>from Jan</td></tr>
+<tr><td>8</td><td>M3 heat-set inserts, short (e.g. M3 x 5.7 x 4.6)</td><td></td></tr>
+<tr><td>4</td><td>M3 x 6 screws</td><td>board to tray</td></tr>
+<tr><td>4</td><td>M3 x 10 socket head screws (ISO 4762)</td><td>cover to tray, from below</td></tr>
+<tr><td>4</td><td>Rubber feet, 10 mm across</td><td></td></tr>
+<tr><td>1</td><td>24 V, 2 A power brick</td><td>its plug fits the barrel jack. <span class="jan short">centre-positive? (A7)</span></td></tr>
+<tr><td>1</td><td>Handpiece with GX12-4 plug, pedal with GX12-3 plug</td><td>from Jan</td></tr>
+<tr><td></td><td>Heat-shrink tube, 2-3 mm and 5 mm</td><td>over the solder cups</td></tr>
+<tr><td></td><td>Glue that can be peeled off again (hot glue or UHU)</td><td>display</td></tr>
+</tbody></table></div>
+
+<h3><span class="code">B2</span> Tools</h3>
+<ul>
+<li>3D printer (PETG preferred, PLA works).</li>
+<li>Soldering iron with a heat-set insert tip (or a spare conical tip).</li>
+<li>Soldering iron for the GX12 cups, solder with flux core, helping hands.</li>
+<li>Multimeter with a beep (continuity) setting and an ohm setting.</li>
+<li>2.5 mm hex key (M3 socket head), small screwdriver.</li>
+<li>Spanner or pliers for the GX12 nuts, the barrel jack nut and the encoder nuts.</li>
+<li>Side cutters, wire stripper, lighter or heat gun for heat-shrink.</li>
+<li>3.5 mm drill bit (by hand is fine).</li>
+<li>Bench power supply 0-30 V with a current limit (borrow one from Jan), with a lead that ends in a plug for the barrel jack, and a USB-C cable and a USB charger or computer.</li>
+<li>For the software: a Windows PC (see <a href="#software">Changing the software</a>).</li>
+</ul>
+</section>
+
+<section id="build" data-track="build">
+<h2>Build steps</h2>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Reset ticks</button></div>
+
+<h3><span class="code">B3</span> Print the parts</h3>
+<p>Settings from <code>Box/README.md</code>.</p>
+<ul class="ck">
+<li>PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 20 % gyroid infill.</li>
+<li>Tray: as exported, floor on the bed, no supports.</li>
+<li>Cover: as exported (it lies upside down, sloped top flat on the bed), no supports.</li>
+<li>The four screw holes in the tray bottom are closed by a thin skin (0.3 mm). Open each with the 3.5 mm drill, by hand.</li>
+</ul>
+<div class="photo">Photo: tray and cover on the bed, as printed</div>
+<div class="photo">Photo: tray underside, one screw hole opened</div>
+
+<h3><span class="code">B4</span> Heat-set inserts</h3>
+<p>Eight inserts: four in the tray (the four posts the board sits on, pressed in from above) and four in the cover (the bottom ends of the four screw posts at the corners, cover upside down). Do these steps for each insert.</p>
+<ul class="ck">
+<li><span class="no">1</span>Heat the insert tip, about 220-240 C for PETG. <span class="jan">confirm the temperature for the filament used.</span></li>
+<li><span class="no">2</span>Set the insert straight on the hole, press gently and let it sink in by its own heat. Stop when it is flush with the top.</li>
+<li><span class="no">3</span>Do not push it deeper: the hole goes on below the insert on purpose, for the melted plastic.</li>
+<li><span class="no">4</span>Let it cool, then try an M3 screw by hand: it must go in easily.</li>
+<li>All four tray inserts done.</li>
+<li>All four cover inserts done.</li>
+</ul>
+<div class="photo">Photo: insert on the hole before pressing</div>
+<div class="photo">Photo: insert flush in a tray post</div>
+<div class="photo">Photo: four inserts in the cover posts</div>
+
+<h3><span class="code">B5</span> Sockets, power jack, encoder and display in the cover</h3>
+<h4>Encoder</h4>
+<ul class="ck">
+<li>Put one nut on the encoder shaft, push the shaft up through the hole in the sloped top from inside, and put the second nut on from outside.</li>
+<li>Turn the two nuts against each other until the encoder cannot turn.</li>
+<li>Knob on last.</li>
+</ul>
+<div class="photo">Photo: encoder from inside with the inner nut, and from outside</div>
+
+<h4>Display</h4>
+<p>Do this before the cover goes on the tray.</p>
+<ul class="ck">
+<li><span class="no">1</span>Hold the cover with the sloped top towards you as it will sit on the desk, then turn it over to look inside.</li>
+<li><span class="no">2</span>The display slides in sideways from the LEFT (left as seen from the front of the box), glass side towards the window, the 7-pin header end towards the front.</li>
+<li><span class="no">3</span>Hold it flat against the inside of the top next to the left wall and push it to the right until it stops.</li>
+<li><span class="no">4</span>Check through the window that the picture area is centred.</li>
+<li><span class="no">5</span>Put one small dot of glue between the edge of the display board and the open (left) end of a rail. Keep glue well away from the glass.</li>
+</ul>
+<div class="photo">Photo: display half slid in, showing the direction</div>
+<div class="photo">Photo: display in place, the glue dot</div>
+
+<h4>GX12 sockets: where they go</h4>
+<p>The two sockets are on different walls:</p>
+<ul>
+<li><strong>Handpiece socket (4-pin):</strong> the FRONT wall, the only hole there.</li>
+<li><strong>Pedal socket (3-pin):</strong> the LEFT side wall (left as seen from the front), near the front corner: 20 mm behind the front face, 18 mm up, the same height as the handpiece socket.</li>
+</ul>
+<p>They are the same size; only the pin count tells them apart, so check the pin count before you tighten the nut.</p>
+<div class="fig"><svg viewBox="0 0 420 170" role="img" aria-label="Front wall seen from the front: only the 4-pin handpiece socket, right of centre">
+<rect x="4" y="18" width="412" height="120" rx="6" fill="none" stroke="var(--rule)" stroke-width="2"/>
+<text x="12" y="13" style="font-size:13px;fill:var(--mute)">Front wall, seen from the front</text>
+<circle cx="255" cy="78" r="38" fill="var(--panel)" stroke="var(--red)" stroke-width="3"/>
+<circle cx="255" cy="78" r="26" fill="none" stroke="var(--hair)" stroke-width="2"/>
+<text x="255" y="84" text-anchor="middle">4-pin</text>
+<text x="255" y="162" text-anchor="middle">HANDPIECE (only socket here)</text>
+</svg></div>
+<div class="fig"><svg viewBox="0 0 420 345" role="img" aria-label="Box seen from above, front at the bottom: handpiece socket in the front wall, pedal socket in the left side wall 20 mm behind the front, barrel jack in the rear wall 12.5 mm from the left">
+<text x="12" y="13" style="font-size:13px;fill:var(--mute)">Seen from above, front at the bottom</text>
+<rect x="47" y="30" width="326" height="271" rx="4" fill="none" stroke="var(--rule)" stroke-width="2"/>
+<text x="210" y="27" text-anchor="middle" style="font-size:13px;fill:var(--mute)">REAR</text>
+<text x="210" y="340" text-anchor="middle" style="font-size:13px;fill:var(--mute)">FRONT</text>
+<text x="40" y="170" text-anchor="end" style="font-size:13px;fill:var(--mute)">LEFT</text>
+<text x="380" y="170" style="font-size:13px;fill:var(--mute)">RIGHT</text>
+<circle cx="84.5" cy="30" r="18" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/>
+<text x="110" y="62">BARREL JACK</text>
+<text x="110" y="80" style="font-size:13px;fill:var(--mute)">24 V in, 40 mm up, 12.5 mm</text>
+<circle cx="47" cy="241" r="18" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/>
+<text x="72" y="236">PEDAL 3-pin</text>
+<text x="72" y="254" style="font-size:13px;fill:var(--mute)">18 mm up, 20 mm</text>
+<circle cx="246" cy="301" r="18" fill="var(--panel)" stroke="var(--red)" stroke-width="3"/>
+<text x="246" y="268" text-anchor="middle">HANDPIECE 4-pin</text>
+<text x="246" y="286" text-anchor="middle" style="font-size:13px;fill:var(--mute)">18 mm up</text>
+</svg></div>
+<ul class="ck">
+<li>Push each socket through its hole from outside, nut on from inside, tighten firmly. Pin count checked first: 4-pin in the front wall, 3-pin in the left wall. The pedal socket nut sits less than half a millimetre from the front-left screw post: turn it with the spanner in small steps.</li>
+</ul>
+<div class="photo">Photo: front wall from outside, handpiece socket fitted, label</div>
+<div class="photo">Photo: left side wall from outside, pedal socket fitted, label</div>
+
+<h4>Barrel jack: where it goes</h4>
+<p>The power jack goes in the REAR wall, at the left end (seen from the front), high up (40 mm), above the big capacitor on the board. Its two wires are soldered later (B6), when the board is in the tray.</p>
+<ul class="ck">
+<li data-ck="ck-build-jack-mount">Barrel jack pushed through the rear wall from outside, nut on from inside, tightened firmly.</li>
+</ul>
+<div class="photo">Photo: rear wall from outside, barrel jack fitted</div>
+
+<h4>GX12 sockets: the solder joints</h4>
+<p>These, and the two jack tabs in B6, are the only joints you make. On the back of each socket the pins end in little cups, with a number moulded next to each cup. <span class="jan">confirm the numbers are readable on the sockets bought, and add a drawing if not.</span></p>
+<p><strong>How to solder a cup</strong> (same for every one):</p>
+<ol>
+<li>Slide a 15 mm piece of thin heat-shrink over the wire first.</li>
+<li>Fill the cup with solder: hold the iron on the cup, feed solder in until the cup is full.</li>
+<li>Put the iron back on the cup, push the tinned wire end into the molten solder, take the iron away, hold the wire still for 3 seconds.</li>
+<li>The joint must be shiny and the wire must not wiggle.</li>
+<li>Slide the heat-shrink over the cup and shrink it.</li>
+</ol>
+
+<p><strong>Handpiece socket (GX12-4).</strong> Wire colours from ADR 0001; the loom's other end plugs into J201 on the board (silk "J201 HANDPIECE").</p>
+<div class="scroll"><table>
+<thead><tr><th>GX12-4 cup</th><th>Wire</th><th>Signal</th><th>Board J201 pad (silk)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>red</td><td><strong>COIL+, 24 V</strong></td><td>1 (VI)</td></tr>
+<tr><td>2</td><td>black</td><td>COIL-</td><td>2 (CN)</td></tr>
+<tr><td>3</td><td>white</td><td>NTC (only if Jan wired it, A5)</td><td>3 (NT)</td></tr>
+<tr><td>4</td><td>green</td><td>NTC return, GND</td><td>4 (G)</td></tr>
+</tbody></table></div>
+<p>Is the NTC wired on this box? <span class="jan">per box, whether cup 3 / J201 pad 3 is wired at all (A5). If not, leave cup 3 empty.</span></p>
+<ul class="ck">
+<li>Cup 1, red, soldered and sleeved.</li>
+<li>Cup 2, black, soldered and sleeved.</li>
+<li>Cup 3, white, soldered and sleeved (or left empty if Jan says no NTC).</li>
+<li>Cup 4, green, soldered and sleeved.</li>
+</ul>
+<div class="photo">Photo: GX12-4 back with cup numbers, before soldering</div>
+<div class="photo">Photo: GX12-4 back, each cup soldered, before heat-shrink</div>
+<div class="photo">Photo: GX12-4 back, finished with heat-shrink</div>
+
+<p><strong>Pedal socket (GX12-3).</strong> The loom's other end plugs into J402 (silk "PEDAL", pads T RN R S).</p>
+<div class="scroll"><table>
+<thead><tr><th>GX12-3 cup</th><th>Wire</th><th>Signal</th><th>Board J402 pad (silk)</th></tr></thead>
+<tbody>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pot wiper</td><td>1 (T)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pot top via the pedal switch</td><td>3 (R)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pot bottom, GND</td><td>4 (S)</td></tr>
+<tr><td>-</td><td>-</td><td>nothing</td><td>2 (RN), empty</td></tr>
+</tbody></table></div>
+<p><span class="jan">cup numbers and wire colours for the pedal socket (A9).</span> No resistor at this socket: the 100k pull-down is on the board (A3).</p>
+<ul class="ck">
+<li>Pot wiper wire soldered and sleeved.</li>
+<li>Pot top (via pedal switch) wire soldered and sleeved.</li>
+<li>Pot bottom (GND) wire soldered and sleeved.</li>
+</ul>
+<div class="photo">Photo: GX12-3 back with cup numbers</div>
+<div class="photo">Photo: GX12-3 finished</div>
+
+<p><strong>Check each socket with the multimeter on beep, before it goes near the board.</strong></p>
+<ul class="ck">
+<li>Handpiece socket: each cup beeps to its own wire end at the plug, and no two cups beep to each other.</li>
+<li>Pedal socket: each cup beeps to its own wire end at the plug, and no two cups beep to each other (except through the 100k, which reads about 100k on ohms, not a beep).</li>
+</ul>
+
+<h3><span class="code">B6</span> Board into the tray</h3>
+<ul class="ck">
+<li><span class="no">1</span>Lay the board on the four posts in the tray, components up, the USB-C socket at the rear wall opening.</li>
+<li><span class="no">2</span>Four M3 x 6 screws, finger tight plus a quarter turn. Do not crush the board.</li>
+<li><span class="no">3</span>Power wires: the two wires from J101 (Jan soldered them, A7) go to the barrel jack in the cover. Lay the cover upside down behind the tray, rear wall towards the tray, and solder each wire to its jack tab the same way as a GX12 cup (heat-shrink first), as in the table below.</li>
+<li data-ck="ck-build-jack-plus">Centre-pin tab: the + wire (marked) from J101 pad 2, soldered and sleeved.</li>
+<li data-ck="ck-build-jack-gnd">Sleeve tab: the GND wire from J101 pad 1, soldered and sleeved. A third (switch) tab, if there is one, stays empty.</li>
+<li data-ck="ck-build-jack-beep">Multimeter on beep, a plug pushed into the jack: its centre pin beeps to the + wire, its outside to the GND wire, and the two wires do not beep to each other.</li>
+</ul>
+<div class="scroll"><table>
+<thead><tr><th>Jack tab</th><th>Wire</th><th>Board J101 pad</th></tr></thead>
+<tbody>
+<tr><td>centre pin</td><td>+ (marked)</td><td>2 (+24V)</td></tr>
+<tr><td>sleeve</td><td>GND</td><td>1 (G)</td></tr>
+<tr><td>switch tab, if there is one</td><td>nothing</td><td>-</td></tr>
+</tbody></table></div>
+<p><span class="jan">which tab is which on the jack bought (A7).</span> When the cover goes on (B8) the wires run down past the big capacitor to J101; keep them clear of the display.</p>
+<div class="photo">Photo: board screwed into the tray, USB-C lined up with the opening</div>
+<div class="photo">Photo: barrel jack back, both tabs soldered, heat-shrink on</div>
+
+<h3><span class="code">B7</span> Plug the looms in</h3>
+<p>See <a href="#wiring">Wiring</a> for the header drawing, the table and the checks. Come back here for B8 when they are done.</p>
+
+<h3><span class="code">B8</span> Close the box</h3>
+<p>You may want to do <a href="#testing">testing</a> stages 1 and 2 before step 3, with the cover only resting on the tray, so you can still reach inside.</p>
+<ul class="ck">
+<li><span class="no">1</span>Lay the looms so none is pinched by the cover, and keep the encoder loom away from the handpiece loom.</li>
+<li><span class="no">2</span>Lower the cover over the tray lip.</li>
+<li><span class="no">3</span>From below: four M3 x 10 screws through the tray into the cover posts.</li>
+<li><span class="no">4</span>Stick on the four rubber feet in the round recesses.</li>
+</ul>
+<div class="photo">Photo: box closed, front, knob and display visible</div>
+</section>
+
+<section id="wiring" data-track="wiring">
+<h2>Wiring: plug the looms in (B7)</h2>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Reset ticks</button></div>
+<p><strong>Power off.</strong> Match the colour on each plug with the colour next to the header. Every plug only goes in one way round; if it does not slide in, it is turned round or on the wrong header. Never force it.</p>
+
+<div class="pads" aria-label="Board headers, pad 1 first">
+<div class="hdr"><div class="name"><span class="chip" style="background:#d62828"></span>J201 HANDPIECE <span class="legend">suggested red</span></div>
+<div class="row"><div class="pad sq hot"><b></b>VI 24V</div><div class="pad"><b></b>CN</div><div class="pad"><b></b>NT</div><div class="pad"><b></b>G</div></div></div>
+<div class="hdr"><div class="name"><span class="chip" style="background:#1f5fd1"></span>J402 PEDAL <span class="legend">suggested blue</span></div>
+<div class="row"><div class="pad sq"><b></b>T</div><div class="pad"><b></b>RN</div><div class="pad"><b></b>R</div><div class="pad"><b></b>S</div></div></div>
+<div class="hdr"><div class="name"><span class="chip" style="background:#f2c200"></span>J403 ENCODER <span class="legend">suggested yellow</span></div>
+<div class="row"><div class="pad sq"><b></b>A</div><div class="pad"><b></b>G</div><div class="pad"><b></b>B</div><div class="pad"><b></b>SW</div></div></div>
+<div class="hdr"><div class="name"><span class="chip" style="background:#fff"></span>J401 DISPLAY <span class="legend">suggested white</span></div>
+<div class="row"><div class="pad sq"><b></b>G</div><div class="pad"><b></b>3V</div><div class="pad"><b></b>CL</div><div class="pad"><b></b>DA</div><div class="pad"><b></b>RS</div><div class="pad"><b></b>DC</div><div class="pad"><b></b>BL</div></div></div>
+</div>
+<p class="legend">Pads drawn as on the silk, pad 1 first. Pad 1 is the square pad and the leftmost when you read the silk. The red pad is J201 pad 1, which carries 24 V. Colours are only a suggestion until Jan confirms them.</p>
+
+<div class="scroll"><table>
+<thead><tr><th>Loom</th><th>Board header</th><th>Silk on the board</th><th>Colour</th></tr></thead>
+<tbody>
+<tr><td>Handpiece socket</td><td>J201</td><td>J201 HANDPIECE - VI CN NT G</td><td><span class="jan short">Jan (A6)</span></td></tr>
+<tr><td>Pedal socket</td><td>J402</td><td>PEDAL - T RN R S</td><td><span class="jan short">Jan (A6)</span></td></tr>
+<tr><td>Encoder</td><td>J403</td><td>J403 ENCODER - A G B SW</td><td><span class="jan short">Jan (A6)</span></td></tr>
+<tr><td>Display</td><td>J401</td><td>J401 DISPLAY - G 3V CL DA RS DC BL</td><td><span class="jan short">Jan (A6)</span></td></tr>
+</tbody></table></div>
+
+<div class="danger">
+<h4>The 24 V mix-up risk</h4>
+<p>J201, J402 and J403 are three identical 4-pin rows. A keyed header stops a plug going in back to front. It does NOT stop a plug going onto the wrong row:</p>
+<ul>
+<li>Handpiece plug on J402 (pedal) or J403 (encoder): J201 pad 1 carries the supply, 24 V. That lands on the pedal tip (a 5 V protection diode) or on an encoder input of the chip. Expect a dead board, possibly a smoking part, the moment 24 V is applied.</li>
+<li>Pedal or encoder plug on J201: 24 V goes out into the pedal or the encoder wiring; the encoder switch then joins the supply and the coil output.</li>
+<li>Only the temperature (NTC) input is protected, and only on rev 2.</li>
+</ul>
+<p>Before closing the box, have Jan or a second person check the three 4-pin plugs: handpiece on J201, pedal on J402, encoder on J403.</p>
+</div>
+
+<ul class="ck">
+<li>Power is off (no USB, no supply).</li>
+<li>Handpiece loom on J201.</li>
+<li>Pedal loom on J402.</li>
+<li>Encoder loom on J403.</li>
+<li>Display loom on J401.</li>
+<li>Jan or a second person has checked: handpiece on J201, pedal on J402, encoder on J403.</li>
+</ul>
+
+<h3>Multimeter check, power off</h3>
+<p>From bringup-checklist B1. Probe on the loom wires at the back of the plug or at the socket cups.</p>
+<ul class="ck">
+<li>Handpiece plugged into its socket: J201 VI to CN about 141 ohm (the coil).</li>
+<li>J201 NT to G about 10k at room temperature (only if the NTC is wired).</li>
+<li>J201 VI to NT: no beep, very high ohms.</li>
+<li>No pin beeps to its neighbour on any header, except where both are GND (J402 RN and S; and with the pedal loom: see A3).</li>
+</ul>
+<div class="photo">Photo: all four looms plugged in, labels readable</div>
+</section>
+
+<section id="testing" data-track="testing">
+<h2>Testing, in four stages (B9)</h2>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Reset ticks</button></div>
+<p>Do the stages in order. Each stage stops at the first thing that is wrong: stop and call Jan.</p>
+
+<h3>Stage 1: USB only</h3>
+<p>No bench supply, no pedal, no handpiece. Plug a USB-C cable from a charger or a computer into the rear of the box.</p>
+<ul class="ck">
+<li>The screen lights up within a few seconds and shows the run screen (six values and a status bar at the bottom).</li>
+<li>Status bar: LOW VIN (red). That is correct: there is no 24 V.</li>
+<li>SUPPLY reads 0 V or close to it.</li>
+<li>Turn the knob: STRENGTH (or RATE) changes, one step per click, both directions.</li>
+<li>Short press: the mode changes (Frequency mode: the knob sets STRENGTH; Strength mode: the knob sets RATE).</li>
+<li>Long press: the SETTINGS menu opens. Turn to move, press to change a row, "Exit" (or a long press) to leave.</li>
+<li>Set the language you want (Language row: English, Nederlands, Francais).</li>
+<li>Unplug USB, wait 10 seconds, plug in again: the language and values are still what you set (they save 3 seconds after the last change).</li>
+</ul>
+<div class="photo">Photo: run screen on USB, LOW VIN status bar</div>
+<div class="photo">Photo: settings menu</div>
+
+<h3>Stage 2: 24 V from the bench supply</h3>
+<p>Unplug USB. No pedal, no handpiece.</p>
+<ul class="ck">
+<li><span class="no">1</span>Set the bench supply to 0 V and its current limit to 100 mA, output OFF.</li>
+<li><span class="no">2</span>Plug the bench supply's barrel lead into the jack on the rear wall. Check polarity with the multimeter before you switch on: centre pin + (<span class="jan">confirm centre-positive, A7.</span>).</li>
+<li><span class="no">3</span>Output ON at 0 V. Turn the voltage up slowly to 24 V, watching the current. If the supply hits its current limit (the CC light comes on and the voltage stops rising) and stays there after a second or two, turn it back to 0 V and stop.</li>
+<li><span class="no">4</span>The screen comes on at around 14-15 V. Below 15 V the status bar says LOW VIN.</li>
+<li>At 24 V: current about <span class="jan">idle current, ____ mA (A11).</span></li>
+<li>SUPPLY on screen within 0.5 V of the supply's own display.</li>
+<li>Status bar: READY (green) or RELEASE PEDAL (yellow) - see <a href="#messages">Screen messages</a>. On this wiring the box cannot tell "no pedal" from "foot off".</li>
+<li>After 1 minute: nothing smells, the box is not warm.</li>
+<li>Turn the supply down to 0 V and switch the output off before going on.</li>
+</ul>
+
+<h3>Stage 3: pedal</h3>
+<p>Supply at 0 V and off. Plug the pedal into the 3-pin socket and screw the collar on. Raise the current limit to 500 mA. Supply on, ramp to 24 V as in stage 2.</p>
+<ul class="ck">
+<li>Foot off: READY (green).</li>
+<li>Press the pedal: status FIRING (cyan). There is no handpiece, so nothing moves; that is expected.</li>
+<li>Release: back to READY at once.</li>
+<li>Calibrate the pedal: open the menu (long press), go to "Heel cal", foot off, press the knob. Go to "Toe cal", hold the pedal fully down, press the knob. Exit.</li>
+<li>Supply down to 0 V, off.</li>
+</ul>
+
+<h3>Stage 4: handpiece</h3>
+<p>Supply at 0 V and off. Plug the handpiece into the 4-pin socket, screw the collar on. Lay the handpiece on the table, tip pointing away from you, nothing in front of it. Current limit 500 mA. Supply on, ramp to 24 V.</p>
+<ul class="ck">
+<li>HANDPIECE shows a temperature near room temperature (NTC wired) or "--" (no NTC).</li>
+<li>Knob to a low STRENGTH (about 20 %), Frequency mode.</li>
+<li>Press the pedal lightly: the handpiece taps slowly. Further down: faster.</li>
+<li>Release: it stops IMMEDIATELY. If it does not stop, turn the supply off and call Jan.</li>
+<li>The supply's current reading jumps while striking and stays below the 500 mA limit.</li>
+<li>Two minutes at a normal setting: the handpiece is warm, not hot.</li>
+<li>Supply down to 0 V, off.</li>
+</ul>
+<div class="photo">Photo: test set-up: bench supply, box, pedal, handpiece</div>
+<p>Only after all four stages pass: the box goes to Jan for a last check before the brick is plugged in.</p>
+</section>
+
+<section id="messages">
+<h2>Screen messages (B10)</h2>
+<p>The bar at the bottom of the screen shows the one rule that blocks striking, worst first (firmware <code>src/control.rs</code>, text in <code>src/text.rs</code>).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>English</th><th>Dutch</th><th>French</th><th>Colour</th><th>Meaning</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td data-l="English"><strong>STARTING</strong></td><td data-l="Dutch">OPSTARTEN</td><td data-l="French">DEMARRAGE</td><td data-l="Colour">yellow</td><td data-l="Meaning">Waiting for the first measurements</td><td data-l="What to do">Wait a second</td></tr>
+<tr><td data-l="English"><strong>OVERCURRENT</strong></td><td data-l="Dutch">OVERSTROOM</td><td data-l="French">SURINTENSITE</td><td data-l="Colour">red</td><td data-l="Meaning">The coil current went over about 0.8 A; striking was cut</td><td data-l="What to do">Lift your foot to clear it. If it comes back, stop: handpiece or cable fault</td></tr>
+<tr><td data-l="English"><strong>PEDAL?</strong></td><td data-l="Dutch">PEDAAL?</td><td data-l="French">PEDALE?</td><td data-l="Colour">yellow</td><td data-l="Meaning">The pedal ring line reads low</td><td data-l="What to do">Should not appear with this pedal wiring (unplugged also reads as foot-off). If it does: broken or shorted pedal wire, call Jan</td></tr>
+<tr><td data-l="English"><strong>LOW VIN</strong></td><td data-l="Dutch">VOEDING LAAG</td><td data-l="French">TENSION BASSE</td><td data-l="Colour">red</td><td data-l="Meaning">Supply below 15 V: no brick, or USB only, or the supply sags</td><td data-l="What to do">Normal on USB. On 24 V: check the supply</td></tr>
+<tr><td data-l="English"><strong>HOT</strong></td><td data-l="Dutch">TE HEET</td><td data-l="French">TROP CHAUD</td><td data-l="Colour">red</td><td data-l="Meaning">Handpiece NTC at 70 C or more</td><td data-l="What to do">Let it cool. Only with the NTC wired</td></tr>
+<tr><td data-l="English"><strong>RELEASE PEDAL</strong></td><td data-l="Dutch">PEDAAL OMHOOG</td><td data-l="French">LACHER PEDALE</td><td data-l="Colour">yellow</td><td data-l="Meaning">The pedal has not been seen at rest since power-up, a block, the menu or a mode change</td><td data-l="What to do">Lift your foot fully</td></tr>
+<tr><td data-l="English"><strong>FIRING</strong></td><td data-l="Dutch">ACTIEF</td><td data-l="French">ACTIF</td><td data-l="Colour">cyan</td><td data-l="Meaning">Striking</td><td data-l="What to do">-</td></tr>
+<tr><td data-l="English"><strong>READY</strong></td><td data-l="Dutch">KLAAR</td><td data-l="French">PRET</td><td data-l="Colour">green (yellow below 18 V)</td><td data-l="Meaning">Armed, waiting for the pedal</td><td data-l="What to do">Yellow READY: the supply is under 18 V, hits will be weak</td></tr>
+</tbody></table></div>
+<p class="note">With no pedal plugged in, rev 1 shows READY, not PEDAL?. The box still cannot fire with the pedal out, because the pedal input then reads "foot off". (The Windows firmware notes say PEDAL? means the pedal is not plugged in; on rev 1 boards, this table is the one to trust.)</p>
+<p><strong>The run screen cells:</strong> RATE (strikes per second), STRENGTH (%), ON TIME (ms per strike), SUPPLY (volts), HANDPIECE (temperature, "--" without NTC), DECAY (FAST or SLOW).</p>
+</section>
+
+<section id="software">
+<h2>Changing the software from a Windows PC</h2>
+<p>You will change a number in a text file, build the firmware, and write it to the graver controller over the USB-C socket. No soldering, no debug probe, no opening the box.</p>
+<div class="untested">Not yet tested on Windows: if a menu or prompt looks different, trust your screen and tell Jan.</div>
+
+<h3>Pick a route</h3>
+<ul>
+<li><strong>Route A, the full one.</strong> Install Git, Rust and STM32CubeProgrammer once (about 30 minutes, mostly waiting), then every change is one command. Start at <a href="#step1">Step 1</a>.</li>
+<li><strong>Route B, no install at all.</strong> Edit the file in your web browser on github.com, let GitHub build it, download the result, flash it with the STM32CubeProgrammer window. You still need STM32CubeProgrammer, nothing else. Jump to <a href="#routeb">Route B</a>.</li>
+<li><strong>Route C, somebody else built it.</strong> They send you a <code>graver-controller.bin</code>. Jump to <a href="#routec">Route C</a>.</li>
+</ul>
+
+<div class="danger">
+<h4>Software safety: read this once</h4>
+<p>The board has two power sources. The 24 V brick drives the coil. The USB-C socket powers the microcontroller on its own, which is why flashing works with nothing else plugged in.</p>
+<p><strong>Unplug the 24 V supply before you plug the USB cable in, and leave it unplugged until you are done flashing.</strong> While a firmware is being written, nothing is in control of the coil driver. With 24 V present, a half-written firmware could in principle hold the coil on.</p>
+<ul>
+<li>The handpiece gets hot if the coil is driven hard. The firmware has a temperature cut-out, but only if a thermistor is fitted in the handpiece; the screen shows <code>--</code> when there is none.</li>
+<li>Do not raise <code>T_ON_MAX_US</code> or <code>DUTY_CAP_LIMIT_PCT</code> above the values in <code>src/config.rs</code> without a reason. The comments next to each one say what the limit is for.</li>
+<li>Never build a unit for a class with <code>--features bench</code>, <code>buttons</code>, <code>low-vin</code> or <code>vin-div-10k</code>. Those are bench helpers; <code>bench</code> fires the coil at boot with no pedal and no interlocks. <code>tools\flash.ps1</code> with no arguments never enables them.</li>
+</ul>
+</div>
+
+<h3 id="step1">Route A, Step 1: install Git</h3>
+<p>Git is how you get a copy of the project and how you send changes back.</p>
+<ol>
+<li>Go to <a href="https://git-scm.com/download/win">git-scm.com/download/win</a> and run the 64-bit installer.</li>
+<li>Accept every default. The only screen worth a look is "Adjusting your PATH environment"; leave it on the recommended middle option.</li>
+</ol>
+<p>If you would rather not see a command line at all, install <strong>GitHub Desktop</strong> from <a href="https://desktop.github.com/">desktop.github.com</a> instead. It installs Git for you and gives you buttons for "clone", "commit" and "push". You will still use PowerShell for the one build command.</p>
+
+<h3>Step 2: get a copy of the project</h3>
+<p>Open <strong>PowerShell</strong> (press the Windows key, type <code>powershell</code>, press Enter) and run:</p>
+<div class="pre"><pre><code>cd $HOME
+git clone https://github.com/delandtj/stm32-engraver.git stm32-engraver
+cd stm32-engraver\Firmware\graver-controller</code></pre></div>
+<p>If you used GitHub Desktop, click "Clone a repository" and then "Repository" -&gt; "Open in PowerShell" to land in the right place, then <code>cd Firmware\graver-controller</code>.</p>
+
+<h3>Step 3: install Rust, without Visual Studio</h3>
+<p>The firmware is written in Rust. Rust's installer offers to install several gigabytes of Visual Studio Build Tools; <strong>you do not need them</strong> if you tell the installer to use the "GNU" variant instead, which brings its own linker.</p>
+<ol>
+<li>Go to <a href="https://rustup.rs/">rustup.rs</a> and download <code>rustup-init.exe</code>. Run it. A black console window opens.</li>
+<li>It first notices that the Visual C++ build tools are missing and offers something like:
+<div class="pre"><pre><code>1) Quick install via the Visual Studio Community installer
+2) Manually install the prerequisites
+3) Don't install the prerequisites (if you're targeting the GNU ABI)</code></pre></div>
+Type <strong>3</strong> and press Enter. (We are targeting the GNU ABI.)</li>
+<li>Next it shows the installation summary:
+<div class="pre"><pre><code>Current installation options:
+
+   default host triple: x86_64-pc-windows-msvc
+     default toolchain: stable
+               profile: default
+  modify PATH variable: yes
+
+1) Proceed with standard installation (default - just press enter)
+2) Customize installation
+3) Cancel installation</code></pre></div>
+Type <strong>2</strong> and press Enter, to change the host triple.</li>
+<li>It asks four questions in turn. Answer them like this:
+<div class="scroll"><table>
+<thead><tr><th>It asks</th><th>You answer</th></tr></thead>
+<tbody>
+<tr><td><code>Default host triple? [x86_64-pc-windows-msvc]</code></td><td>Type <code>x86_64-pc-windows-gnu</code> and press Enter. <strong>This is the one answer that matters.</strong></td></tr>
+<tr><td><code>Default toolchain? (stable/beta/nightly/complete/none) [stable]</code></td><td>Press Enter (stable).</td></tr>
+<tr><td><code>Profile (which tools and data to install)? (minimal/default/complete) [default]</code></td><td>Press Enter (default).</td></tr>
+<tr><td><code>Modify PATH variable? (Y/n)</code></td><td>Press Enter (yes).</td></tr>
+</tbody></table></div></li>
+<li>You are back at the summary, now reading <code>default host triple: x86_64-pc-windows-gnu</code>. Press Enter to proceed. It downloads for a few minutes and ends with "Rust is installed now. Great!".</li>
+<li><strong>Close PowerShell and open a new one</strong>, so it picks up the new PATH. Then go back to the project folder and add the chip's target:
+<div class="pre"><pre><code>cd $HOME\stm32-engraver\Firmware\graver-controller
+rustup target add thumbv7em-none-eabihf</code></pre></div>
+<code>thumbv7em-none-eabihf</code> is the kind of processor in the graver controller (an ARM Cortex-M4F with hardware floating point). Only this one extra download is needed; the linker for it comes with Rust.</li>
+<li>Check it:
+<div class="pre"><pre><code>rustc -vV
+cargo build --release</code></pre></div>
+<code>rustc -vV</code> should print a <code>host: x86_64-pc-windows-gnu</code> line. The build takes a couple of minutes the first time and ends with "Finished `release` profile".
+<p>If the build complains about a missing linker or <code>cc.exe</code>, the host triple did not take. Fix it with:</p>
+<div class="pre"><pre><code>rustup set default-host x86_64-pc-windows-gnu
+rustup toolchain install stable</code></pre></div></li>
+</ol>
+<p>Step 4 (STM32CubeProgrammer) is under <a href="#cubeprog">Flashing</a>.</p>
+
+<h3 id="step5">Step 5: change something</h3>
+<p>Everything you are likely to want to change is in one file:</p>
+<div class="pre"><pre><code>Firmware\graver-controller\src\config.rs</code></pre></div>
+<p>Open it in Notepad, or in anything else (Notepad++, VS Code). Every value has a comment above it saying what it does, what unit it is in, and what range is safe. Screen <em>text</em> is not in that file: the English, Dutch and French strings are in <code>src\text.rs</code>.</p>
+<p>A harmless first change: make the unit start up in Dutch. Find</p>
+<div class="pre"><pre><code>pub const DEFAULT_LANG: Lang = Lang::En;</code></pre></div>
+<p>and change <code>Lang::En</code> to <code>Lang::Nl</code>. Save the file.</p>
+<p><strong>Rules for editing:</strong></p>
+<ul>
+<li>Change only what is to the right of the <code>=</code>, and keep the <code>;</code> at the end.</li>
+<li>Keep the kind of value. A whole number stays a whole number: write <code>20</code>, not <code>20.0</code>. A value with a decimal point (the NTC ones) keeps it.</li>
+<li><code>//</code> starts a comment: anything after it on the line is ignored.</li>
+<li>If you break something, the build stops and prints the file and line number. Nothing reaches the board. You can always undo with <code>git checkout -- src/config.rs</code> (or the "Discard changes" button in GitHub Desktop).</li>
+</ul>
+<p>Then flash it: <a href="#flashA">Flashing with the script</a>.</p>
+
+<h3>Step 6 (optional): keep your change</h3>
+<p>If the change is worth keeping, commit it so the next person gets it too:</p>
+<div class="pre"><pre><code>git add src/config.rs
+git commit -m "config: default language is Dutch"</code></pre></div>
+<p>Pushing it back to GitHub is a decision for whoever owns the repository (Jan), not something this guide will tell you to do.</p>
+
+<h3 id="routeb">Route B: no install at all</h3>
+<p>You can change a value and get a built firmware without installing Rust or Git. You still need STM32CubeProgrammer (<a href="#cubeprog">Step 4</a>) to write it to the board.</p>
+<ol>
+<li><strong>Edit the file in the browser.</strong> On the repository's GitHub page, open <a href="https://github.com/delandtj/stm32-engraver/blob/master/Firmware/graver-controller/src/config.rs"><code>Firmware/graver-controller/src/config.rs</code></a> and click the pencil icon ("Edit this file"). Change the value. At the bottom, write a one-line description and click "Commit changes". If you do not have write access, GitHub offers to make a fork and a pull request instead; that works just as well for getting a build.</li>
+<li><strong>Wait for the build.</strong> Click the <strong>Actions</strong> tab. A run called <code>firmware</code> starts within a few seconds of your commit. It takes two or three minutes. A green tick means it built; a red cross means your edit does not compile - click into the run, open the <code>cargo build --release</code> step, and read the first line starting with <code>error</code>. It names the file and the line.</li>
+<li><strong>Download the firmware.</strong> Click the finished run. At the bottom of the summary page there is an <strong>Artifacts</strong> box with <code>graver-controller-firmware</code>. Click it; you get a <code>.zip</code>. Unzip it. Inside are <code>graver-controller.elf</code> and <code>graver-controller.bin</code>. Either one works; the <code>.elf</code> is bigger because it carries debug information that is not written to the chip. Artifacts are kept for 90 days. GitHub requires you to be signed in to download them.</li>
+<li><strong>Flash it with the STM32CubeProgrammer window:</strong> see <a href="#cubewin">Flashing with the window</a>.</li>
+</ol>
+<p>If a tag like <code>fw-v1.0</code> is pushed, the same build is also attached to a GitHub <strong>Release</strong>, which is easier to hand out: the files are plain downloads on the Releases page, with no sign-in and no expiry.</p>
+
+<h3 id="routec">Route C: flashing a file somebody else built</h3>
+<p>You have <code>graver-controller.bin</code> (or <code>.elf</code>) in your Downloads folder and nothing else.</p>
+<ul>
+<li>With the checkout and PowerShell (nothing is compiled, so no Rust toolchain is needed for this):
+<div class="pre"><pre><code>cd $HOME\stm32-engraver\Firmware\graver-controller
+.\tools\flash.ps1 -File $HOME\Downloads\graver-controller.bin</code></pre></div></li>
+<li>Without the checkout: use the STM32CubeProgrammer window, <a href="#cubewin">Flashing with the window</a>.</li>
+</ul>
+<p>Either way: 24 V unplugged, encoder held in while plugging USB in.</p>
+
+<h3>Where things are</h3>
+<div class="scroll"><table>
+<thead><tr><th>What</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>The values you tune</td><td><code>Firmware/graver-controller/src/config.rs</code></td></tr>
+<tr><td>Screen text, EN / NL / FR</td><td><code>Firmware/graver-controller/src/text.rs</code></td></tr>
+<tr><td>Windows flasher</td><td><code>Firmware/graver-controller/tools/flash.ps1</code></td></tr>
+<tr><td>Linux / macOS flasher</td><td><code>Firmware/graver-controller/tools/dfu.sh</code></td></tr>
+<tr><td>Cloud build</td><td><code>.github/workflows/firmware.yml</code></td></tr>
+<tr><td>What the firmware does, and why</td><td><code>docs/adr/0002-firmware.md</code></td></tr>
+<tr><td>The board itself</td><td><code>docs/adr/0001-graver-controller-board.md</code></td></tr>
+<tr><td>Developer notes, pin map, features</td><td><code>Firmware/graver-controller/README.md</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="flashing">
+<h2>Flashing the firmware</h2>
+<div class="danger"><strong class="t">24 V unplugged, every time.</strong> USB only while flashing. Never hold the knob in at power-up while 24 V is connected (safety rule 3). On rev 1, getting back to 24 V afterwards means the bench supply ramped from 0 V (safety rule 2), not plugging a brick in live.</div>
+
+<h3>How the board gets into flashing mode</h3>
+<p>The microcontroller has a small program burned into it at the factory, the "ROM bootloader", which can receive a new firmware over USB. It does the flashing; your PC only sends the bytes. Windows calls the board <strong>STM32 BOOTLOADER</strong> while it is in this mode. The industry name for the protocol is <strong>DFU</strong>.</p>
+<p>Two ways in, in order of convenience:</p>
+<ol>
+<li><strong>Hold the encoder knob pushed in while plugging the USB cable in</strong>, then let go. The firmware checks the knob at power-up and hands over to the ROM bootloader.</li>
+<li><strong>Hold the BOOT0 button and tap NRST</strong> (the two small buttons on the board). This works even if the firmware on the board is broken, so it is the recovery path. Keep BOOT0 held until after you release NRST.</li>
+</ol>
+<p><strong>The screen stays dark in flashing mode.</strong> That is correct: the graver firmware is not running. A dark screen is how you know it worked. After flashing, unplug and replug USB (or tap NRST) and the normal screen comes back.</p>
+
+<h3 id="cubeprog">Step 4: install STM32CubeProgrammer</h3>
+<p>This is ST's own flashing tool. It is the recommended one on Windows because it installs the USB driver the board needs, and it can write the <code>.elf</code> file the build produces directly.</p>
+<ol>
+<li>Go to <a href="https://www.st.com/en/development-tools/stm32cubeprog.html">st.com/en/development-tools/stm32cubeprog.html</a> and download the Windows version. <strong>A free ST account is required</strong>; the site will make you create one and confirm an e-mail address before the download starts. Budget five minutes for that.</li>
+<li>Unzip the download and run the installer (<code>SetupSTM32CubeProgrammer-*.exe</code>). Accept the defaults. Say yes when it asks to install the <strong>ST USB driver</strong> / <strong>STM32 bootloader driver</strong> - that is the part that makes Windows recognise the board.</li>
+<li>It installs into <code>C:\Program Files\STMicroelectronics\STM32Cube\STM32CubeProgrammer</code>. It does not put itself on PATH, which is fine: <code>flash.ps1</code> looks in that folder.</li>
+</ol>
+<p><strong>Check that Windows can see the board:</strong></p>
+<ol>
+<li>Unplug the 24 V supply.</li>
+<li>Hold the encoder in, plug the USB-C cable into the PC, let the encoder go.</li>
+<li>In PowerShell, in the crate folder (<code>Firmware\graver-controller</code>):
+<div class="pre"><pre><code>powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1 -List</code></pre></div>
+You want a line mentioning <code>STM32 BOOTLOADER</code>, <code>USB1</code>, or <code>0483:df11</code>. If the list is empty, see <a href="#trouble">Troubleshooting</a>.</li>
+</ol>
+<h4>About -ExecutionPolicy Bypass</h4>
+<p>Windows refuses to run PowerShell script files by default. Either prefix every call as above, or allow local scripts once and for all:</p>
+<div class="pre"><pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre></div>
+<p>Answer <code>Y</code>. After that <code>.\tools\flash.ps1</code> works on its own. This only affects your user account.</p>
+
+<section id="flashA" data-track="flashA">
+<h3>Flashing with the script (Route A)</h3>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Reset ticks</button></div>
+<ul class="ck">
+<li><span class="no">1</span>Unplug the 24 V supply.</li>
+<li><span class="no">2</span>Hold the encoder in, plug USB-C in, let the encoder go. The screen stays dark.</li>
+<li><span class="no">3</span>In PowerShell, in <code>Firmware\graver-controller</code>, run the command below. It builds, copies the firmware to <code>graver-controller.elf</code>, and writes it to the board. It finishes with "Download verified successfully" from STM32CubeProgrammer and then "Done." from the script.</li>
+<li><span class="no">4</span>Unplug and replug USB (or tap NRST). The screen comes up - in Dutch, if you made the change in Step 5.</li>
+<li><span class="no">5</span>Back to 24 V and check the unit works: the status bar should go to <code>READY</code> / <code>KLAAR</code> once the pedal is plugged in and released. On rev 1: bench supply from 0 V, as in testing stage 2.</li>
+</ul>
+<div class="pre"><pre><code>.\tools\flash.ps1</code></pre></div>
+<p>Other useful calls:</p>
+<div class="pre"><pre><code>.\tools\flash.ps1 -List                  # is the board in DFU mode?
+.\tools\flash.ps1 -Features bench        # bench build, NEVER for a class
+.\tools\flash.ps1 -File C:\path\fw.bin   # flash a file, do not build
+Get-Help .\tools\flash.ps1 -Full         # the script's own help</code></pre></div>
+</section>
+
+<section id="cubewin" data-track="cubewin">
+<h3>Flashing with the STM32CubeProgrammer window (Routes B and C)</h3>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Reset ticks</button></div>
+<ul class="ck">
+<li><span class="no">a</span>Unplug the 24 V supply. Hold the encoder in, plug USB-C in, let go.</li>
+<li><span class="no">b</span>Start STM32CubeProgrammer from the Start menu.</li>
+<li><span class="no">c</span>Top right, there is a dropdown that says <code>ST-LINK</code>. Change it to <strong>USB</strong>.</li>
+<li><span class="no">d</span>Click the refresh/circular-arrow button next to "Port". It should find <code>USB1</code>. If it stays empty the board is not in DFU mode - see <a href="#trouble">Troubleshooting</a>.</li>
+<li><span class="no">e</span>Click <strong>Connect</strong>. The log pane at the bottom should report the device.</li>
+<li><span class="no">f</span>Go to the <strong>Erasing &amp; Programming</strong> tab (the second icon down the left edge).</li>
+<li><span class="no">g</span><strong>Browse</strong> to the unzipped <code>graver-controller.elf</code>. If you picked the <code>.bin</code> instead, also set "Start address" to <code>0x08000000</code>. The <code>.elf</code> needs no address; it carries its own.</li>
+<li><span class="no">h</span>Tick <strong>Verify programming</strong> and <strong>Run after programming</strong>.</li>
+<li><span class="no">i</span>Click <strong>Start Programming</strong>. It takes a few seconds and ends with "File download complete" and "Verified".</li>
+<li><span class="no">j</span>Click <strong>Disconnect</strong>, unplug USB, plug it back in. The new firmware runs.</li>
+<li><span class="no">k</span>Back to 24 V (on rev 1: bench supply ramped from 0 V, never a live plug).</li>
+</ul>
+</section>
+
+<h3>Alternative: dfu-util and Zadig</h3>
+<p>STM32CubeProgrammer is the recommended flasher on Windows. <code>dfu-util</code> is a smaller, open-source alternative that <code>flash.ps1</code> falls back to, and it is what <code>tools/dfu.sh</code> uses on Linux and macOS. On Windows it needs one extra step, because Windows will not let a generic program talk to the board until a suitable driver is bound to it.</p>
+<ol>
+<li>Install dfu-util: <code>winget install dfu-util</code> in PowerShell, or download it from <a href="https://dfu-util.sourceforge.net/">dfu-util.sourceforge.net</a> and put <code>dfu-util.exe</code> somewhere on your PATH.</li>
+<li>Install the WinUSB driver with Zadig:
+<ol type="a">
+<li>Download Zadig from <a href="https://zadig.akeo.ie/">zadig.akeo.ie</a>. It needs no install.</li>
+<li>Put the board in DFU mode (24 V unplugged, encoder held in while plugging USB in).</li>
+<li>Run Zadig. Menu <strong>Options</strong> -&gt; tick <strong>List All Devices</strong>.</li>
+<li>In the dropdown, pick <strong>STM32 BOOTLOADER</strong>. Check that the USB ID underneath reads <code>0483 DF11</code>. <strong>If it does not say that, stop</strong> - you are about to replace the driver of some other device.</li>
+<li>Set the target driver (the right-hand box) to <strong>WinUSB</strong>.</li>
+<li>Click <strong>Replace Driver</strong> and wait. It can take a minute.</li>
+</ol></li>
+<li>Flash with <code>.\tools\flash.ps1</code>. The script notices STM32CubeProgrammer is absent, converts the firmware to a raw <code>.bin</code> and calls <code>dfu-util -a 0 -s 0x08000000:leave -D graver-controller.bin</code>. Converting the <code>.elf</code> to a <code>.bin</code> needs an <code>objcopy</code>. If the script says it cannot find one:
+<div class="pre"><pre><code>rustup component add llvm-tools
+cargo install cargo-binutils</code></pre></div></li>
+</ol>
+<p>After step 2 the board uses WinUSB instead of ST's driver, which can confuse STM32CubeProgrammer. If you later want to go back to STM32CubeProgrammer, use Zadig again and select ST's driver, or uninstall the device in Device Manager (tick "delete the driver software") and replug it.</p>
+</section>
+
+<section id="trouble">
+<h2>Troubleshooting</h2>
+<div class="note">During the build and the four test stages: if a result is not what this guide says, stop and call Jan. If the handpiece does not stop when you release the pedal, turn the supply off first.</div>
+
+<h3>The board is not in the list / "No STM32 device in DFU mode connected"</h3>
+<p>In order of how often it is the cause:</p>
+<ol>
+<li><strong>It is not in DFU mode.</strong> The timing of the encoder trick matters: hold the knob <em>in</em>, <em>then</em> plug USB in, keep holding for a second, then let go. If the screen lights up, it booted the normal firmware - unplug and try again.</li>
+<li><strong>Use the recovery path instead.</strong> Hold <strong>BOOT0</strong>, tap <strong>NRST</strong>, release NRST, then release BOOT0. This does not depend on the firmware on the board being healthy, so it is the one to trust.</li>
+<li><strong>The cable is charge-only.</strong> Many USB-C cables, especially the ones that come with phone chargers, have no data wires. Try a different cable, ideally one you have used for a disk or a phone's file transfer.</li>
+<li><strong>No driver.</strong> Open Device Manager (Windows key, type "device manager"). With the board plugged in and in DFU mode you should see "STM32 BOOTLOADER" under "Universal Serial Bus devices". If instead there is an "Unknown device" with a yellow warning triangle, reinstall STM32CubeProgrammer and let it install its USB driver, or bind WinUSB with Zadig as above.</li>
+<li><strong>Something else has it open.</strong> Close the STM32CubeProgrammer window if the script is being used, and close any STM32CubeIDE session.</li>
+<li><strong>The USB socket.</strong> Try a port directly on the PC rather than a hub or a monitor.</li>
+</ol>
+
+<h3>The screen stays dark after flashing</h3>
+<p>Unplug USB and plug it back in, or tap NRST. If the board was left in DFU mode by the flasher (it did not "leave"), a power cycle fixes it. If the screen is still dark with 24 V connected and USB out, flash a known-good firmware (the one attached to the last <code>fw-v*</code> Release).</p>
+
+<h3>The build fails</h3>
+<p>Read the first line that starts with <code>error</code>. It names a file and a line.</p>
+<div class="scroll"><table>
+<thead><tr><th>Error says</th><th>Cause</th></tr></thead>
+<tbody>
+<tr><td><code>expected integer, found floating-point number</code></td><td>You wrote <code>20.0</code> where a whole number belongs.</td></tr>
+<tr><td><code>expected ;</code></td><td>You deleted the semicolon at the end of the line.</td></tr>
+<tr><td><code>cannot find value X in this scope</code></td><td>You changed a name, not a value.</td></tr>
+<tr><td><code>linker not found</code> / <code>cc.exe not found</code></td><td>The Rust host triple is wrong; see the end of Step 3.</td></tr>
+</tbody></table></div>
+<p>To get back to a working state, throw your edits away:</p>
+<div class="pre"><pre><code>git checkout -- src/config.rs</code></pre></div>
+
+<h3>The firmware builds and flashes but the unit misbehaves</h3>
+<ul>
+<li>The screen is upside down: <code>ROTATION</code> in <code>src/config.rs</code>.</li>
+<li>The knob needs two clicks per step, or one click moves two: <code>COUNTS_PER_DETENT</code> in <code>src/config.rs</code>.</li>
+<li>The status bar says <code>LOW VIN</code>: 24 V is not connected, or the measured voltage is below <code>VIN_MIN_FIRE_MV</code>. With only USB connected this is normal and correct.</li>
+<li>The status bar says <code>PEDAL?</code>: the Windows notes say the pedal is not plugged in, or it is a mono plug, and that the firmware will not fire without a pedal. On rev 1 an unplugged pedal shows READY instead (see <a href="#messages">Screen messages</a>); PEDAL? there means a broken or shorted pedal wire: call Jan.</li>
+<li>The status bar says <code>RELEASE PEDAL</code>: lift your foot once. The firmware insists on seeing the pedal at rest before it will fire.</li>
+<li>Anything else: flash the last known-good firmware first, so you know whether it is your change or the hardware.</li>
+</ul>
+
+<h3>Optional: seeing the firmware's own log</h3>
+<p>The firmware prints a log (<code>defmt</code>) that explains what it is doing: state changes, menu actions, settings loads. Reading it needs a <strong>debug probe</strong> on the board's SWD pins - a 10 euro ST-Link V2 clone is enough - and <a href="https://probe.rs/">probe-rs</a>:</p>
+<div class="pre"><pre><code>cargo install probe-rs-tools --locked
+cargo run --release</code></pre></div>
+<p><code>cargo run</code> flashes over SWD and then prints the log. <code>DEFMT_LOG</code> in <code>.cargo\config.toml</code> sets how much detail; <code>debug</code> adds one line per strike. This is entirely optional and is not needed to change a value and flash it. It is the thing to reach for when the unit does something inexplicable.</p>
+</section>
+
+<section id="jan" data-track="jan">
+<h2>Jan's checklist: done before handing over</h2>
+<p>Everything that needs real electronics skill on a rev 1 board. Jan does every item on both boards, writes the board serial on its silk with a marker, and hands over a ticked copy with the board.</p>
+<p class="status">Status: not handed over yet.</p>
+<details class="jan-list">
+<summary>Open Jan's checklist (A1-A12)</summary>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Reset ticks</button></div>
+
+<h3><span class="code">A1</span> Why rev 1 needs this</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Rev 1 problem</th><th>Consequence</th><th>Fixed here by</th></tr></thead>
+<tbody>
+<tr><td data-l="Problem">F101 is 0437001.WR, a FAST 1 A fuse</td><td data-l="Consequence">Plugging live 24 V into C101 (470 uF) blows it (board 1 did)</td><td data-l="Fixed by">A2</td></tr>
+<tr><td data-l="Problem">R407 is a 100k pull-UP on the pedal tip</td><td data-l="Consequence">Unplugged pedal reads about 1.65 V = half pedal: it can fire</td><td data-l="Fixed by">A3</td></tr>
+<tr><td data-l="Problem">R202 (GATE_IN pull-down) is 100k</td><td data-l="Consequence">FET state in the ROM bootloader with 24 V present is unchecked</td><td data-l="Fixed by">A4</td></tr>
+<tr><td data-l="Problem">NTC (J201.3) runs straight to PB1</td><td data-l="Consequence">24 V or the coil spike on that wire kills the MCU pin</td><td data-l="Fixed by">A5</td></tr>
+<tr><td data-l="Problem">Every connector except USB-C is bare 1.0 mm holes</td><td data-l="Consequence">Looms must be soldered or headers fitted</td><td data-l="Fixed by">A6</td></tr>
+<tr><td data-l="Problem">GND pads are solid to the In1 plane (no thermal relief)</td><td data-l="Consequence">Hard joints; not for a beginner</td><td data-l="Fixed by">A6, A7</td></tr>
+</tbody></table></div>
+
+<h3><span class="code">A2</span> F101: fast fuse to PTC</h3>
+<ul class="ck">
+<li>Remove F101 (1206, near J101; silk "F101"). Hot air, or two irons.</li>
+<li>Fit Littelfuse 1206L035/30WR (LCSC C2153989): 0.35 A hold, 0.75 A trip, resets itself. It trips on heat, so the inrush into C101 does not trip it.</li>
+<li>Documented alternatives (<code>Hardware/graver-controller/docs/parts-power.md</code>): R+O SMD1206-050-30 (C46641016, 0.5 A hold, but Imax only 40 A), or a 2 A slow-blow 1206 (survives the inrush but ages with every hot-plug). Never a wire bridge in a box that leaves the bench.</li>
+<li>Meter: J101 pad 2 (+) to the VIN side of F101 reads a few ohm or less.</li>
+</ul>
+<div class="photo">Photo: F101 position before and after, with the PTC marking readable</div>
+<p>The PTC has been chosen on paper. <span class="jan">record whether a PTC-reworked board has actually survived a live 24 V plug-in.</span> Until that is done, safety rule 2 stays "never hot-plug, ramp from 0 V".</p>
+
+<h3><span class="code">A3</span> Pedal: lift R407, pull-down instead</h3>
+<p>Decided 2026-12-06 (replaces the "100k at the socket" plan from 2026-11-04).</p>
+<ul class="ck">
+<li>Lift R407 (0603, 100k, next to J402). Remove it completely.</li>
+<li>Fit a 100k on the BOARD, on the bottom side between J402 pad 1 (T) and pad 2 (RN), which is GND on rev 1. A leaded 1/4 W resistor soldered to the two header pins is fine; sleeve the legs.</li>
+<li>No resistor at the GX12-3 socket (both fitted = 50k, which bends the pedal curve).</li>
+<li>Check, no pedal plugged, loom connected: J402 pad 1 to GND reads about 100k.</li>
+</ul>
+<p>Why on the board: with R407 gone and the 100k at the socket, a pedal loom that is unplugged or falls off at J402 leaves TIP floating (only C405 10 nF and U401 on that pad), and a floating TIP can read as "pedal pressed". On the board the pull-down also covers a loose or missing loom, the same as rev 2. Pad 2 is unused by the TIG pedal wiring.</p>
+<div class="photo">Photo: R407 pads empty; the 100k on the J402 pins (bottom side)</div>
+
+<h3><span class="code">A4</span> R202 and DFU: flash with 24 V unplugged</h3>
+<ul class="ck">
+<li>R202 stays 100k on rev 1 (rev 2 has 10k). Whether the gate driver input stays low in the ROM bootloader with 24 V present is NOT checked (bringup-checklist C5b). So: flash only from USB, with no 24 V connected.</li>
+<li>Optional, if you want DFU in the field: do bringup-checklist C5b on one board (24 V on, BOOT0 + RESET, measure GATE_IN and that COIL_NEG still reads VIN through a 10k). Until then the builder is told never to hold the knob down while 24 V is connected (safety rule 3).</li>
+</ul>
+
+<h3><span class="code">A5</span> NTC input unprotected</h3>
+<p>On rev 1 J201 pad 3 goes straight to the MCU (PB1) with only R217 10k pull-up and C207 100 nF. Rev 2 adds R218 and a BAT54S clamp. A short in the handpiece cable between the NTC wire and the coil wires (about 54 V at every strike on COIL_NEG, 24 V on VIN) kills the pin, possibly the chip.</p>
+<ul class="ck">
+<li><span class="jan">decide per box whether the NTC is wired at all on rev 1.</span> Without it the firmware shows "--" for the handpiece temperature and the 70 C cut-out does nothing (temp None = allowed, analog.rs). With it, a damaged handpiece cable can kill the board.</li>
+<li>If not wired: leave GX12-4 pin 3 / J201 pad 3 empty and tell the builder (handpiece socket table in B5).</li>
+</ul>
+
+<h3><span class="code">A6</span> Headers in the loom holes (JST-XH, keyed)</h3>
+<p>Recommended: fit keyed JST-XH through-hole headers (B4B-XH-A, B7B-XH-A, top entry) into the rev 1 holes, so every loom plugs in and the plug can only go in one way round.</p>
+<div class="scroll"><table>
+<thead><tr><th>Row</th><th>Pads</th><th>XH header</th><th>Silk on rev 1 (pad 1 first)</th></tr></thead>
+<tbody>
+<tr><td>J201 handpiece</td><td>4</td><td>XH 4-pin</td><td>VI CN NT G</td></tr>
+<tr><td>J401 display</td><td>7</td><td>XH 7-pin</td><td>G 3V CL DA RS DC BL</td></tr>
+<tr><td>J402 pedal</td><td>4</td><td>XH 4-pin</td><td>T RN R S</td></tr>
+<tr><td>J403 encoder</td><td>4</td><td>XH 4-pin</td><td>A G B SW</td></tr>
+<tr><td>J101 power in</td><td>2, 5.4 mm pitch</td><td>none (no header fits)</td><td>G +</td></tr>
+<tr><td>J302 SWD</td><td>5</td><td>already fitted by JLC</td><td></td></tr>
+</tbody></table></div>
+<p>Pad 1 is the square pad and the leftmost when you read the silk.</p>
+<p>Fit check, worked out from the footprint (rev 1 board file: 1.0 mm drill, 1.7 mm pad, 2.54 mm pitch) and the usual XH data (2.50 mm pitch, 0.64 mm square post). Verify both before buying 2 x 4 headers:</p>
+<ul>
+<li>Pitch: the error is 0.04 mm per step. 4-pin: the end pins sit 0.06 mm off their hole centre; 7-pin: 0.12 mm.</li>
+<li>Hole: a 0.64 mm square post has a 0.91 mm diagonal, so in a 1.00 mm hole it has 0.045 mm per side on the diagonal, minus the plating tolerance. Along the row there is 0.18 mm per side. With the corners in the hole the 4-pin header is just in (corner radius about 0.50 mm in a 0.50 mm hole radius), the 7-pin end pins are not (about 0.54 mm): they will have to bend a little in the housing or be pressed in.</li>
+<li><span class="jan">test-fit one XH 4-pin and one XH 7-pin header into a rev 1 board and check the JST XH datasheet's recommended hole size against 1.0 mm finished.</span> If the 7-pin does not go in cleanly, use a straight 2.54 mm header on J401 only, with a polarised housing or a clear mark: a reversed display plug puts +3V3 on GND.</li>
+</ul>
+<p>Soldering: all four rows have a GND pad without thermal relief (J201 pad 4, J401 pad 1, J402 pads 2 and 4, J403 pad 2). Big chisel tip, 380-400 C lead-free, preheat the board (HANDOFF "Rev 1 hand soldering").</p>
+<ul class="ck">
+<li><span class="jan">which way the XH latch side faces (towards the board edge or away).</span> Same on all four rows, and the loom plugs made to match.</li>
+<li>Headers on the TOP side, straight, flat on the board.</li>
+<li><span class="jan">check that an XH plug plus the wire bend clears the cover.</span> The Box check bodies (<code>Box/README.md</code>, "BoardHeaders") assume a 14 mm Dupont housing on the rev 2 headers; the board outline, holes and connector positions are identical on rev 1 and rev 2.</li>
+</ul>
+<div class="photo">Photo: the four XH headers fitted, top side, latch orientation visible</div>
+<h4>The 24 V mix-up risk (actions)</h4>
+<p>The risk itself is explained under <a href="#wiring">Wiring</a> (rev 1 detail: the handpiece pad 1 lands on the pedal tip, where U401 is a 5 V ESD diode, or on ENC_A, an MCU pin; a pedal or encoder plug on J201 makes the encoder switch join VIN and COIL_NEG).</p>
+<ul class="ck">
+<li>Label every header on the board AND every loom plug with its name and a colour. <span class="jan">confirm the colours; suggested: handpiece RED, pedal BLUE, encoder YELLOW, display WHITE (paint marker or heat-shrink on the housing, and a matching dot next to the header).</span></li>
+<li>Optional coding for the pedal: J402 pad 2 is unused. Pull pin 2 out of the J402 header (or cut it flush) and put a blank contact or a bit of pin in cavity 2 of the pedal plug: the pedal plug then fits only J402. It does not stop the handpiece plug going onto J402.</li>
+<li>Option that removes the worst case entirely: no header on J201; solder the handpiece loom straight into the J201 holes (ADR 0003 Decision 9, as originally planned). Then there is no 24 V plug to misplace. <span class="jan">header or soldered loom on J201.</span></li>
+</ul>
+
+<h3><span class="code">A7</span> Power lead in J101</h3>
+<p>Power comes in on a panel-mount barrel jack in the rear wall of the cover, rear-left (<code>Box/README.md</code>, ADR 0006; 12.3 mm thread, 12.6 mm hole, nut on the inside). The brick plugs into the jack, so its plug pulls on the jack and never on a solder joint: no cable hole, no cable tie. The path: brick plug -&gt; barrel jack (rear wall) -&gt; two short wires soldered to the jack's tabs -&gt; soldered into J101.</p>
+<p>J101 is two 1.75 mm holes at 5.4 mm pitch (pad 1 G, pad 2 +), no header fits. Pad 1 is a no-thermal-relief GND pad, so Jan solders both wires into J101 here; the builder solders their other ends to the jack tabs (B6).</p>
+<ul class="ck">
+<li>Two wires into J101: GND into pad 1, +24V into pad 2, from the top side, soldered on the bottom. Tin the free ends and mark the + wire.</li>
+<li><span class="jan">wire colours and gauge of the two jack wires, and their length: long enough to reach J101 from the jack with the cover lying open behind the tray (B6).</span></li>
+<li data-ck="ck-jan-jack-part"><span class="jan">the jack part bought, its nut size (JACK_NUT 15 mm across flats in the Box is a guess), body diameter and depth (guesses 13 mm and 20 mm); measure them and update the Box cells.</span></li>
+<li data-ck="ck-jan-jack-polarity"><span class="jan">confirm the class brick is centre-positive (+24V on the centre pin), and which jack tab is the centre pin and which the sleeve (a third, switch tab stays free).</span></li>
+<li>Meter, before any power: J101 + to G not a short.</li>
+</ul>
+<div class="photo">Photo: two jack wires soldered into J101, both sides, with the polarity marked</div>
+
+<h3><span class="code">A8</span> Looms</h3>
+<p>The builder only solders the GX12 cups and the two power jack tabs. Jan supplies every loom with its board-end plug already made and its socket end ready.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Loom</th><th>Board end</th><th>Other end</th><th>Wires</th><th>Length</th></tr></thead>
+<tbody>
+<tr><td data-l="Loom">Handpiece</td><td data-l="Board end">XH-4 plug for J201 (or soldered, A6)</td><td data-l="Other end">tinned ends for the GX12-4 socket cups</td><td data-l="Wires">4 (3 if no NTC)</td><td data-l="Length">about 100 mm (ADR 0006)</td></tr>
+<tr><td data-l="Loom">Pedal</td><td data-l="Board end">XH-4 plug for J402, cavity 2 empty</td><td data-l="Other end">tinned ends for the GX12-3 socket cups</td><td data-l="Wires">3 (pads 1, 3, 4)</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Loom">Encoder</td><td data-l="Board end">XH-4 plug for J403</td><td data-l="Other end">soldered to the encoder lugs by Jan</td><td data-l="Wires">4</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Loom">Display</td><td data-l="Board end">XH-7 plug for J401</td><td data-l="Other end">7-way female Dupont housing for the module header</td><td data-l="Wires">7</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Loom">Power</td><td data-l="Board end">soldered into J101 by Jan (A7)</td><td data-l="Other end">tinned ends for the barrel jack tabs</td><td data-l="Wires">2</td><td data-l="Length"><span class="jan short">Jan (A7)</span></td></tr>
+</tbody></table></div>
+<ul class="ck">
+<li>Handpiece loom colours follow ADR 0001 (same on all handpieces and pigtails): pin 1 COIL+ red, pin 2 COIL- black, pin 3 NTC white, pin 4 NTC return green.</li>
+<li><span class="jan">wire colours for the pedal, encoder and display looms.</span></li>
+<li>Encoder: A, C (middle of the three lugs), B on one side; the two switch lugs on the other. C goes to J403 pad 2 (GND) and is bridged to one switch lug at the encoder body; the other switch lug goes to pad 4 (SW). A to pad 1, B to pad 3 (ADR 0003 Decision 9).</li>
+<li>Display: match by the NAMES printed on the module, not by position (some 7-pin modules swap RES and DC): J401 1 GND, 2 VCC (+3V3), 3 SCL, 4 SDA, 5 RES, 6 DC, 7 BLK.</li>
+<li>Keep the encoder loom away from the handpiece loom (A/B lines leave the board at 10k).</li>
+</ul>
+<div class="photo">Photo: the four looms laid out and labelled</div>
+
+<h3><span class="code">A9</span> The pedal and its plug</h3>
+<p>The TIG pedal's own plug is cut off and a GX12-3 MALE plug fitted. Its pinout is not standardised between brands: measure it first (pot value 5k-50k, smooth sweep, switch closes near the start of the travel; HANDOFF "Pedal").</p>
+<div class="scroll"><table>
+<thead><tr><th>Pedal wire</th><th>Board J402 pad</th><th>GX12-3 pin</th></tr></thead>
+<tbody>
+<tr><td>pot wiper</td><td>1 TIP</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>pot top, through the pedal's microswitch</td><td>3 RING (3V3 via 1k)</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>pot bottom</td><td>4 SLV (GND)</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>-</td><td>2 RN: unwired</td><td>-</td></tr>
+</tbody></table></div>
+<ul class="ck">
+<li><span class="jan">fix the GX12-3 pin numbers above and use the same numbers in the box socket table (B5).</span></li>
+<li>Never a GX12-4 plug or socket for the pedal: it would mate with the handpiece socket and put 24 V into the pedal.</li>
+</ul>
+<div class="photo">Photo: GX12-3 plug on the pedal cable, cups with pin numbers visible</div>
+
+<h3><span class="code">A10</span> Firmware</h3>
+<ul class="ck">
+<li>Flash the current <code>master</code> firmware over USB DFU (<code>Firmware/graver-controller/tools/dfu.sh</code>; BOOT0 + RESET on a blank chip) or SWD (<code>probe-rs run --chip STM32F411CEUx</code>). USB only, no 24 V (A4).</li>
+<li>After the restart: display on, heartbeat LED D301 blinking.</li>
+<li><span class="jan">record the firmware commit flashed: ______ .</span></li>
+</ul>
+
+<h3><span class="code">A11</span> First 24 V, first strike (Jan, bench supply)</h3>
+<p>Never run on any board yet. Follow <code>docs/bringup-checklist.md</code> A3 and A6.</p>
+<ul class="ck">
+<li>Bench supply on J101, 0 V, current limit 100 mA. Ramp up slowly to 20 V: D104 green on, +5V 4.93-4.95 V, +3V3 3.25-3.35 V. U101 starts at about 14 V.</li>
+<li><span class="jan">idle current at 20 V and 24 V on board 1: ____ mA.</span> This guide gives this number to the builder (testing stage 2).</li>
+<li>Raise to 24 V: VIN on screen within 0.5 V of the supply.</li>
+<li>Gate off: COIL_NEG reads about VIN through a 10k from VIN.</li>
+<li>Pedal: heel reads 0, toe reads full; pedal unplugged reads 0 (C5).</li>
+<li>Handpiece at 24 V, limit 500 mA: strikes, rate follows the pedal, release stops it at once.</li>
+<li>NTC (if wired): about room temperature.</li>
+<li>Bringup-checklist B1 continuity on each finished box before the builder powers it up.</li>
+</ul>
+
+<h3><span class="code">A12</span> What goes to the builder</h3>
+<ul class="ck">
+<li>2 prepared boards (A2-A11 ticked), 2 sets of looms, 2 pedals with GX12-3 plugs, 2 handpieces with GX12-4 plugs.</li>
+<li>This guide with every "waiting for Jan" item answered, and the parts in B1.</li>
+</ul>
+</details>
+</section>
+
+<footer>
+<p>Sources: <code>docs/build-guide-rev1.md</code> and <code>docs/windows-firmware.md</code> in <a href="https://github.com/delandtj/stm32-engraver">delandtj/stm32-engraver</a>, which draw on docs/HANDOFF.md, docs/bringup-checklist.md, docs/bench-rig.md, docs/adr/0001 (handpiece connector and colours), docs/adr/0003 Decision 9 (pad rows and pin order), docs/adr/0006 and Box/README.md (enclosure, hardware, assembly), Hardware/graver-controller/docs/parts-power.md (F101), Firmware/graver-controller/README.md and src/control.rs, src/text.rs, src/ui.rs (status bar), and the rev 1 board file at tag <code>rev1-ordered</code> (silk labels, drills, nets).</p>
+</footer>
+</main>
+</div>
+
+<div class="L" lang="nl">
+<header class="wrap">
+<h1>Graver-besturingskast: bouwhandleiding voor de twee rev 1-printplaten</h1>
+<p class="lead">Hoe je de kast print, de printplaat inbouwt, de twee ronde bussen soldeert, alles in vier stappen test, en de firmware aanpast of flasht vanaf een Windows-pc.</p>
+<p class="meta">Bijgewerkt op 2026-12-06. Voor de twee REV 1-printplaten (tag <code>rev1-ordered</code>). Niet voor rev 2 (<code>master</code>): die heeft een eFuse op de ingang, thermal relief, pinheaders en een pull-down voor het pedaal op de printplaat. Projectbestanden: <a href="https://github.com/delandtj/stm32-engraver">github.com/delandtj/stm32-engraver</a>.</p>
+<div class="untested"><strong>De Windows-stappen zijn nog niet getest op een Windows-pc.</strong> Ze zijn geschreven op Linux, op basis van de documentatie van elk programma. De firmware zelf bouwt en doorstaat zijn controles. Maar de Windows-stappen, het PowerShell-script <code>Firmware/graver-controller/tools/flash.ps1</code> en de build op GitHub Actions zijn nog nooit uitgevoerd. Ziet een menu of een vraag er anders uit dan hier staat? Vertrouw dan op wat je op je scherm ziet, en laat het Jan weten zodat de handleiding verbeterd kan worden.</div>
+</header>
+
+<nav class="sections" aria-label="Hoofdstukken"><ul>
+<li><a href="#nl-safety">Veiligheid</a></li>
+<li><a href="#nl-parts">Onderdelen en gereedschap</a></li>
+<li><a href="#nl-build">Bouwstappen</a></li>
+<li><a href="#nl-wiring">Bekabeling</a></li>
+<li><a href="#nl-testing">Testen</a></li>
+<li><a href="#nl-messages">Schermmeldingen</a></li>
+<li><a href="#nl-software">Software aanpassen</a></li>
+<li><a href="#nl-flashing">Flashen</a></li>
+<li><a href="#nl-trouble">Problemen oplossen</a></li>
+<li><a href="#nl-jan">Lijst van Jan</a></li>
+</ul></nav>
+
+<main class="wrap">
+
+<section id="nl-safety">
+<div class="hazard"><div class="stripe"></div><div class="in">
+<h2>Veiligheidsregels: lees dit voor je de printplaat aanraakt</h2>
+<ol>
+<li><strong>Zet de stroom uit voor je iets in- of uitplugt</strong> (handstuk, pedaal, een kabelboom). Trek eerst de voeding eruit. De ronde metalen stekkers (GX12) kunnen even de verkeerde pinnen raken terwijl je ze erin duwt en vastdraait, en op een van die pinnen staat 24 V.</li>
+<li><strong>Sluit nooit een voeding aan die al aan staat.</strong> Op rev 1 plug je 24 V nooit in terwijl die aan staat. Tijdens de bouw komt de stroom alleen uit een labovoeding met stroombegrenzing, die je langzaam opdraait vanaf 0 V. <span class="jan">of de netadapter van de klas ingeplugd mag worden terwijl die aan staat (zie de lijst van Jan, A2).</span></li>
+<li><strong>Hou de knop nooit ingedrukt terwijl je de stroom aanzet met de 24 V-voeding aangesloten.</strong> Dat is de modus om de firmware bij te werken, en op deze printplaat is die nog niet getest met 24 V aanwezig.</li>
+<li><strong>Flash de firmware alleen met de 24 V losgekoppeld.</strong> Alleen USB. Terwijl de firmware geschreven wordt, stuurt niets de spoeldriver aan. Met 24 V aanwezig zou een half geschreven firmware de spoel in principe aan kunnen houden.</li>
+<li><strong>Drie identieke 4-polige connectoren.</strong> Handstuk (J201), pedaal (J402) en draaiknop (J403) zien er hetzelfde uit. Steek je de stekker van het handstuk op de header van het pedaal of de draaiknop, dan komt er 24 V waar 3,3 V hoort, en is de printplaat kapot. Volg de kleuren, en laat Jan of een tweede persoon controleren voor je de kast sluit (<a href="#nl-wiring">Bekabeling</a>).</li>
+</ol>
+</div><div class="stripe"></div></div>
+
+<div class="danger"><strong class="t">Op 24 V heeft nog niets gedraaid.</strong> Op rev 1 hebben 24 V, het pedaal, de temperatuursensor (NTC) en het handstuk laten slaan NOG NOOIT gewerkt op een printplaat. Printplaat 1 heeft alleen gedraaid op USB (scherm, knop, instellingen) en op een labovoeding met de zekering overbrugd. De eerste keer 24 V en de eerste slag doet Jan, op zijn werkbank, met een labovoeding met stroombegrenzing.</div>
+
+<p>Klopt een testresultaat niet met wat deze handleiding zegt? Stop en bel Jan. Ga niet verder "om te zien wat er gebeurt". Neem je tijd.</p>
+
+<h3>Hoe je deze handleiding leest</h3>
+<ul>
+<li>Je print een kast, bouwt de printplaat en de onderdelen erin, maakt zeven of acht soldeerverbindingen op twee ronde bussen en twee op de voedingsbus, en test alles in vier stappen. Je hebt geen kennis van elektronica nodig: je soldeert alleen de cupjes achteraan de twee ronde metalen bussen en de twee lipjes van de voedingsbus.</li>
+<li>Alles wat op een rev 1-printplaat echte elektronicakennis vraagt, doet Jan voor de printplaten zijn werkbank verlaten (<a href="#nl-jan">Lijst van Jan</a>).</li>
+<li><span class="jan short">Gestippelde kaders zoals dit</span> tonen iets wat nog niet in de projectbestanden staat. Raad het niet: Jan vult het in voor hij alles overdraagt.</li>
+<li>Gestippelde kaders met een camera tonen waar een foto komt. Jan neemt die tijdens zijn eigen eerste bouw.</li>
+<li>De vinkjes worden in deze browser bewaard. Je kan de pagina dus sluiten en later terugkomen. Elk deel heeft een knop om de vinkjes te wissen.</li>
+</ul>
+</section>
+
+<section id="nl-parts">
+<h2>Onderdelen en gereedschap</h2>
+<h3><span class="code">B1</span> Onderdelen per kast</h3>
+<div class="scroll"><table>
+<thead><tr><th>Aantal</th><th>Onderdeel</th><th>Opmerking</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Geprinte bak</td><td><code>Box/tray.stl</code></td></tr>
+<tr><td>1</td><td>Geprint deksel</td><td><code>Box/cover.stl</code></td></tr>
+<tr><td>1</td><td>Voorbereide printplaat, rev 1</td><td>van Jan, serienummer op de printplaat</td></tr>
+<tr><td>1</td><td>Scherm 1,3 inch, 240x240, 7 pinnen</td><td>van Jan</td></tr>
+<tr><td>1</td><td>Draaiknop (encoder) met kabelboom, 2 moeren</td><td>van Jan</td></tr>
+<tr><td>1</td><td>Knop, maximaal 20 mm breed</td><td></td></tr>
+<tr><td>1</td><td>GX12 4-polige inbouwbus (vrouwelijk)</td><td>handstuk</td></tr>
+<tr><td>1</td><td>GX12 3-polige inbouwbus (vrouwelijk)</td><td>pedaal</td></tr>
+<tr><td>1</td><td>DC-inbouwbus (barrel jack), schroefdraad 12,3 mm, met moer</td><td>voeding, achterwand. <span class="jan short">onderdeel en maat van de moer (A7)</span></td></tr>
+<tr><td>1</td><td>Kabelboom handstuk (XH-4-stekker, rood/zwart/wit/groen)</td><td>van Jan</td></tr>
+<tr><td>1</td><td>Kabelboom pedaal (XH-4-stekker, 3 draden)</td><td>van Jan</td></tr>
+<tr><td>1</td><td>Kabelboom scherm (XH-7 naar 7-polige bus)</td><td>van Jan</td></tr>
+<tr><td>8</td><td>M3-inzetmoeren om in te smelten, kort (bv. M3 x 5,7 x 4,6)</td><td></td></tr>
+<tr><td>4</td><td>M3 x 6-schroeven</td><td>printplaat op de bak</td></tr>
+<tr><td>4</td><td>M3 x 10-inbusschroeven (ISO 4762)</td><td>deksel op de bak, van onderen</td></tr>
+<tr><td>4</td><td>Rubberen voetjes, 10 mm breed</td><td></td></tr>
+<tr><td>1</td><td>Netadapter 24 V, 2 A</td><td>de stekker past in de voedingsbus. <span class="jan short">plus op de middenpin? (A7)</span></td></tr>
+<tr><td>1</td><td>Handstuk met GX12-4-stekker, pedaal met GX12-3-stekker</td><td>van Jan</td></tr>
+<tr><td></td><td>Krimpkous, 2-3 mm en 5 mm</td><td>over de soldeercupjes</td></tr>
+<tr><td></td><td>Lijm die je er weer af kan trekken (hotmelt of UHU)</td><td>scherm</td></tr>
+</tbody></table></div>
+
+<h3><span class="code">B2</span> Gereedschap</h3>
+<ul>
+<li>3D-printer (liefst PETG, PLA werkt ook).</li>
+<li>Soldeerbout met een punt voor inzetmoeren (of een reserve kegelpunt).</li>
+<li>Soldeerbout voor de GX12-cupjes, soldeertin met vloeimiddel, een derde hand.</li>
+<li>Multimeter met piepstand (doorgangstest) en een ohmstand.</li>
+<li>Inbussleutel 2,5 mm (M3-inbus), kleine schroevendraaier.</li>
+<li>Steeksleutel of tang voor de moeren van de GX12-bussen, de voedingsbus en de draaiknop.</li>
+<li>Zijkniptang, striptang, aansteker of heteluchtpistool voor de krimpkous.</li>
+<li>Boor van 3,5 mm (met de hand is goed).</li>
+<li>Labovoeding 0-30 V met stroombegrenzing (leen er een van Jan), met een snoer dat eindigt in een stekker voor de voedingsbus, een USB-C-kabel en een USB-lader of computer.</li>
+<li>Voor de software: een Windows-pc (zie <a href="#nl-software">Software aanpassen</a>).</li>
+</ul>
+</section>
+
+<section id="nl-build" data-track="build">
+<h2>Bouwstappen</h2>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Vinkjes wissen</button></div>
+
+<h3><span class="code">B3</span> De onderdelen printen</h3>
+<p>Instellingen uit <code>Box/README.md</code>.</p>
+<ul class="ck">
+<li>PETG, nozzle 0,4 mm, lagen van 0,2 mm, 4 wanden, 20 % gyroid-vulling.</li>
+<li>Bak: zoals ge&euml;xporteerd, bodem op het bed, geen support.</li>
+<li>Deksel: zoals ge&euml;xporteerd (het ligt ondersteboven, met de schuine bovenkant plat op het bed), geen support.</li>
+<li>De vier schroefgaten in de bodem van de bak zijn dicht met een dun vliesje (0,3 mm). Boor elk gat open met de boor van 3,5 mm, met de hand.</li>
+</ul>
+<div class="photo">Foto: bak en deksel op het bed, zoals geprint</div>
+<div class="photo">Foto: onderkant van de bak, een schroefgat opengeboord</div>
+
+<h3><span class="code">B4</span> Inzetmoeren insmelten</h3>
+<p>Acht inzetmoeren: vier in de bak (de vier paaltjes waar de printplaat op rust, van bovenaf ingedrukt) en vier in het deksel (de onderste uiteinden van de vier schroefpaaltjes in de hoeken, deksel ondersteboven). Doe deze stappen voor elke inzetmoer.</p>
+<ul class="ck">
+<li><span class="no">1</span>Verwarm de punt voor inzetmoeren, ongeveer 220-240 C voor PETG. <span class="jan">bevestig de temperatuur voor het gebruikte filament.</span></li>
+<li><span class="no">2</span>Zet de inzetmoer recht op het gat, duw zachtjes en laat ze door haar eigen warmte wegzakken. Stop als ze gelijk ligt met de bovenkant.</li>
+<li><span class="no">3</span>Duw ze niet dieper: het gat loopt onder de inzetmoer bewust verder, voor het gesmolten plastic.</li>
+<li><span class="no">4</span>Laat afkoelen, en draai dan met de hand een M3-schroef in: die moet er makkelijk in gaan.</li>
+<li>Alle vier inzetmoeren in de bak klaar.</li>
+<li>Alle vier inzetmoeren in het deksel klaar.</li>
+</ul>
+<div class="photo">Foto: inzetmoer op het gat, voor het indrukken</div>
+<div class="photo">Foto: inzetmoer gelijk in een paaltje van de bak</div>
+<div class="photo">Foto: vier inzetmoeren in de paaltjes van het deksel</div>
+
+<h3><span class="code">B5</span> Bussen, voedingsbus, draaiknop en scherm in het deksel</h3>
+<h4>Draaiknop</h4>
+<ul class="ck">
+<li>Zet een moer op de as van de draaiknop, duw de as van binnenuit door het gat in de schuine bovenkant, en zet de tweede moer er van buiten op.</li>
+<li>Draai de twee moeren tegen elkaar aan tot de draaiknop niet meer kan draaien.</li>
+<li>De knop zet je er als laatste op.</li>
+</ul>
+<div class="photo">Foto: draaiknop van binnen met de binnenste moer, en van buiten</div>
+
+<h4>Scherm</h4>
+<p>Doe dit voor het deksel op de bak gaat.</p>
+<ul class="ck">
+<li><span class="no">1</span>Hou het deksel met de schuine bovenkant naar je toe, zoals het op tafel zal staan. Draai het dan om, zodat je binnenin kijkt.</li>
+<li><span class="no">2</span>Het scherm schuift er zijwaarts in vanaf LINKS (links gezien van de voorkant van de kast), met het glas naar het venster en het uiteinde met de 7 pinnen naar voren.</li>
+<li><span class="no">3</span>Hou het plat tegen de binnenkant van de bovenkant, naast de linkerwand, en schuif het naar rechts tot het niet verder kan.</li>
+<li><span class="no">4</span>Kijk door het venster of het beeld in het midden staat.</li>
+<li><span class="no">5</span>Zet een klein druppeltje lijm tussen de rand van het schermprintje en het open (linker) uiteinde van een geleider. Hou de lijm ver weg van het glas.</li>
+</ul>
+<div class="photo">Foto: scherm half ingeschoven, met de richting</div>
+<div class="photo">Foto: scherm op zijn plaats, het lijmdruppeltje</div>
+
+<h4>GX12-bussen: waar ze komen</h4>
+<p>De twee bussen zitten in verschillende wanden:</p>
+<ul>
+<li><strong>Handstukbus (4-polig):</strong> de VOORWAND, het enige gat daar.</li>
+<li><strong>Pedaalbus (3-polig):</strong> de LINKER zijwand (links van voren gezien), dicht bij de voorste hoek: 20 mm achter de voorkant, 18 mm hoog, even hoog als de handstukbus.</li>
+</ul>
+<p>Ze zijn even groot; alleen het aantal pinnen maakt het verschil. Tel dus de pinnen voor je de moer vastdraait.</p>
+<div class="fig"><svg viewBox="0 0 420 170" role="img" aria-label="Voorwand van voren gezien: alleen de 4-polige handstukbus, rechts van het midden">
+<rect x="4" y="18" width="412" height="120" rx="6" fill="none" stroke="var(--rule)" stroke-width="2"/>
+<text x="12" y="13" style="font-size:13px;fill:var(--mute)">Voorwand, van voren gezien</text>
+<circle cx="255" cy="78" r="38" fill="var(--panel)" stroke="var(--red)" stroke-width="3"/>
+<circle cx="255" cy="78" r="26" fill="none" stroke="var(--hair)" stroke-width="2"/>
+<text x="255" y="84" text-anchor="middle">4-polig</text>
+<text x="255" y="162" text-anchor="middle">HANDSTUK (enige bus hier)</text>
+</svg></div>
+<div class="fig"><svg viewBox="0 0 420 345" role="img" aria-label="Kast van boven gezien, voorkant onderaan: handstukbus in de voorwand, pedaalbus in de linker zijwand 20 mm achter de voorkant, voedingsbus in de achterwand 12,5 mm van links">
+<text x="12" y="13" style="font-size:13px;fill:var(--mute)">Van boven gezien, voorkant onderaan</text>
+<rect x="47" y="30" width="326" height="271" rx="4" fill="none" stroke="var(--rule)" stroke-width="2"/>
+<text x="210" y="27" text-anchor="middle" style="font-size:13px;fill:var(--mute)">ACHTER</text>
+<text x="210" y="340" text-anchor="middle" style="font-size:13px;fill:var(--mute)">VOOR</text>
+<text x="40" y="170" text-anchor="end" style="font-size:13px;fill:var(--mute)">LINKS</text>
+<text x="380" y="170" style="font-size:13px;fill:var(--mute)">RECHTS</text>
+<circle cx="84.5" cy="30" r="18" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/>
+<text x="110" y="62">VOEDINGSBUS</text>
+<text x="110" y="80" style="font-size:13px;fill:var(--mute)">24 V in, 40 mm hoog, 12.5 mm</text>
+<circle cx="47" cy="241" r="18" fill="var(--panel)" stroke="var(--rule)" stroke-width="3"/>
+<text x="72" y="236">PEDAAL 3-polig</text>
+<text x="72" y="254" style="font-size:13px;fill:var(--mute)">18 mm hoog, 20 mm</text>
+<circle cx="246" cy="301" r="18" fill="var(--panel)" stroke="var(--red)" stroke-width="3"/>
+<text x="246" y="268" text-anchor="middle">HANDSTUK 4-polig</text>
+<text x="246" y="286" text-anchor="middle" style="font-size:13px;fill:var(--mute)">18 mm hoog</text>
+</svg></div>
+<ul class="ck">
+<li>Duw elke bus van buiten door haar gat, moer erop van binnen, stevig vastdraaien. Eerst de pinnen geteld: 4-polig in de voorwand, 3-polig in de linker zijwand. De moer van de pedaalbus zit minder dan een halve millimeter van het schroefpaaltje linksvoor: draai ze in kleine stapjes met de steeksleutel.</li>
+</ul>
+<div class="photo">Foto: voorwand van buiten, handstukbus gemonteerd, label</div>
+<div class="photo">Foto: linker zijwand van buiten, pedaalbus gemonteerd, label</div>
+
+<h4>Voedingsbus: waar ze komt</h4>
+<p>De voedingsbus (barrel jack) komt in de ACHTERWAND, aan de linkerkant (van voren gezien), hoog (40 mm), boven de grote condensator op de printplaat. De twee draden soldeer je later (B6), als de printplaat in de bak ligt.</p>
+<ul class="ck">
+<li data-ck="ck-build-jack-mount">Voedingsbus van buiten door de achterwand geduwd, moer erop van binnen, stevig vastgedraaid.</li>
+</ul>
+<div class="photo">Foto: achterwand van buiten, voedingsbus gemonteerd</div>
+
+<h4>GX12-bussen: de soldeerverbindingen</h4>
+<p>Dit, en de twee lipjes van de voedingsbus in B6, zijn de enige verbindingen die jij soldeert. Achteraan elke bus eindigen de pinnen in kleine cupjes, met naast elk cupje een gegoten nummer. <span class="jan">bevestig dat de nummers leesbaar zijn op de gekochte bussen, en voeg anders een tekening toe.</span></p>
+<p><strong>Zo soldeer je een cupje</strong> (voor elk cupje hetzelfde):</p>
+<ol>
+<li>Schuif eerst een stukje dunne krimpkous van 15 mm over de draad.</li>
+<li>Vul het cupje met soldeertin: hou de bout tegen het cupje en voer tin toe tot het cupje vol is.</li>
+<li>Zet de bout terug op het cupje, duw het vertinde draadeinde in het gesmolten tin, haal de bout weg en hou de draad 3 seconden stil.</li>
+<li>De verbinding moet glanzen en de draad mag niet wiebelen.</li>
+<li>Schuif de krimpkous over het cupje en laat ze krimpen.</li>
+</ol>
+
+<p><strong>Handstukbus (GX12-4).</strong> Draadkleuren uit ADR 0001. Het andere uiteinde van de kabelboom gaat in J201 op de printplaat (opdruk "J201 HANDPIECE").</p>
+<div class="scroll"><table>
+<thead><tr><th>GX12-4-cupje</th><th>Draad</th><th>Signaal</th><th>Pad op J201 (opdruk)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>rood</td><td><strong>COIL+, 24 V</strong></td><td>1 (VI)</td></tr>
+<tr><td>2</td><td>zwart</td><td>COIL-</td><td>2 (CN)</td></tr>
+<tr><td>3</td><td>wit</td><td>NTC (alleen als Jan die aansloot, A5)</td><td>3 (NT)</td></tr>
+<tr><td>4</td><td>groen</td><td>NTC-retour, GND</td><td>4 (G)</td></tr>
+</tbody></table></div>
+<p>Is de NTC aangesloten in deze kast? <span class="jan">per kast: of cupje 3 / pad 3 van J201 wel aangesloten wordt (A5). Zo niet, laat cupje 3 leeg.</span></p>
+<ul class="ck">
+<li>Cupje 1, rood, gesoldeerd en met krimpkous.</li>
+<li>Cupje 2, zwart, gesoldeerd en met krimpkous.</li>
+<li>Cupje 3, wit, gesoldeerd en met krimpkous (of leeg gelaten als Jan zegt: geen NTC).</li>
+<li>Cupje 4, groen, gesoldeerd en met krimpkous.</li>
+</ul>
+<div class="photo">Foto: achterkant GX12-4 met de nummers van de cupjes, voor het solderen</div>
+<div class="photo">Foto: achterkant GX12-4, elk cupje gesoldeerd, voor de krimpkous</div>
+<div class="photo">Foto: achterkant GX12-4, klaar met krimpkous</div>
+
+<p><strong>Pedaalbus (GX12-3).</strong> Het andere uiteinde van de kabelboom gaat in J402 (opdruk "PEDAL", pads T RN R S).</p>
+<div class="scroll"><table>
+<thead><tr><th>GX12-3-cupje</th><th>Draad</th><th>Signaal</th><th>Pad op J402 (opdruk)</th></tr></thead>
+<tbody>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>loper van de potmeter</td><td>1 (T)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>bovenkant potmeter, via de pedaalschakelaar</td><td>3 (R)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>onderkant potmeter, GND</td><td>4 (S)</td></tr>
+<tr><td>-</td><td>-</td><td>niets</td><td>2 (RN), leeg</td></tr>
+</tbody></table></div>
+<p><span class="jan">nummers van de cupjes en draadkleuren voor de pedaalbus (A9).</span> Geen weerstand aan deze bus: de pull-down van 100k zit op de printplaat (A3).</p>
+<ul class="ck">
+<li>Draad van de loper gesoldeerd en met krimpkous.</li>
+<li>Draad van de bovenkant (via de pedaalschakelaar) gesoldeerd en met krimpkous.</li>
+<li>Draad van de onderkant (GND) gesoldeerd en met krimpkous.</li>
+</ul>
+<div class="photo">Foto: achterkant GX12-3 met de nummers van de cupjes</div>
+<div class="photo">Foto: GX12-3 klaar</div>
+
+<p><strong>Controleer elke bus met de multimeter op de piepstand, voor ze in de buurt van de printplaat komt.</strong></p>
+<ul class="ck">
+<li>Handstukbus: elk cupje piept naar zijn eigen draadeinde aan de stekker, en geen twee cupjes piepen naar elkaar.</li>
+<li>Pedaalbus: elk cupje piept naar zijn eigen draadeinde aan de stekker, en geen twee cupjes piepen naar elkaar (behalve via de 100k: die meet ongeveer 100k op de ohmstand, geen piep).</li>
+</ul>
+
+<h3><span class="code">B6</span> Printplaat in de bak</h3>
+<ul class="ck">
+<li><span class="no">1</span>Leg de printplaat op de vier paaltjes in de bak, onderdelen naar boven, de USB-C-aansluiting bij de opening in de achterwand.</li>
+<li><span class="no">2</span>Vier M3 x 6-schroeven, met de vingers vast plus een kwartslag. Plet de printplaat niet.</li>
+<li><span class="no">3</span>Voedingsdraden: de twee draden uit J101 (Jan heeft ze gesoldeerd, A7) gaan naar de voedingsbus in het deksel. Leg het deksel ondersteboven achter de bak, met de achterwand naar de bak, en soldeer elke draad aan zijn lipje van de bus, net als een GX12-cupje (eerst de krimpkous), volgens de tabel hieronder.</li>
+<li data-ck="ck-build-jack-plus">Lipje van de middenpin: de + draad (gemarkeerd) van pad 2 van J101, gesoldeerd en met krimpkous.</li>
+<li data-ck="ck-build-jack-gnd">Lipje van de mantel: de GND-draad van pad 1 van J101, gesoldeerd en met krimpkous. Een derde lipje (schakelaar), als dat er is, blijft leeg.</li>
+<li data-ck="ck-build-jack-beep">Multimeter op piepen, een stekker in de bus: de middenpin piept naar de + draad, de buitenkant naar de GND-draad, en de twee draden piepen niet naar elkaar.</li>
+</ul>
+<div class="scroll"><table>
+<thead><tr><th>Lipje van de bus</th><th>Draad</th><th>Pad van J101</th></tr></thead>
+<tbody>
+<tr><td>middenpin</td><td>+ (gemarkeerd)</td><td>2 (+24V)</td></tr>
+<tr><td>mantel</td><td>GND</td><td>1 (G)</td></tr>
+<tr><td>schakelaarlipje, als dat er is</td><td>niets</td><td>-</td></tr>
+</tbody></table></div>
+<p><span class="jan">welk lipje welk is op de gekochte bus (A7).</span> Als het deksel erop gaat (B8), lopen de draden langs de grote condensator naar beneden naar J101; hou ze weg van het scherm.</p>
+<div class="photo">Foto: printplaat vastgeschroefd in de bak, USB-C recht voor de opening</div>
+<div class="photo">Foto: achterkant van de voedingsbus, beide lipjes gesoldeerd, krimpkous erover</div>
+
+<h3><span class="code">B7</span> De kabelbomen insteken</h3>
+<p>Zie <a href="#nl-wiring">Bekabeling</a> voor de tekening van de headers, de tabel en de controles. Kom daarna hier terug voor B8.</p>
+
+<h3><span class="code">B8</span> De kast sluiten</h3>
+<p>Je kan de <a href="#nl-testing">testen</a> 1 en 2 doen voor stap 3, met het deksel alleen losjes op de bak, zodat je er nog in kan.</p>
+<ul class="ck">
+<li><span class="no">1</span>Leg de kabelbomen zo dat het deksel er geen enkele klemt, en hou de kabelboom van de draaiknop weg van die van het handstuk.</li>
+<li><span class="no">2</span>Laat het deksel over de rand van de bak zakken.</li>
+<li><span class="no">3</span>Van onderen: vier M3 x 10-schroeven door de bak in de paaltjes van het deksel.</li>
+<li><span class="no">4</span>Plak de vier rubberen voetjes in de ronde uitsparingen.</li>
+</ul>
+<div class="photo">Foto: kast dicht, voorkant, knop en scherm zichtbaar</div>
+</section>
+
+<section id="nl-wiring" data-track="wiring">
+<h2>Bekabeling: de kabelbomen insteken (B7)</h2>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Vinkjes wissen</button></div>
+<p><strong>Stroom uit.</strong> Zorg dat de kleur op elke stekker overeenkomt met de kleur naast de header. Elke stekker past maar op een manier. Schuift hij er niet in? Dan zit hij omgekeerd of op de verkeerde header. Forceer nooit.</p>
+
+<div class="pads" aria-label="Headers op de printplaat, pad 1 eerst">
+<div class="hdr"><div class="name"><span class="chip" style="background:#d62828"></span>J201 HANDPIECE <span class="legend">voorstel: rood</span></div>
+<div class="row"><div class="pad sq hot"><b></b>VI 24V</div><div class="pad"><b></b>CN</div><div class="pad"><b></b>NT</div><div class="pad"><b></b>G</div></div></div>
+<div class="hdr"><div class="name"><span class="chip" style="background:#1f5fd1"></span>J402 PEDAL <span class="legend">voorstel: blauw</span></div>
+<div class="row"><div class="pad sq"><b></b>T</div><div class="pad"><b></b>RN</div><div class="pad"><b></b>R</div><div class="pad"><b></b>S</div></div></div>
+<div class="hdr"><div class="name"><span class="chip" style="background:#f2c200"></span>J403 ENCODER <span class="legend">voorstel: geel</span></div>
+<div class="row"><div class="pad sq"><b></b>A</div><div class="pad"><b></b>G</div><div class="pad"><b></b>B</div><div class="pad"><b></b>SW</div></div></div>
+<div class="hdr"><div class="name"><span class="chip" style="background:#fff"></span>J401 DISPLAY <span class="legend">voorstel: wit</span></div>
+<div class="row"><div class="pad sq"><b></b>G</div><div class="pad"><b></b>3V</div><div class="pad"><b></b>CL</div><div class="pad"><b></b>DA</div><div class="pad"><b></b>RS</div><div class="pad"><b></b>DC</div><div class="pad"><b></b>BL</div></div></div>
+</div>
+<p class="legend">De pads zijn getekend zoals op de opdruk, pad 1 eerst. Pad 1 is de vierkante pad, en de meest linkse als je de opdruk leest. De rode pad is pad 1 van J201: daar staat 24 V op. De kleuren zijn alleen een voorstel tot Jan ze bevestigt.</p>
+
+<div class="scroll"><table>
+<thead><tr><th>Kabelboom</th><th>Header op de printplaat</th><th>Opdruk op de printplaat</th><th>Kleur</th></tr></thead>
+<tbody>
+<tr><td>Handstukbus</td><td>J201</td><td>J201 HANDPIECE - VI CN NT G</td><td><span class="jan short">Jan (A6)</span></td></tr>
+<tr><td>Pedaalbus</td><td>J402</td><td>PEDAL - T RN R S</td><td><span class="jan short">Jan (A6)</span></td></tr>
+<tr><td>Draaiknop</td><td>J403</td><td>J403 ENCODER - A G B SW</td><td><span class="jan short">Jan (A6)</span></td></tr>
+<tr><td>Scherm</td><td>J401</td><td>J401 DISPLAY - G 3V CL DA RS DC BL</td><td><span class="jan short">Jan (A6)</span></td></tr>
+</tbody></table></div>
+
+<div class="danger">
+<h4>Het gevaar van 24 V op de verkeerde plaats</h4>
+<p>J201, J402 en J403 zijn drie identieke 4-polige rijen. Een header met codering voorkomt dat je een stekker omgekeerd insteekt. Maar ze voorkomt NIET dat je een stekker op de verkeerde rij steekt:</p>
+<ul>
+<li>Handstukstekker op J402 (pedaal) of J403 (draaiknop): op pad 1 van J201 staat de voeding, 24 V. Die komt dan op de tip van het pedaal (een beschermdiode voor 5 V) of op een ingang van de chip voor de draaiknop. Reken op een dode printplaat, misschien een rokend onderdeel, zodra er 24 V op komt.</li>
+<li>Pedaal- of draaiknopstekker op J201: dan gaat 24 V naar de bedrading van het pedaal of de draaiknop. De schakelaar van de draaiknop verbindt dan de voeding met de spoeluitgang.</li>
+<li>Alleen de ingang voor de temperatuur (NTC) is beschermd, en alleen op rev 2.</li>
+</ul>
+<p>Laat Jan of een tweede persoon de drie 4-polige stekkers controleren voor je de kast sluit: handstuk op J201, pedaal op J402, draaiknop op J403.</p>
+</div>
+
+<ul class="ck">
+<li>De stroom is uit (geen USB, geen voeding).</li>
+<li>Kabelboom handstuk op J201.</li>
+<li>Kabelboom pedaal op J402.</li>
+<li>Kabelboom draaiknop op J403.</li>
+<li>Kabelboom scherm op J401.</li>
+<li>Jan of een tweede persoon heeft gecontroleerd: handstuk op J201, pedaal op J402, draaiknop op J403.</li>
+</ul>
+
+<h3>Controle met de multimeter, stroom uit</h3>
+<p>Uit de bringup-checklist, B1. Meet op de draden achteraan de stekker of op de cupjes van de bus.</p>
+<ul class="ck">
+<li>Handstuk ingeplugd in zijn bus: J201 VI naar CN ongeveer 141 ohm (de spoel).</li>
+<li>J201 NT naar G ongeveer 10k bij kamertemperatuur (alleen als de NTC aangesloten is).</li>
+<li>J201 VI naar NT: geen piep, heel hoge weerstand.</li>
+<li>Geen enkele pin piept naar zijn buur op een header, behalve waar beide GND zijn (J402 RN en S; en met de kabelboom van het pedaal: zie A3).</li>
+</ul>
+<div class="photo">Foto: alle vier kabelbomen ingestoken, labels leesbaar</div>
+</section>
+
+<section id="nl-testing" data-track="testing">
+<h2>Testen, in vier stappen (B9)</h2>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Vinkjes wissen</button></div>
+<p>Doe de stappen in volgorde. Bij het eerste wat niet klopt, stop je: bel Jan.</p>
+
+<h3>Stap 1: alleen USB</h3>
+<p>Geen labovoeding, geen pedaal, geen handstuk. Steek een USB-C-kabel van een lader of computer in de achterkant van de kast.</p>
+<ul class="ck">
+<li>Het scherm gaat binnen enkele seconden aan en toont het werkscherm (zes waarden en een statusbalk onderaan).</li>
+<li>Statusbalk: VOEDING LAAG (rood). Dat klopt: er is geen 24 V.</li>
+<li>VOEDING toont 0 V of bijna 0 V.</li>
+<li>Draai aan de knop: KRACHT (of FREQUENTIE) verandert, een stap per klik, in beide richtingen.</li>
+<li>Kort drukken: de modus wisselt (frequentiemodus: de knop stelt KRACHT in; krachtmodus: de knop stelt FREQUENTIE in).</li>
+<li>Lang drukken: het menu INSTELLINGEN opent. Draai om te bewegen, druk om een regel te wijzigen, "Terug" (of lang drukken) om het menu te verlaten.</li>
+<li>Kies de taal die je wil (regel Taal: English, Nederlands, Francais).</li>
+<li>Trek de USB eruit, wacht 10 seconden, steek hem er weer in: de taal en de waarden zijn nog zoals je ze instelde (ze worden 3 seconden na de laatste wijziging bewaard).</li>
+</ul>
+<div class="note">De woorden in HOOFDLETTERS zijn de Nederlandse schermteksten. Staat het scherm nog in het Engels, zie dan de tabel bij <a href="#nl-messages">Schermmeldingen</a> voor het Engelse woord.</div>
+<div class="photo">Foto: werkscherm op USB, statusbalk VOEDING LAAG</div>
+<div class="photo">Foto: menu instellingen</div>
+
+<h3>Stap 2: 24 V uit de labovoeding</h3>
+<p>Trek de USB eruit. Geen pedaal, geen handstuk.</p>
+<ul class="ck">
+<li><span class="no">1</span>Zet de labovoeding op 0 V en de stroombegrenzing op 100 mA, uitgang UIT.</li>
+<li><span class="no">2</span>Steek de stekker van de labovoeding in de voedingsbus in de achterwand. Controleer de polariteit met de multimeter voor je aanzet: + op de middenpin (<span class="jan">bevestig plus op de middenpin, A7.</span>).</li>
+<li><span class="no">3</span>Uitgang AAN op 0 V. Draai de spanning langzaam op naar 24 V en let op de stroom. Komt de voeding op haar stroomgrens (het CC-lampje gaat aan en de spanning stijgt niet meer) en blijft ze daar na een seconde of twee? Draai dan terug naar 0 V en stop.</li>
+<li><span class="no">4</span>Het scherm gaat aan rond 14-15 V. Onder 15 V toont de statusbalk VOEDING LAAG.</li>
+<li>Bij 24 V: stroom ongeveer <span class="jan">ruststroom, ____ mA (A11).</span></li>
+<li>VOEDING op het scherm wijkt maximaal 0,5 V af van wat de labovoeding zelf toont.</li>
+<li>Statusbalk: KLAAR (groen) of PEDAAL OMHOOG (geel) - zie <a href="#nl-messages">Schermmeldingen</a>. Met deze bedrading kan de kast "geen pedaal" niet onderscheiden van "voet eraf".</li>
+<li>Na 1 minuut: niets ruikt, de kast is niet warm.</li>
+<li>Draai de voeding terug naar 0 V en zet de uitgang uit voor je verder gaat.</li>
+</ul>
+
+<h3>Stap 3: pedaal</h3>
+<p>Voeding op 0 V en uit. Steek het pedaal in de 3-polige bus en draai de ring vast. Zet de stroombegrenzing op 500 mA. Voeding aan, opdraaien naar 24 V zoals in stap 2.</p>
+<ul class="ck">
+<li>Voet eraf: KLAAR (groen).</li>
+<li>Druk het pedaal in: status ACTIEF (cyaan). Er is geen handstuk, dus er beweegt niets; dat is normaal.</li>
+<li>Loslaten: meteen terug naar KLAAR.</li>
+<li>Pedaal kalibreren: open het menu (lang drukken), ga naar "Hiel cal", voet eraf, druk op de knop. Ga naar "Teen cal", hou het pedaal helemaal ingedrukt, druk op de knop. Verlaat het menu.</li>
+<li>Voeding terug naar 0 V, uit.</li>
+</ul>
+
+<h3>Stap 4: handstuk</h3>
+<p>Voeding op 0 V en uit. Steek het handstuk in de 4-polige bus en draai de ring vast. Leg het handstuk op tafel, met de punt van je weg, niets ervoor. Stroombegrenzing 500 mA. Voeding aan, opdraaien naar 24 V.</p>
+<ul class="ck">
+<li>HANDSTUK toont een temperatuur rond kamertemperatuur (NTC aangesloten) of "--" (geen NTC).</li>
+<li>Knop op een lage KRACHT (ongeveer 20 %), frequentiemodus.</li>
+<li>Druk het pedaal licht in: het handstuk tikt traag. Verder indrukken: sneller.</li>
+<li>Loslaten: het stopt METEEN. Stopt het niet? Zet de voeding uit en bel Jan.</li>
+<li>De stroom op de voeding springt omhoog tijdens het slaan en blijft onder de grens van 500 mA.</li>
+<li>Twee minuten op een normale stand: het handstuk is warm, niet heet.</li>
+<li>Voeding terug naar 0 V, uit.</li>
+</ul>
+<div class="photo">Foto: testopstelling: labovoeding, kast, pedaal, handstuk</div>
+<p>Pas als alle vier de stappen in orde zijn, gaat de kast naar Jan voor een laatste controle, voor de netadapter ingeplugd wordt.</p>
+</section>
+
+<section id="nl-messages">
+<h2>Schermmeldingen (B10)</h2>
+<p>De balk onderaan het scherm toont de ene regel die het slaan tegenhoudt, de ernstigste eerst (firmware <code>src/control.rs</code>, tekst in <code>src/text.rs</code>).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Scherm (NL)</th><th>Engels</th><th>Frans</th><th>Kleur</th><th>Betekenis</th><th>Wat doe je</th></tr></thead>
+<tbody>
+<tr><td data-l="Scherm (NL)"><strong>OPSTARTEN</strong></td><td data-l="Engels">STARTING</td><td data-l="Frans">DEMARRAGE</td><td data-l="Kleur">geel</td><td data-l="Betekenis">Wacht op de eerste metingen</td><td data-l="Wat doe je">Wacht een seconde</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>OVERSTROOM</strong></td><td data-l="Engels">OVERCURRENT</td><td data-l="Frans">SURINTENSITE</td><td data-l="Kleur">rood</td><td data-l="Betekenis">De stroom door de spoel kwam boven ongeveer 0,8 A; het slaan werd onderbroken</td><td data-l="Wat doe je">Haal je voet van het pedaal om het te wissen. Komt het terug? Stop: fout in het handstuk of de kabel</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>PEDAAL?</strong></td><td data-l="Engels">PEDAL?</td><td data-l="Frans">PEDALE?</td><td data-l="Kleur">geel</td><td data-l="Betekenis">De ring-lijn van het pedaal leest laag</td><td data-l="Wat doe je">Zou met deze pedaalbedrading niet mogen verschijnen (zonder pedaal leest ook als voet eraf). Verschijnt het toch: draad van het pedaal gebroken of kortgesloten, bel Jan</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>VOEDING LAAG</strong></td><td data-l="Engels">LOW VIN</td><td data-l="Frans">TENSION BASSE</td><td data-l="Kleur">rood</td><td data-l="Betekenis">Voeding onder 15 V: geen netadapter, of alleen USB, of de voeding zakt in</td><td data-l="Wat doe je">Normaal op USB. Op 24 V: controleer de voeding</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>TE HEET</strong></td><td data-l="Engels">HOT</td><td data-l="Frans">TROP CHAUD</td><td data-l="Kleur">rood</td><td data-l="Betekenis">NTC van het handstuk op 70 C of meer</td><td data-l="Wat doe je">Laat afkoelen. Alleen met de NTC aangesloten</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>PEDAAL OMHOOG</strong></td><td data-l="Engels">RELEASE PEDAL</td><td data-l="Frans">LACHER PEDALE</td><td data-l="Kleur">geel</td><td data-l="Betekenis">Het pedaal is nog niet in rust gezien sinds het aanzetten, een blokkering, het menu of een moduswissel</td><td data-l="Wat doe je">Haal je voet helemaal van het pedaal</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>ACTIEF</strong></td><td data-l="Engels">FIRING</td><td data-l="Frans">ACTIF</td><td data-l="Kleur">cyaan</td><td data-l="Betekenis">Slaat</td><td data-l="Wat doe je">-</td></tr>
+<tr><td data-l="Scherm (NL)"><strong>KLAAR</strong></td><td data-l="Engels">READY</td><td data-l="Frans">PRET</td><td data-l="Kleur">groen (geel onder 18 V)</td><td data-l="Betekenis">Klaar, wacht op het pedaal</td><td data-l="Wat doe je">Gele KLAAR: de voeding is onder 18 V, de slagen zullen zwak zijn</td></tr>
+</tbody></table></div>
+<p class="note">Zonder pedaal toont rev 1 KLAAR, niet PEDAAL?. De kast kan toch niet slaan zonder pedaal, want de pedaalingang leest dan "voet eraf". (De Windows-notities over de firmware zeggen dat PEDAAL? betekent dat het pedaal niet ingeplugd is; voor rev 1-printplaten is deze tabel de juiste.)</p>
+<p><strong>De vakjes van het werkscherm:</strong> FREQUENTIE (slagen per seconde), KRACHT (%), PULSDUUR (ms per slag), VOEDING (volt), HANDSTUK (temperatuur, "--" zonder NTC), DEMPING (SNEL of TRAAG). Op een Engelstalig scherm: RATE, STRENGTH, ON TIME, SUPPLY, HANDPIECE, DECAY (FAST of SLOW).</p>
+</section>
+
+<section id="nl-software">
+<h2>De software aanpassen vanaf een Windows-pc</h2>
+<p>Je verandert een getal in een tekstbestand, bouwt de firmware, en schrijft ze via de USB-C-aansluiting naar de graver-besturing. Geen solderen, geen debugprobe, de kast hoeft niet open.</p>
+<div class="untested">Nog niet getest op Windows: ziet een menu of vraag er anders uit, vertrouw dan op je scherm en laat het Jan weten.</div>
+
+<h3>Kies een route</h3>
+<ul>
+<li><strong>Route A, de volledige.</strong> Installeer een keer Git, Rust en STM32CubeProgrammer (ongeveer 30 minuten, vooral wachten). Daarna is elke wijziging een enkel commando. Begin bij <a href="#nl-step1">Stap 1</a>.</li>
+<li><strong>Route B, niets installeren.</strong> Pas het bestand aan in je webbrowser op github.com, laat GitHub het bouwen, download het resultaat en flash het met het venster van STM32CubeProgrammer. Je hebt nog wel STM32CubeProgrammer nodig, verder niets. Ga naar <a href="#nl-routeb">Route B</a>.</li>
+<li><strong>Route C, iemand anders heeft het gebouwd.</strong> Je krijgt een <code>graver-controller.bin</code> toegestuurd. Ga naar <a href="#nl-routec">Route C</a>.</li>
+</ul>
+
+<div class="danger">
+<h4>Veiligheid bij de software: lees dit een keer</h4>
+<p>De printplaat heeft twee stroombronnen. De netadapter van 24 V stuurt de spoel aan. De USB-C-aansluiting voedt de microcontroller apart; daarom werkt flashen ook als er verder niets ingeplugd is.</p>
+<p><strong>Trek de 24 V-voeding eruit voor je de USB-kabel insteekt, en laat ze eruit tot je klaar bent met flashen.</strong> Terwijl de firmware geschreven wordt, stuurt niets de spoeldriver aan. Met 24 V aanwezig zou een half geschreven firmware de spoel in principe aan kunnen houden.</p>
+<ul>
+<li>Het handstuk wordt heet als de spoel hard aangestuurd wordt. De firmware schakelt uit bij te hoge temperatuur, maar alleen als er een thermistor in het handstuk zit; het scherm toont <code>--</code> als die er niet is.</li>
+<li>Zet <code>T_ON_MAX_US</code> of <code>DUTY_CAP_LIMIT_PCT</code> niet zonder reden hoger dan de waarden in <code>src/config.rs</code>. Het commentaar bij elk ervan zegt waarvoor die grens dient.</li>
+<li>Bouw een toestel voor een klas nooit met <code>--features bench</code>, <code>buttons</code>, <code>low-vin</code> of <code>vin-div-10k</code>. Dat zijn hulpjes voor de werkbank; <code>bench</code> laat de spoel slaan bij het opstarten, zonder pedaal en zonder beveiligingen. <code>tools\flash.ps1</code> zonder argumenten zet ze nooit aan.</li>
+</ul>
+</div>
+
+<h3 id="nl-step1">Route A, stap 1: Git installeren</h3>
+<p>Met Git haal je een kopie van het project binnen, en stuur je wijzigingen terug.</p>
+<ol>
+<li>Ga naar <a href="https://git-scm.com/download/win">git-scm.com/download/win</a> en start het 64-bit-installatieprogramma.</li>
+<li>Aanvaard alle standaardkeuzes. Het enige scherm dat een blik waard is, is "Adjusting your PATH environment" (de PATH instellen); laat het op de aanbevolen middelste optie.</li>
+</ol>
+<p>Wil je liever helemaal geen opdrachtregel zien? Installeer dan <strong>GitHub Desktop</strong> van <a href="https://desktop.github.com/">desktop.github.com</a>. Dat installeert Git voor je en geeft je knoppen voor "clone", "commit" en "push". Voor het ene bouwcommando gebruik je nog wel PowerShell.</p>
+
+<h3>Stap 2: een kopie van het project halen</h3>
+<p>Open <strong>PowerShell</strong> (druk op de Windows-toets, typ <code>powershell</code>, druk op Enter) en voer uit:</p>
+<div class="pre"><pre><code>cd $HOME
+git clone https://github.com/delandtj/stm32-engraver.git stm32-engraver
+cd stm32-engraver\Firmware\graver-controller</code></pre></div>
+<p>Gebruik je GitHub Desktop? Klik op "Clone a repository" en daarna op "Repository" -&gt; "Open in PowerShell" om op de juiste plaats uit te komen, en typ dan <code>cd Firmware\graver-controller</code>.</p>
+
+<h3>Stap 3: Rust installeren, zonder Visual Studio</h3>
+<p>De firmware is geschreven in Rust. Het installatieprogramma van Rust stelt voor om enkele gigabytes aan Visual Studio Build Tools te installeren. <strong>Die heb je niet nodig</strong> als je kiest voor de "GNU"-variant: die brengt zijn eigen linker mee.</p>
+<ol>
+<li>Ga naar <a href="https://rustup.rs/">rustup.rs</a> en download <code>rustup-init.exe</code>. Start het. Er gaat een zwart consolevenster open.</li>
+<li>Eerst merkt het dat de Visual C++ build tools ontbreken, en het toont iets als:
+<div class="pre"><pre><code>1) Quick install via the Visual Studio Community installer
+2) Manually install the prerequisites
+3) Don't install the prerequisites (if you're targeting the GNU ABI)</code></pre></div>
+Typ <strong>3</strong> en druk op Enter. (We kiezen voor de GNU ABI.)</li>
+<li>Daarna toont het een overzicht van de installatie:
+<div class="pre"><pre><code>Current installation options:
+
+   default host triple: x86_64-pc-windows-msvc
+     default toolchain: stable
+               profile: default
+  modify PATH variable: yes
+
+1) Proceed with standard installation (default - just press enter)
+2) Customize installation
+3) Cancel installation</code></pre></div>
+Typ <strong>2</strong> en druk op Enter, om de host triple te veranderen.</li>
+<li>Het stelt na elkaar vier vragen. Antwoord zo:
+<div class="scroll"><table>
+<thead><tr><th>De vraag</th><th>Jouw antwoord</th></tr></thead>
+<tbody>
+<tr><td><code>Default host triple? [x86_64-pc-windows-msvc]</code></td><td>Typ <code>x86_64-pc-windows-gnu</code> en druk op Enter. <strong>Dit is het enige antwoord dat ertoe doet.</strong></td></tr>
+<tr><td><code>Default toolchain? (stable/beta/nightly/complete/none) [stable]</code></td><td>Druk op Enter (stable).</td></tr>
+<tr><td><code>Profile (which tools and data to install)? (minimal/default/complete) [default]</code></td><td>Druk op Enter (default).</td></tr>
+<tr><td><code>Modify PATH variable? (Y/n)</code></td><td>Druk op Enter (ja).</td></tr>
+</tbody></table></div></li>
+<li>Je bent terug bij het overzicht, dat nu <code>default host triple: x86_64-pc-windows-gnu</code> toont. Druk op Enter om verder te gaan. Het downloadt een paar minuten en eindigt met "Rust is installed now. Great!".</li>
+<li><strong>Sluit PowerShell en open een nieuw venster</strong>, zodat het de nieuwe PATH oppikt. Ga dan terug naar de projectmap en voeg het doel voor de chip toe:
+<div class="pre"><pre><code>cd $HOME\stm32-engraver\Firmware\graver-controller
+rustup target add thumbv7em-none-eabihf</code></pre></div>
+<code>thumbv7em-none-eabihf</code> is het soort processor in de graver-besturing (een ARM Cortex-M4F met hardware voor kommagetallen). Alleen deze ene extra download is nodig; de linker ervoor zit al bij Rust.</li>
+<li>Controleer het:
+<div class="pre"><pre><code>rustc -vV
+cargo build --release</code></pre></div>
+<code>rustc -vV</code> moet een regel <code>host: x86_64-pc-windows-gnu</code> tonen. De eerste keer duurt het bouwen een paar minuten, en het eindigt met "Finished `release` profile".
+<p>Klaagt het bouwen over een ontbrekende linker of <code>cc.exe</code>? Dan is de host triple niet goed ingesteld. Los het zo op:</p>
+<div class="pre"><pre><code>rustup set default-host x86_64-pc-windows-gnu
+rustup toolchain install stable</code></pre></div></li>
+</ol>
+<p>Stap 4 (STM32CubeProgrammer) staat bij <a href="#nl-cubeprog">Flashen</a>.</p>
+
+<h3 id="nl-step5">Stap 5: iets veranderen</h3>
+<p>Alles wat je waarschijnlijk wil veranderen, staat in een enkel bestand:</p>
+<div class="pre"><pre><code>Firmware\graver-controller\src\config.rs</code></pre></div>
+<p>Open het in Kladblok, of in iets anders (Notepad++, VS Code). Boven elke waarde staat commentaar: wat ze doet, in welke eenheid, en welk bereik veilig is. De <em>tekst</em> op het scherm staat niet in dat bestand: de Engelse, Nederlandse en Franse teksten staan in <code>src\text.rs</code>.</p>
+<p>Een onschuldige eerste wijziging: laat het toestel in het Nederlands opstarten. Zoek</p>
+<div class="pre"><pre><code>pub const DEFAULT_LANG: Lang = Lang::En;</code></pre></div>
+<p>en verander <code>Lang::En</code> in <code>Lang::Nl</code>. Bewaar het bestand.</p>
+<p><strong>Regels bij het aanpassen:</strong></p>
+<ul>
+<li>Verander alleen wat rechts van de <code>=</code> staat, en laat de <code>;</code> op het einde staan.</li>
+<li>Hou het soort waarde. Een geheel getal blijft een geheel getal: schrijf <code>20</code>, niet <code>20.0</code>. Een waarde met een decimaal punt (de NTC-waarden) houdt dat punt. Gebruik een punt, geen komma.</li>
+<li><code>//</code> begint commentaar: alles daarna op die regel wordt genegeerd.</li>
+<li>Maak je iets stuk, dan stopt het bouwen en toont het bestand en regelnummer. Er komt niets op de printplaat. Je kan altijd terug met <code>git checkout -- src/config.rs</code> (of de knop "Discard changes" in GitHub Desktop).</li>
+</ul>
+<p>Flash het dan: <a href="#nl-flashA">Flashen met het script</a>.</p>
+
+<h3>Stap 6 (optioneel): je wijziging bewaren</h3>
+<p>Is de wijziging de moeite waard, commit ze dan, zodat de volgende persoon ze ook krijgt:</p>
+<div class="pre"><pre><code>git add src/config.rs
+git commit -m "config: default language is Dutch"</code></pre></div>
+<p>Of ze teruggezet wordt op GitHub (push), beslist de eigenaar van de repository (Jan). Deze handleiding vraagt je dat niet te doen.</p>
+
+<h3 id="nl-routeb">Route B: niets installeren</h3>
+<p>Je kan een waarde aanpassen en een gebouwde firmware krijgen zonder Rust of Git te installeren. Om ze naar de printplaat te schrijven heb je nog wel STM32CubeProgrammer nodig (<a href="#nl-cubeprog">stap 4</a>).</p>
+<ol>
+<li><strong>Pas het bestand aan in de browser.</strong> Open op de GitHub-pagina van de repository <a href="https://github.com/delandtj/stm32-engraver/blob/master/Firmware/graver-controller/src/config.rs"><code>Firmware/graver-controller/src/config.rs</code></a> en klik op het potloodje ("Edit this file"). Verander de waarde. Schrijf onderaan een korte beschrijving van een regel en klik op "Commit changes". Heb je geen schrijfrechten? Dan stelt GitHub een fork en een pull request voor; ook zo krijg je een build.</li>
+<li><strong>Wacht op de build.</strong> Klik op het tabblad <strong>Actions</strong>. Binnen enkele seconden na je commit start een run met de naam <code>firmware</code>. Die duurt twee of drie minuten. Een groen vinkje betekent dat het gebouwd is. Een rood kruis betekent dat je wijziging niet compileert: klik op de run, open de stap <code>cargo build --release</code>, en lees de eerste regel die begint met <code>error</code>. Die noemt het bestand en de regel.</li>
+<li><strong>Download de firmware.</strong> Klik op de afgewerkte run. Onderaan de overzichtspagina staat een vak <strong>Artifacts</strong> met <code>graver-controller-firmware</code>. Klik erop; je krijgt een <code>.zip</code>. Pak die uit. Erin zitten <code>graver-controller.elf</code> en <code>graver-controller.bin</code>. Elk van de twee werkt; de <code>.elf</code> is groter omdat er debuginformatie in zit die niet naar de chip geschreven wordt. Artifacts worden 90 dagen bewaard. Je moet aangemeld zijn op GitHub om ze te downloaden.</li>
+<li><strong>Flash het met het venster van STM32CubeProgrammer:</strong> zie <a href="#nl-cubewin">Flashen met het venster</a>.</li>
+</ol>
+<p>Wordt er een tag zoals <code>fw-v1.0</code> gepusht, dan komt dezelfde build ook bij een <strong>Release</strong> op GitHub. Die is makkelijker uit te delen: de bestanden zijn gewone downloads op de pagina Releases, zonder aanmelden en zonder vervaldatum.</p>
+
+<h3 id="nl-routec">Route C: een bestand flashen dat iemand anders bouwde</h3>
+<p>Je hebt <code>graver-controller.bin</code> (of <code>.elf</code>) in je map Downloads, en verder niets.</p>
+<ul>
+<li>Met de kopie van het project en PowerShell (er wordt niets gecompileerd, dus je hebt hier geen Rust voor nodig):
+<div class="pre"><pre><code>cd $HOME\stm32-engraver\Firmware\graver-controller
+.\tools\flash.ps1 -File $HOME\Downloads\graver-controller.bin</code></pre></div></li>
+<li>Zonder de kopie van het project: gebruik het venster van STM32CubeProgrammer, <a href="#nl-cubewin">Flashen met het venster</a>.</li>
+</ul>
+<p>Hoe dan ook: 24 V eruit, en de draaiknop ingedrukt houden terwijl je de USB insteekt.</p>
+
+<h3>Waar staat wat</h3>
+<div class="scroll"><table>
+<thead><tr><th>Wat</th><th>Waar</th></tr></thead>
+<tbody>
+<tr><td>De waarden die je afstelt</td><td><code>Firmware/graver-controller/src/config.rs</code></td></tr>
+<tr><td>Schermtekst, EN / NL / FR</td><td><code>Firmware/graver-controller/src/text.rs</code></td></tr>
+<tr><td>Flashprogramma voor Windows</td><td><code>Firmware/graver-controller/tools/flash.ps1</code></td></tr>
+<tr><td>Flashprogramma voor Linux / macOS</td><td><code>Firmware/graver-controller/tools/dfu.sh</code></td></tr>
+<tr><td>Build in de cloud</td><td><code>.github/workflows/firmware.yml</code></td></tr>
+<tr><td>Wat de firmware doet, en waarom</td><td><code>docs/adr/0002-firmware.md</code></td></tr>
+<tr><td>De printplaat zelf</td><td><code>docs/adr/0001-graver-controller-board.md</code></td></tr>
+<tr><td>Notities voor ontwikkelaars, pinindeling, features</td><td><code>Firmware/graver-controller/README.md</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="nl-flashing">
+<h2>De firmware flashen</h2>
+<div class="danger"><strong class="t">24 V eruit, elke keer.</strong> Alleen USB tijdens het flashen. Hou de knop nooit ingedrukt bij het aanzetten als er 24 V aangesloten is (veiligheidsregel 3). Op rev 1 ga je daarna terug naar 24 V met de labovoeding, opgedraaid vanaf 0 V (veiligheidsregel 2), niet door een netadapter in te pluggen die al aan staat.</div>
+
+<h3>Hoe de printplaat in flashmodus komt</h3>
+<p>In de microcontroller zit een klein programma dat in de fabriek ingebrand is, de "ROM-bootloader". Die kan een nieuwe firmware via USB ontvangen. Hij doet het flashen; je pc stuurt alleen de bytes. Windows noemt de printplaat in deze modus <strong>STM32 BOOTLOADER</strong>. De vakterm voor het protocol is <strong>DFU</strong>.</p>
+<p>Er zijn twee manieren, de handigste eerst:</p>
+<ol>
+<li><strong>Hou de draaiknop ingedrukt terwijl je de USB-kabel insteekt</strong>, en laat dan los. De firmware kijkt bij het opstarten naar de knop en geeft de beurt aan de ROM-bootloader.</li>
+<li><strong>Hou de knop BOOT0 ingedrukt en tik op NRST</strong> (de twee kleine knopjes op de printplaat). Dit werkt ook als de firmware op de printplaat kapot is; het is dus de reddingsroute. Hou BOOT0 ingedrukt tot na het loslaten van NRST.</li>
+</ol>
+<p><strong>In flashmodus blijft het scherm donker.</strong> Dat klopt: de graver-firmware draait niet. Aan het donkere scherm zie je dat het gelukt is. Trek na het flashen de USB eruit en steek hem er weer in (of tik op NRST), en het gewone scherm komt terug.</p>
+
+<h3 id="nl-cubeprog">Stap 4: STM32CubeProgrammer installeren</h3>
+<p>Dit is het eigen flashprogramma van ST. Op Windows is het de aanbevolen keuze, omdat het de USB-driver installeert die de printplaat nodig heeft, en omdat het het <code>.elf</code>-bestand van de build rechtstreeks kan schrijven.</p>
+<ol>
+<li>Ga naar <a href="https://www.st.com/en/development-tools/stm32cubeprog.html">st.com/en/development-tools/stm32cubeprog.html</a> en download de Windows-versie. <strong>Je hebt een gratis ST-account nodig</strong>; de site laat je er een aanmaken en een e-mailadres bevestigen voor de download start. Reken daar vijf minuten voor.</li>
+<li>Pak de download uit en start het installatieprogramma (<code>SetupSTM32CubeProgrammer-*.exe</code>). Aanvaard de standaardkeuzes. Zeg ja als het vraagt om de <strong>ST USB driver</strong> / <strong>STM32 bootloader driver</strong> te installeren: dat is het deel waardoor Windows de printplaat herkent.</li>
+<li>Het installeert in <code>C:\Program Files\STMicroelectronics\STM32Cube\STM32CubeProgrammer</code>. Het zet zichzelf niet in de PATH, en dat is in orde: <code>flash.ps1</code> zoekt in die map.</li>
+</ol>
+<p><strong>Controleer of Windows de printplaat ziet:</strong></p>
+<ol>
+<li>Trek de 24 V-voeding eruit.</li>
+<li>Hou de draaiknop ingedrukt, steek de USB-C-kabel in de pc, laat de draaiknop los.</li>
+<li>In PowerShell, in de map van het project (<code>Firmware\graver-controller</code>):
+<div class="pre"><pre><code>powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1 -List</code></pre></div>
+Je zoekt een regel met <code>STM32 BOOTLOADER</code>, <code>USB1</code> of <code>0483:df11</code>. Is de lijst leeg, zie dan <a href="#nl-trouble">Problemen oplossen</a>.</li>
+</ol>
+<h4>Over -ExecutionPolicy Bypass</h4>
+<p>Windows weigert standaard om PowerShell-scripts uit te voeren. Zet ofwel bij elke oproep het stuk ervoor zoals hierboven, ofwel sta lokale scripts een keer voorgoed toe:</p>
+<div class="pre"><pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre></div>
+<p>Antwoord <code>Y</code>. Daarna werkt <code>.\tools\flash.ps1</code> op zichzelf. Dit geldt alleen voor jouw gebruikersaccount.</p>
+
+<section id="nl-flashA" data-track="flashA">
+<h3>Flashen met het script (route A)</h3>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Vinkjes wissen</button></div>
+<ul class="ck">
+<li><span class="no">1</span>Trek de 24 V-voeding eruit.</li>
+<li><span class="no">2</span>Hou de draaiknop ingedrukt, steek de USB-C in, laat de draaiknop los. Het scherm blijft donker.</li>
+<li><span class="no">3</span>Voer in PowerShell, in <code>Firmware\graver-controller</code>, het commando hieronder uit. Het bouwt, kopieert de firmware naar <code>graver-controller.elf</code>, en schrijft ze naar de printplaat. Het eindigt met "Download verified successfully" van STM32CubeProgrammer en dan "Done." van het script.</li>
+<li><span class="no">4</span>Trek de USB eruit en steek hem er weer in (of tik op NRST). Het scherm komt op - in het Nederlands, als je de wijziging uit stap 5 deed.</li>
+<li><span class="no">5</span>Terug naar 24 V en controleer of het toestel werkt: de statusbalk moet naar <code>KLAAR</code> / <code>READY</code> gaan zodra het pedaal ingeplugd en losgelaten is. Op rev 1: labovoeding vanaf 0 V, zoals in teststap 2.</li>
+</ul>
+<div class="pre"><pre><code>.\tools\flash.ps1</code></pre></div>
+<p>Andere handige oproepen:</p>
+<div class="pre"><pre><code>.\tools\flash.ps1 -List                  # is the board in DFU mode?
+.\tools\flash.ps1 -Features bench        # bench build, NEVER for a class
+.\tools\flash.ps1 -File C:\path\fw.bin   # flash a file, do not build
+Get-Help .\tools\flash.ps1 -Full         # the script's own help</code></pre></div>
+<p class="legend">Wat er achter de # staat: is de printplaat in DFU-modus? / build voor de werkbank, NOOIT voor een klas / een bestand flashen, niet bouwen / de eigen hulp van het script.</p>
+</section>
+
+<section id="nl-cubewin" data-track="cubewin">
+<h3>Flashen met het venster van STM32CubeProgrammer (routes B en C)</h3>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Vinkjes wissen</button></div>
+<ul class="ck">
+<li><span class="no">a</span>Trek de 24 V-voeding eruit. Hou de draaiknop ingedrukt, steek de USB-C in, laat los.</li>
+<li><span class="no">b</span>Start STM32CubeProgrammer vanuit het menu Start.</li>
+<li><span class="no">c</span>Rechtsboven staat een keuzelijst met <code>ST-LINK</code>. Zet die op <strong>USB</strong>.</li>
+<li><span class="no">d</span>Klik op de knop met de ronde pijl (vernieuwen) naast "Port". Die moet <code>USB1</code> vinden. Blijft het leeg, dan staat de printplaat niet in DFU-modus - zie <a href="#nl-trouble">Problemen oplossen</a>.</li>
+<li><span class="no">e</span>Klik op <strong>Connect</strong> (verbinden). Het logvenster onderaan moet het toestel melden.</li>
+<li><span class="no">f</span>Ga naar het tabblad <strong>Erasing &amp; Programming</strong> (wissen en programmeren; het tweede icoon langs de linkerrand).</li>
+<li><span class="no">g</span>Kies met <strong>Browse</strong> het uitgepakte <code>graver-controller.elf</code>. Koos je toch de <code>.bin</code>, zet dan ook "Start address" op <code>0x08000000</code>. De <code>.elf</code> heeft geen adres nodig; dat zit er al in.</li>
+<li><span class="no">h</span>Vink <strong>Verify programming</strong> (controleren) en <strong>Run after programming</strong> (daarna starten) aan.</li>
+<li><span class="no">i</span>Klik op <strong>Start Programming</strong>. Het duurt een paar seconden en eindigt met "File download complete" en "Verified".</li>
+<li><span class="no">j</span>Klik op <strong>Disconnect</strong>, trek de USB eruit, steek hem er weer in. De nieuwe firmware draait.</li>
+<li><span class="no">k</span>Terug naar 24 V (op rev 1: labovoeding opgedraaid vanaf 0 V, nooit inpluggen terwijl ze aan staat).</li>
+</ul>
+</section>
+
+<h3>Alternatief: dfu-util en Zadig</h3>
+<p>STM32CubeProgrammer is de aanbevolen manier om te flashen op Windows. <code>dfu-util</code> is een kleiner, open-source alternatief waar <code>flash.ps1</code> op terugvalt, en dat <code>tools/dfu.sh</code> gebruikt op Linux en macOS. Op Windows vraagt het een extra stap: Windows laat een algemeen programma pas met de printplaat praten als er een geschikte driver aan gekoppeld is.</p>
+<ol>
+<li>Installeer dfu-util: <code>winget install dfu-util</code> in PowerShell, of download het van <a href="https://dfu-util.sourceforge.net/">dfu-util.sourceforge.net</a> en zet <code>dfu-util.exe</code> ergens in je PATH.</li>
+<li>Installeer de WinUSB-driver met Zadig:
+<ol type="a">
+<li>Download Zadig van <a href="https://zadig.akeo.ie/">zadig.akeo.ie</a>. Het hoeft niet ge&iuml;nstalleerd te worden.</li>
+<li>Zet de printplaat in DFU-modus (24 V eruit, draaiknop ingedrukt houden terwijl je de USB insteekt).</li>
+<li>Start Zadig. Menu <strong>Options</strong> -&gt; vink <strong>List All Devices</strong> aan (alle toestellen tonen).</li>
+<li>Kies in de keuzelijst <strong>STM32 BOOTLOADER</strong>. Controleer of de USB ID eronder <code>0483 DF11</code> toont. <strong>Staat daar iets anders, stop dan</strong> - je staat op het punt de driver van een ander toestel te vervangen.</li>
+<li>Zet de doeldriver (het vak rechts) op <strong>WinUSB</strong>.</li>
+<li>Klik op <strong>Replace Driver</strong> en wacht. Het kan een minuut duren.</li>
+</ol></li>
+<li>Flash met <code>.\tools\flash.ps1</code>. Het script merkt dat STM32CubeProgrammer ontbreekt, zet de firmware om naar een kale <code>.bin</code> en roept <code>dfu-util -a 0 -s 0x08000000:leave -D graver-controller.bin</code> op. Voor het omzetten van de <code>.elf</code> naar een <code>.bin</code> is een <code>objcopy</code> nodig. Zegt het script dat het er geen vindt:
+<div class="pre"><pre><code>rustup component add llvm-tools
+cargo install cargo-binutils</code></pre></div></li>
+</ol>
+<p>Na stap 2 gebruikt de printplaat WinUSB in plaats van de driver van ST, en dat kan STM32CubeProgrammer in de war brengen. Wil je later terug naar STM32CubeProgrammer, gebruik dan opnieuw Zadig en kies de driver van ST, of verwijder het toestel in Apparaatbeheer (Device Manager; vink het vakje aan om ook de driver te verwijderen, "delete the driver software") en steek het opnieuw in.</p>
+</section>
+
+<section id="nl-trouble">
+<h2>Problemen oplossen</h2>
+<div class="note">Tijdens de bouw en de vier teststappen: klopt een resultaat niet met wat deze handleiding zegt, stop dan en bel Jan. Stopt het handstuk niet als je het pedaal loslaat? Zet eerst de voeding uit.</div>
+
+<h3>De printplaat staat niet in de lijst / "No STM32 device in DFU mode connected"</h3>
+<p>Gerangschikt naar hoe vaak het de oorzaak is:</p>
+<ol>
+<li><strong>Ze staat niet in DFU-modus.</strong> Het moment van de knoptruc telt: hou de knop <em>ingedrukt</em>, steek <em>dan</em> de USB in, hou nog een seconde vast, en laat dan los. Gaat het scherm aan, dan is de gewone firmware gestart - trek de USB eruit en probeer opnieuw.</li>
+<li><strong>Gebruik de reddingsroute.</strong> Hou <strong>BOOT0</strong> ingedrukt, tik op <strong>NRST</strong>, laat NRST los, en laat dan BOOT0 los. Dit hangt niet af van een gezonde firmware op de printplaat; dit is dus de manier om op te vertrouwen.</li>
+<li><strong>De kabel kan alleen laden.</strong> Veel USB-C-kabels, vooral die bij gsm-laders, hebben geen datadraden. Probeer een andere kabel, liefst een die je al gebruikte voor een schijf of om bestanden van een gsm over te zetten.</li>
+<li><strong>Geen driver.</strong> Open Apparaatbeheer (Windows-toets, typ "apparaatbeheer", of "device manager" op een Engelstalige Windows). Met de printplaat ingeplugd en in DFU-modus moet je "STM32 BOOTLOADER" zien onder "Universal Serial Bus-apparaten" ("Universal Serial Bus devices"). Zie je in de plaats een "Onbekend apparaat" met een geel waarschuwingsdriehoekje? Installeer STM32CubeProgrammer opnieuw en laat het zijn USB-driver installeren, of koppel WinUSB met Zadig zoals hierboven.</li>
+<li><strong>Iets anders heeft ze open.</strong> Sluit het venster van STM32CubeProgrammer als je het script gebruikt, en sluit een eventuele sessie van STM32CubeIDE.</li>
+<li><strong>De USB-poort.</strong> Probeer een poort rechtstreeks op de pc, niet op een hub of een beeldscherm.</li>
+</ol>
+
+<h3>Het scherm blijft donker na het flashen</h3>
+<p>Trek de USB eruit en steek hem er weer in, of tik op NRST. Liet het flashprogramma de printplaat in DFU-modus staan (ze deed geen "leave"), dan lost stroom af en aan het op. Blijft het scherm donker met 24 V aangesloten en de USB eruit, flash dan een firmware waarvan je weet dat ze werkt (die bij de laatste <code>fw-v*</code>-Release).</p>
+
+<h3>Het bouwen mislukt</h3>
+<p>Lees de eerste regel die begint met <code>error</code>. Die noemt een bestand en een regel.</p>
+<div class="scroll"><table>
+<thead><tr><th>De fout zegt</th><th>Oorzaak</th></tr></thead>
+<tbody>
+<tr><td><code>expected integer, found floating-point number</code></td><td>Je schreef <code>20.0</code> waar een geheel getal hoort.</td></tr>
+<tr><td><code>expected ;</code></td><td>Je wiste de puntkomma op het einde van de regel.</td></tr>
+<tr><td><code>cannot find value X in this scope</code></td><td>Je veranderde een naam in plaats van een waarde.</td></tr>
+<tr><td><code>linker not found</code> / <code>cc.exe not found</code></td><td>De host triple van Rust is fout; zie het einde van stap 3.</td></tr>
+</tbody></table></div>
+<p>Om terug te gaan naar een werkende toestand, gooi je je wijzigingen weg:</p>
+<div class="pre"><pre><code>git checkout -- src/config.rs</code></pre></div>
+
+<h3>De firmware bouwt en flasht, maar het toestel doet raar</h3>
+<ul>
+<li>Het scherm staat ondersteboven: <code>ROTATION</code> in <code>src/config.rs</code>.</li>
+<li>De knop heeft twee klikken nodig per stap, of een klik verzet twee stappen: <code>COUNTS_PER_DETENT</code> in <code>src/config.rs</code>.</li>
+<li>De statusbalk toont <code>VOEDING LAAG</code> (<code>LOW VIN</code>): er is geen 24 V aangesloten, of de gemeten spanning is lager dan <code>VIN_MIN_FIRE_MV</code>. Met alleen USB is dit normaal en juist.</li>
+<li>De statusbalk toont <code>PEDAAL?</code> (<code>PEDAL?</code>): de Windows-notities zeggen dat het pedaal niet ingeplugd is, of dat het een monostekker is, en dat de firmware zonder pedaal niet slaat. Op rev 1 toont een niet ingeplugd pedaal KLAAR (zie <a href="#nl-messages">Schermmeldingen</a>); PEDAAL? betekent daar een gebroken of kortgesloten pedaaldraad: bel Jan.</li>
+<li>De statusbalk toont <code>PEDAAL OMHOOG</code> (<code>RELEASE PEDAL</code>): haal je voet een keer van het pedaal. De firmware wil het pedaal in rust zien voor ze slaat.</li>
+<li>Iets anders: flash eerst de laatste firmware waarvan je weet dat ze werkt. Dan weet je of het aan je wijziging ligt of aan de hardware.</li>
+</ul>
+
+<h3>Optioneel: het eigen logboek van de firmware bekijken</h3>
+<p>De firmware schrijft een logboek (<code>defmt</code>) dat uitlegt wat ze doet: toestandswissels, acties in het menu, instellingen die geladen worden. Om het te lezen heb je een <strong>debugprobe</strong> nodig op de SWD-pinnen van de printplaat - een ST-Link V2-kloon van 10 euro volstaat - en <a href="https://probe.rs/">probe-rs</a>:</p>
+<div class="pre"><pre><code>cargo install probe-rs-tools --locked
+cargo run --release</code></pre></div>
+<p><code>cargo run</code> flasht via SWD en toont daarna het logboek. <code>DEFMT_LOG</code> in <code>.cargo\config.toml</code> bepaalt hoeveel detail; <code>debug</code> voegt een regel per slag toe. Dit is helemaal optioneel en niet nodig om een waarde te veranderen en te flashen. Het is wat je gebruikt als het toestel iets onverklaarbaars doet.</p>
+</section>
+
+<section id="nl-jan" data-track="jan">
+<h2>Lijst van Jan: klaar voor de overdracht</h2>
+<p>Alles wat op een rev 1-printplaat echte elektronicakennis vraagt. Jan doet elk punt op beide printplaten, schrijft het serienummer met een stift op de opdruk, en geeft een afgevinkte kopie mee met de printplaat.</p>
+<p class="status">Status: nog niet overgedragen.</p>
+<details class="jan-list">
+<summary>Open de lijst van Jan (A1-A12)</summary>
+<div class="prog"><span class="count"></span><span class="bar"><i></i></span><button class="reset" type="button">Vinkjes wissen</button></div>
+
+<h3><span class="code">A1</span> Waarom rev 1 dit nodig heeft</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Probleem op rev 1</th><th>Gevolg</th><th>Opgelost door</th></tr></thead>
+<tbody>
+<tr><td data-l="Probleem">F101 is 0437001.WR, een SNELLE zekering van 1 A</td><td data-l="Gevolg">24 V inpluggen terwijl ze aan staat, op C101 (470 uF), doet ze doorslaan (bij printplaat 1 gebeurd)</td><td data-l="Opgelost door">A2</td></tr>
+<tr><td data-l="Probleem">R407 is een pull-UP van 100k op de tip van het pedaal</td><td data-l="Gevolg">Zonder pedaal leest het ongeveer 1,65 V = half ingedrukt: het kan slaan</td><td data-l="Opgelost door">A3</td></tr>
+<tr><td data-l="Probleem">R202 (pull-down op GATE_IN) is 100k</td><td data-l="Gevolg">Toestand van de FET in de ROM-bootloader met 24 V aanwezig is niet gecontroleerd</td><td data-l="Opgelost door">A4</td></tr>
+<tr><td data-l="Probleem">NTC (J201.3) loopt rechtstreeks naar PB1</td><td data-l="Gevolg">24 V of de piek van de spoel op die draad maakt de pin van de MCU kapot</td><td data-l="Opgelost door">A5</td></tr>
+<tr><td data-l="Probleem">Elke connector behalve USB-C is een rij kale gaten van 1,0 mm</td><td data-l="Gevolg">Kabelbomen moeten gesoldeerd worden, of er moeten headers in</td><td data-l="Opgelost door">A6</td></tr>
+<tr><td data-l="Probleem">GND-pads zitten vol aan het In1-vlak (geen thermal relief)</td><td data-l="Gevolg">Moeilijke soldeerverbindingen; niet voor een beginner</td><td data-l="Opgelost door">A6, A7</td></tr>
+</tbody></table></div>
+
+<h3><span class="code">A2</span> F101: snelle zekering vervangen door een PTC</h3>
+<ul class="ck">
+<li>Verwijder F101 (1206, bij J101; opdruk "F101"). Hete lucht, of twee bouten.</li>
+<li>Plaats Littelfuse 1206L035/30WR (LCSC C2153989): 0,35 A hold, 0,75 A trip, herstelt zichzelf. Ze schakelt op warmte, dus de inschakelstroom naar C101 doet ze niet afslaan.</li>
+<li>Gedocumenteerde alternatieven (<code>Hardware/graver-controller/docs/parts-power.md</code>): R+O SMD1206-050-30 (C46641016, 0,5 A hold, maar Imax maar 40 A), of een trage zekering van 2 A in 1206 (overleeft de inschakelstroom, maar veroudert bij elke keer inpluggen onder spanning). Nooit een draadbrug in een kast die de werkbank verlaat.</li>
+<li>Meten: J101 pad 2 (+) naar de VIN-kant van F101 meet enkele ohm of minder.</li>
+</ul>
+<div class="photo">Foto: plaats van F101 voor en na, met leesbare opdruk van de PTC</div>
+<p>De PTC is op papier gekozen. <span class="jan">noteer of een printplaat met PTC al echt een keer 24 V inpluggen onder spanning overleefd heeft.</span> Tot dan blijft veiligheidsregel 2 "nooit onder spanning inpluggen, opdraaien vanaf 0 V".</p>
+
+<h3><span class="code">A3</span> Pedaal: R407 eraf, pull-down in de plaats</h3>
+<p>Beslist op 2026-12-06 (vervangt het plan van 2026-11-04 met "100k aan de bus").</p>
+<ul class="ck">
+<li>Haal R407 eraf (0603, 100k, naast J402). Verwijder ze volledig.</li>
+<li>Plaats een 100k op de PRINTPLAAT, aan de onderkant, tussen pad 1 (T) en pad 2 (RN) van J402; RN is GND op rev 1. Een bedrade weerstand van 1/4 W, gesoldeerd aan de twee pinnen van de header, is goed; doe krimpkous over de pootjes.</li>
+<li>Geen weerstand aan de GX12-3-bus (beide geplaatst = 50k, en dat buigt de curve van het pedaal).</li>
+<li>Controle, geen pedaal ingeplugd, kabelboom aangesloten: J402 pad 1 naar GND meet ongeveer 100k.</li>
+</ul>
+<p>Waarom op de printplaat: met R407 weg en de 100k aan de bus, laat een kabelboom van het pedaal die losgekoppeld is of loskomt bij J402 de TIP zweven (alleen C405 10 nF en U401 hangen aan die pad), en een zwevende TIP kan lezen als "pedaal ingedrukt". Op de printplaat dekt de pull-down ook een losse of ontbrekende kabelboom af, net als op rev 2. Pad 2 wordt niet gebruikt door de bedrading van het TIG-pedaal.</p>
+<div class="photo">Foto: pads van R407 leeg; de 100k op de pinnen van J402 (onderkant)</div>
+
+<h3><span class="code">A4</span> R202 en DFU: flashen met de 24 V eruit</h3>
+<ul class="ck">
+<li>R202 blijft 100k op rev 1 (rev 2 heeft 10k). Of de ingang van de gatedriver laag blijft in de ROM-bootloader met 24 V aanwezig, is NIET gecontroleerd (bringup-checklist C5b). Dus: alleen flashen via USB, zonder 24 V aangesloten.</li>
+<li>Optioneel, als je DFU in het veld wil: doe bringup-checklist C5b op een printplaat (24 V aan, BOOT0 + RESET, meet GATE_IN en of COIL_NEG nog VIN leest via een 10k). Tot dan krijgt de bouwer te horen de knop nooit ingedrukt te houden als er 24 V aangesloten is (veiligheidsregel 3).</li>
+</ul>
+
+<h3><span class="code">A5</span> NTC-ingang niet beschermd</h3>
+<p>Op rev 1 gaat pad 3 van J201 rechtstreeks naar de MCU (PB1), met alleen R217 10k pull-up en C207 100 nF. Rev 2 voegt R218 en een BAT54S-clamp toe. Een kortsluiting in de kabel van het handstuk tussen de NTC-draad en de spoeldraden (ongeveer 54 V bij elke slag op COIL_NEG, 24 V op VIN) maakt de pin kapot, misschien de hele chip.</p>
+<ul class="ck">
+<li><span class="jan">beslis per kast of de NTC op rev 1 wel aangesloten wordt.</span> Zonder NTC toont de firmware "--" als temperatuur van het handstuk, en doet de uitschakeling bij 70 C niets (temp None = toegelaten, analog.rs). Met NTC kan een beschadigde handstukkabel de printplaat kapotmaken.</li>
+<li>Niet aangesloten: laat pin 3 van GX12-4 / pad 3 van J201 leeg en laat het de bouwer weten (tabel van de handstukbus in B5).</li>
+</ul>
+
+<h3><span class="code">A6</span> Headers in de gaten voor de kabelbomen (JST-XH, met codering)</h3>
+<p>Aanbevolen: plaats JST-XH-headers met codering voor doorsteekmontage (B4B-XH-A, B7B-XH-A, insteken van boven) in de gaten van rev 1, zodat elke kabelboom ingeplugd wordt en de stekker maar op een manier past.</p>
+<div class="scroll"><table>
+<thead><tr><th>Rij</th><th>Pads</th><th>XH-header</th><th>Opdruk op rev 1 (pad 1 eerst)</th></tr></thead>
+<tbody>
+<tr><td>J201 handstuk</td><td>4</td><td>XH 4-polig</td><td>VI CN NT G</td></tr>
+<tr><td>J401 scherm</td><td>7</td><td>XH 7-polig</td><td>G 3V CL DA RS DC BL</td></tr>
+<tr><td>J402 pedaal</td><td>4</td><td>XH 4-polig</td><td>T RN R S</td></tr>
+<tr><td>J403 draaiknop</td><td>4</td><td>XH 4-polig</td><td>A G B SW</td></tr>
+<tr><td>J101 voeding in</td><td>2, steek 5,4 mm</td><td>geen (er past geen header)</td><td>G +</td></tr>
+<tr><td>J302 SWD</td><td>5</td><td>al geplaatst door JLC</td><td></td></tr>
+</tbody></table></div>
+<p>Pad 1 is de vierkante pad, en de meest linkse als je de opdruk leest.</p>
+<p>Controle of het past, berekend uit de footprint (bordbestand van rev 1: boorgat 1,0 mm, pad 1,7 mm, steek 2,54 mm) en de gebruikelijke XH-gegevens (steek 2,50 mm, vierkante pin van 0,64 mm). Controleer beide voor je 2 x 4 headers koopt:</p>
+<ul>
+<li>Steek: de fout is 0,04 mm per stap. 4-polig: de buitenste pinnen zitten 0,06 mm naast het midden van hun gat; 7-polig: 0,12 mm.</li>
+<li>Gat: een vierkante pin van 0,64 mm heeft een diagonaal van 0,91 mm. In een gat van 1,00 mm blijft er dus 0,045 mm per kant over op de diagonaal, min de tolerantie van de metallisatie. In de lengte van de rij is er 0,18 mm per kant. Met de hoeken in het gat past de 4-polige header net (hoekstraal ongeveer 0,50 mm in een gatstraal van 0,50 mm); de buitenste pinnen van de 7-polige niet (ongeveer 0,54 mm): die moeten een beetje buigen in de behuizing of erin geduwd worden.</li>
+<li><span class="jan">probeer een XH 4-polige en een XH 7-polige header in een rev 1-printplaat, en vergelijk de aanbevolen gatmaat in de datasheet van JST XH met 1,0 mm afgewerkt.</span> Gaat de 7-polige er niet netjes in, gebruik dan alleen op J401 een rechte header van 2,54 mm, met een gecodeerde behuizing of een duidelijke markering: een omgekeerde schermstekker zet +3V3 op GND.</li>
+</ul>
+<p>Solderen: alle vier de rijen hebben een GND-pad zonder thermal relief (J201 pad 4, J401 pad 1, J402 pads 2 en 4, J403 pad 2). Grote beitelpunt, 380-400 C loodvrij, de printplaat voorverwarmen (HANDOFF "Rev 1 hand soldering").</p>
+<ul class="ck">
+<li><span class="jan">naar welke kant de vergrendeling van de XH-header wijst (naar de rand van de printplaat of ervan weg).</span> Op alle vier de rijen hetzelfde, en de stekkers van de kabelbomen daarop afgestemd.</li>
+<li>Headers aan de BOVENkant, recht, plat op de printplaat.</li>
+<li><span class="jan">controleer of een XH-stekker plus de bocht in de draad vrij blijft van het deksel.</span> De controlevolumes van de kast (<code>Box/README.md</code>, "BoardHeaders") gaan uit van een Dupont-behuizing van 14 mm op de headers van rev 2; de omtrek van de printplaat, de gaten en de plaats van de connectoren zijn gelijk op rev 1 en rev 2.</li>
+</ul>
+<div class="photo">Foto: de vier XH-headers geplaatst, bovenkant, richting van de vergrendeling zichtbaar</div>
+<h4>Het gevaar van 24 V op de verkeerde plaats (acties)</h4>
+<p>Het gevaar zelf staat uitgelegd bij <a href="#nl-wiring">Bekabeling</a> (detail voor rev 1: pad 1 van het handstuk komt op de tip van het pedaal, waar U401 een ESD-diode van 5 V is, of op ENC_A, een pin van de MCU; een pedaal- of draaiknopstekker op J201 laat de schakelaar van de draaiknop VIN en COIL_NEG verbinden).</p>
+<ul class="ck">
+<li>Label elke header op de printplaat EN elke stekker van de kabelbomen met zijn naam en een kleur. <span class="jan">bevestig de kleuren; voorstel: handstuk ROOD, pedaal BLAUW, draaiknop GEEL, scherm WIT (lakstift of krimpkous op de behuizing, en een bijpassende stip naast de header).</span></li>
+<li>Optionele codering voor het pedaal: pad 2 van J402 wordt niet gebruikt. Trek pin 2 uit de header van J402 (of knip ze gelijk af) en steek een blind contact of een stukje pin in holte 2 van de pedaalstekker: de pedaalstekker past dan alleen nog op J402. Dat verhindert niet dat de handstukstekker op J402 gaat.</li>
+<li>Optie die het ergste geval helemaal wegneemt: geen header op J201; soldeer de kabelboom van het handstuk rechtstreeks in de gaten van J201 (ADR 0003 Decision 9, zoals oorspronkelijk gepland). Dan is er geen 24 V-stekker die op de verkeerde plaats kan. <span class="jan">header of gesoldeerde kabelboom op J201.</span></li>
+</ul>
+
+<h3><span class="code">A7</span> Voedingskabel in J101</h3>
+<p>De voeding komt binnen via een DC-inbouwbus (barrel jack) in de achterwand van het deksel, linksachter (<code>Box/README.md</code>, ADR 0006; schroefdraad 12,3 mm, gat 12,6 mm, moer aan de binnenkant). De netadapter wordt in de bus gestoken, dus zijn stekker trekt aan de bus en nooit aan een soldeerverbinding: geen kabelgat, geen kabelbinder. De weg: stekker van de netadapter -&gt; voedingsbus (achterwand) -&gt; twee korte draden gesoldeerd aan de lipjes van de bus -&gt; gesoldeerd in J101.</p>
+<p>J101 is twee gaten van 1,75 mm met een steek van 5,4 mm (pad 1 G, pad 2 +); er past geen header. Pad 1 is een GND-pad zonder thermal relief, dus soldeert Jan hier beide draden in J101; de bouwer soldeert de andere uiteinden aan de lipjes van de bus (B6).</p>
+<ul class="ck">
+<li>Twee draden in J101: GND in pad 1, +24V in pad 2, van de bovenkant, gesoldeerd aan de onderkant. Vertin de losse uiteinden en markeer de + draad.</li>
+<li><span class="jan">draadkleuren en draaddikte van de twee draden van de bus, en hun lengte: lang genoeg om J101 te bereiken met het deksel open achter de bak (B6).</span></li>
+<li data-ck="ck-jan-jack-part"><span class="jan">het gekochte onderdeel, de maat van de moer (JACK_NUT 15 mm sleutelwijdte in de kast is een gok), de diameter en diepte van het lichaam (gokken: 13 mm en 20 mm); meet ze en pas de cellen van de kast aan.</span></li>
+<li data-ck="ck-jan-jack-polarity"><span class="jan">bevestig dat de netadapter van de klas plus op de middenpin heeft (+24V op de middenpin), en welk lipje van de bus de middenpin is en welk de mantel (een derde, schakelaarlipje blijft vrij).</span></li>
+<li>Meten, voor er stroom op komt: J101 + naar G geen kortsluiting.</li>
+</ul>
+<div class="photo">Foto: twee draden van de bus gesoldeerd in J101, beide kanten, met de polariteit gemarkeerd</div>
+
+<h3><span class="code">A8</span> Kabelbomen</h3>
+<p>De bouwer soldeert alleen de GX12-cupjes en de twee lipjes van de voedingsbus. Jan levert elke kabelboom met de stekker voor de printplaat al gemaakt en het uiteinde voor de bus klaar.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Kabelboom</th><th>Kant printplaat</th><th>Andere kant</th><th>Draden</th><th>Lengte</th></tr></thead>
+<tbody>
+<tr><td data-l="Kabelboom">Handstuk</td><td data-l="Kant printplaat">XH-4-stekker voor J201 (of gesoldeerd, A6)</td><td data-l="Andere kant">vertinde uiteinden voor de cupjes van de GX12-4-bus</td><td data-l="Draden">4 (3 zonder NTC)</td><td data-l="Lengte">ongeveer 100 mm (ADR 0006)</td></tr>
+<tr><td data-l="Kabelboom">Pedaal</td><td data-l="Kant printplaat">XH-4-stekker voor J402, holte 2 leeg</td><td data-l="Andere kant">vertinde uiteinden voor de cupjes van de GX12-3-bus</td><td data-l="Draden">3 (pads 1, 3, 4)</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Kabelboom">Draaiknop</td><td data-l="Kant printplaat">XH-4-stekker voor J403</td><td data-l="Andere kant">door Jan aan de lipjes van de draaiknop gesoldeerd</td><td data-l="Draden">4</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Kabelboom">Scherm</td><td data-l="Kant printplaat">XH-7-stekker voor J401</td><td data-l="Andere kant">7-polige vrouwelijke Dupont-behuizing voor de header van de module</td><td data-l="Draden">7</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Kabelboom">Voeding</td><td data-l="Kant printplaat">door Jan in J101 gesoldeerd (A7)</td><td data-l="Andere kant">vertinde uiteinden voor de lipjes van de voedingsbus</td><td data-l="Draden">2</td><td data-l="Lengte"><span class="jan short">Jan (A7)</span></td></tr>
+</tbody></table></div>
+<ul class="ck">
+<li>De kleuren van de kabelboom van het handstuk volgen ADR 0001 (gelijk op alle handstukken en verloopkabels): pin 1 COIL+ rood, pin 2 COIL- zwart, pin 3 NTC wit, pin 4 NTC-retour groen.</li>
+<li><span class="jan">draadkleuren voor de kabelbomen van pedaal, draaiknop en scherm.</span></li>
+<li>Draaiknop: A, C (de middelste van de drie lipjes), B aan een kant; de twee lipjes van de schakelaar aan de andere kant. C gaat naar pad 2 van J403 (GND) en wordt aan de draaiknop zelf doorverbonden met een lipje van de schakelaar; het andere lipje van de schakelaar gaat naar pad 4 (SW). A naar pad 1, B naar pad 3 (ADR 0003 Decision 9).</li>
+<li>Scherm: volg de NAMEN die op de module gedrukt staan, niet de plaats (sommige 7-polige modules wisselen RES en DC om): J401 1 GND, 2 VCC (+3V3), 3 SCL, 4 SDA, 5 RES, 6 DC, 7 BLK.</li>
+<li>Hou de kabelboom van de draaiknop weg van die van het handstuk (de A/B-lijnen verlaten de printplaat via 10k).</li>
+</ul>
+<div class="photo">Foto: de vier kabelbomen uitgelegd en gelabeld</div>
+
+<h3><span class="code">A9</span> Het pedaal en zijn stekker</h3>
+<p>De eigen stekker van het TIG-pedaal wordt eraf geknipt en er komt een MANNELIJKE GX12-3-stekker op. De pinindeling verschilt per merk: meet ze eerst (waarde van de potmeter 5k-50k, gelijkmatig verloop, schakelaar sluit vlak na het begin van de slag; HANDOFF "Pedal").</p>
+<div class="scroll"><table>
+<thead><tr><th>Draad van het pedaal</th><th>Pad op J402</th><th>GX12-3-pin</th></tr></thead>
+<tbody>
+<tr><td>loper van de potmeter</td><td>1 TIP</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>bovenkant potmeter, via de microschakelaar van het pedaal</td><td>3 RING (3V3 via 1k)</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>onderkant potmeter</td><td>4 SLV (GND)</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>-</td><td>2 RN: niet aangesloten</td><td>-</td></tr>
+</tbody></table></div>
+<ul class="ck">
+<li><span class="jan">leg de GX12-3-pinnummers hierboven vast en gebruik dezelfde nummers in de tabel van de bus in de kast (B5).</span></li>
+<li>Nooit een GX12-4-stekker of -bus voor het pedaal: die past in de handstukbus en zet 24 V op het pedaal.</li>
+</ul>
+<div class="photo">Foto: GX12-3-stekker op de pedaalkabel, cupjes met zichtbare pinnummers</div>
+
+<h3><span class="code">A10</span> Firmware</h3>
+<ul class="ck">
+<li>Flash de huidige <code>master</code>-firmware via USB DFU (<code>Firmware/graver-controller/tools/dfu.sh</code>; BOOT0 + RESET op een lege chip) of SWD (<code>probe-rs run --chip STM32F411CEUx</code>). Alleen USB, geen 24 V (A4).</li>
+<li>Na het herstarten: scherm aan, hartslag-led D301 knippert.</li>
+<li><span class="jan">noteer de geflashte firmware-commit: ______ .</span></li>
+</ul>
+
+<h3><span class="code">A11</span> Eerste 24 V, eerste slag (Jan, labovoeding)</h3>
+<p>Nog op geen enkele printplaat gedraaid. Volg <code>docs/bringup-checklist.md</code> A3 en A6.</p>
+<ul class="ck">
+<li>Labovoeding op J101, 0 V, stroombegrenzing 100 mA. Langzaam opdraaien naar 20 V: D104 groen aan, +5V 4,93-4,95 V, +3V3 3,25-3,35 V. U101 start rond 14 V.</li>
+<li><span class="jan">ruststroom bij 20 V en 24 V op printplaat 1: ____ mA.</span> Deze handleiding geeft dat getal aan de bouwer (teststap 2).</li>
+<li>Naar 24 V: VIN op het scherm wijkt maximaal 0,5 V af van de voeding.</li>
+<li>Gate uit: COIL_NEG leest ongeveer VIN via een 10k vanaf VIN.</li>
+<li>Pedaal: hiel leest 0, teen leest vol; pedaal niet ingeplugd leest 0 (C5).</li>
+<li>Handstuk op 24 V, grens 500 mA: slaat, tempo volgt het pedaal, loslaten stopt het meteen.</li>
+<li>NTC (indien aangesloten): ongeveer kamertemperatuur.</li>
+<li>Doorgangstest B1 uit de bringup-checklist op elke afgewerkte kast, voor de bouwer ze aanzet.</li>
+</ul>
+
+<h3><span class="code">A12</span> Wat naar de bouwer gaat</h3>
+<ul class="ck">
+<li>2 voorbereide printplaten (A2-A11 afgevinkt), 2 sets kabelbomen, 2 pedalen met GX12-3-stekker, 2 handstukken met GX12-4-stekker.</li>
+<li>Deze handleiding, met elk punt "wacht op Jan" ingevuld, en de onderdelen uit B1.</li>
+</ul>
+</details>
+</section>
+
+<footer>
+<p>Bronnen: <code>docs/build-guide-rev1.md</code> en <code>docs/windows-firmware.md</code> in <a href="https://github.com/delandtj/stm32-engraver">delandtj/stm32-engraver</a>, die steunen op docs/HANDOFF.md, docs/bringup-checklist.md, docs/bench-rig.md, docs/adr/0001 (connector en kleuren van het handstuk), docs/adr/0003 Decision 9 (padrijen en pinvolgorde), docs/adr/0006 en Box/README.md (kast, bevestigingsmateriaal, montage), Hardware/graver-controller/docs/parts-power.md (F101), Firmware/graver-controller/README.md en src/control.rs, src/text.rs, src/ui.rs (statusbalk), en het bordbestand van rev 1 bij tag <code>rev1-ordered</code> (opdruk, boorgaten, netten).</p>
+</footer>
+</main>
+</div>
+
+<script>
+{
+const KEY = 'graver-rev1-manual:';
+const store = {
+  get(k){ try { return localStorage.getItem(KEY + k); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem(KEY + k, v); } catch (e) {} },
+  del(k){ try { localStorage.removeItem(KEY + k); } catch (e) {} }
+};
+
+/* user-visible strings made by this script, per language */
+const T = {
+  en: {
+    count: (d, n) => d + ' of ' + n + ' done',
+    confirm: 'Clear all ticks in this section?',
+    jan: (d, n, o) => 'Status: ' + d + ' of ' + n + ' items ticked; ' + o + ' places still marked "waiting for Jan". Do not start the build until Jan has handed this over complete.',
+    copy: 'Copy', copied: 'Copied', select: 'Select it',
+    title: 'Graver Box Build Manual'
+  },
+  nl: {
+    count: (d, n) => d + ' van ' + n + ' klaar',
+    confirm: 'Alle vinkjes in dit deel wissen?',
+    jan: (d, n, o) => 'Status: ' + d + ' van ' + n + ' punten afgevinkt; ' + o + ' plaatsen wachten nog op Jan. Begin niet aan de bouw voor Jan dit volledig heeft overgedragen.',
+    copy: 'Kopieer', copied: 'Gekopieerd', select: 'Selecteer zelf',
+    title: 'Graver Box Bouwhandleiding'
+  }
+};
+const langOf = el => (el.closest('.L') || document.documentElement).getAttribute('lang') === 'nl' ? 'nl' : 'en';
+
+/* turn each li in ul.ck into a labelled checkbox; the storage key
+   (ck-<track>-<n>) is the same in both languages, the element id is not.
+   An li with data-ck keeps that key and does not count, so items added
+   later never shift the numbered keys (saved ticks survive) */
+const tracks = Array.from(document.querySelectorAll('[data-track]'));
+const owner = el => el.closest('[data-track]');
+const keyOf = box => box.dataset.key;
+tracks.forEach(sec => {
+  let n = 0;
+  const pre = langOf(sec) === 'nl' ? 'nl-' : '';
+  sec.querySelectorAll('ul.ck').forEach(ul => {
+    if (owner(ul) !== sec) return;
+    ul.querySelectorAll(':scope > li').forEach(li => {
+      const fixed = li.dataset.ck;
+      if (!fixed) n += 1;
+      const key = fixed || ('ck-' + sec.dataset.track + '-' + n);
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.id = pre + key;
+      box.dataset.key = key;
+      box.checked = store.get(key) === '1';
+      const span = document.createElement('span');
+      while (li.firstChild) span.appendChild(li.firstChild);
+      label.appendChild(box);
+      label.appendChild(span);
+      li.appendChild(label);
+    });
+  });
+});
+
+const ownBoxes = sec => Array.from(sec.querySelectorAll('ul.ck input[type=checkbox]')).filter(b => owner(b) === sec);
+const ownProg = sec => Array.from(sec.querySelectorAll('.prog')).find(p => owner(p) === sec);
+
+const update = sec => {
+  const t = T[langOf(sec)];
+  const boxes = ownBoxes(sec);
+  const done = boxes.filter(b => b.checked).length;
+  const prog = ownProg(sec);
+  if (prog) {
+    prog.querySelector('.count').textContent = t.count(done, boxes.length);
+    prog.querySelector('.bar i').style.width = (boxes.length ? (100 * done / boxes.length) : 0) + '%';
+  }
+  if (sec.dataset.track === 'jan') {
+    const open = sec.querySelectorAll('.jan').length;
+    const st = sec.querySelector('.status');
+    if (st) st.textContent = t.jan(done, boxes.length, open);
+  }
+};
+
+/* keep the same key ticked in the other language */
+const mirror = (key, on) => {
+  document.querySelectorAll('ul.ck input[type=checkbox]').forEach(b => {
+    if (keyOf(b) === key && b.checked !== on) { b.checked = on; update(owner(b)); }
+  });
+};
+
+tracks.forEach(sec => {
+  update(sec);
+  sec.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t && t.type === 'checkbox' && t.dataset.key) {
+      if (t.checked) store.set(keyOf(t), '1'); else store.del(keyOf(t));
+      update(owner(t));
+      mirror(keyOf(t), t.checked);
+    }
+  });
+  const prog = ownProg(sec);
+  const btn = prog && prog.querySelector('.reset');
+  if (btn) btn.addEventListener('click', () => {
+    if (!window.confirm(T[langOf(sec)].confirm)) return;
+    ownBoxes(sec).forEach(b => { b.checked = false; store.del(keyOf(b)); mirror(keyOf(b), false); });
+    update(sec);
+  });
+});
+
+/* copy buttons on code blocks */
+document.querySelectorAll('.pre').forEach(wrap => {
+  const t = T[langOf(wrap)];
+  const pre = wrap.querySelector('pre');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy';
+  btn.textContent = t.copy;
+  btn.addEventListener('click', () => {
+    const text = pre.innerText;
+    const done = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = t.copy; }, 1600); };
+    try {
+      if (!navigator.clipboard) throw new Error('no clipboard');
+      navigator.clipboard.writeText(text).then(() => done(t.copied), () => done(t.select));
+    } catch (e) {
+      done(t.select);
+    }
+  });
+  wrap.appendChild(btn);
+});
+
+/* language switch: EN / NL, remembered, default from the browser */
+const LKEY = 'lang';
+const swBtns = Array.from(document.querySelectorAll('[data-setlang]'));
+/* section anchors: English ids are plain, Dutch ids carry an nl- prefix */
+const counterpart = (id, lang) => {
+  if (lang === 'nl') return id.indexOf('nl-') === 0 ? id : 'nl-' + id;
+  return id.indexOf('nl-') === 0 ? id.slice(3) : id;
+};
+const followHash = lang => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  const other = counterpart(id, lang);
+  const el = document.getElementById(other);
+  if (!el) return;
+  if (other !== id) { try { history.replaceState(null, '', '#' + other); } catch (e) {} }
+  el.scrollIntoView();
+};
+const setLang = (lang, keepScroll) => {
+  document.documentElement.setAttribute('lang', lang);
+  document.title = T[lang].title;
+  swBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setlang === lang)));
+  if (!keepScroll) followHash(lang);
+};
+let lang = null;
+try { lang = localStorage.getItem(KEY + LKEY); } catch (e) {}
+if (lang !== 'en' && lang !== 'nl') {
+  const nav = (navigator.language || '').toLowerCase();
+  lang = nav.indexOf('nl') === 0 ? 'nl' : 'en';
+}
+setLang(lang, false);
+swBtns.forEach(b => b.addEventListener('click', () => {
+  const l = b.dataset.setlang;
+  store.set(LKEY, l);
+  setLang(l, !location.hash);
+}));
+window.addEventListener('hashchange', () => {
+  const l = document.documentElement.getAttribute('lang');
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id && counterpart(id, l) !== id) followHash(l);
+});
+}
+</script>
+</body>
+</html>
