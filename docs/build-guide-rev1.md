@@ -639,8 +639,8 @@ in stage 2.
 - [ ] Calibrate the pedal: open the menu (long press), go to "Pedal cal"
       and press the knob. The row then asks for three positions; press the
       knob at each: UP (foot off), HALF (pedal half way), DOWN (fully down).
-      OK = stored. FAILED = try again. REVERSED = the pedal is wired the
-      wrong way round, call Jan. Exit.
+      OK = stored. FAILED = try again. REVERSED = the positions were
+      taken in the wrong order, try again; if it comes back, call Jan. Exit.
 - [ ] Supply down to 0 V, off.
 
 #### Stage 4: handpiece

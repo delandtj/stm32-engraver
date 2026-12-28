@@ -10,8 +10,8 @@ R407 went from 100k to 4.7k on rev 2 (values only, no copper; ERC and DRC 0,
 BOM and centroid files regenerated, gerbers unchanged) and the rev 1 rework
 resistor is 4.7k too. Values, wiring and what is still open: "Pedal" under
 Open items. docs/build-manual.html is updated in both languages and
-republished 2026-12-28; its later "Pedal cal" step is NOT published yet,
-publish it when the boards are flashed with that firmware. Older entries below that say 100k or TIG pedal are history.
+republished 2026-12-28, including the "Pedal cal" step. That step needs
+firmware 27ea732 or later on the boards; older firmware has Heel/Toe cal. Older entries below that say 100k or TIG pedal are history.
 
 **Session 2026-12-06 .. 2026-12-18: a non-electronics builder (Bert).**
 
