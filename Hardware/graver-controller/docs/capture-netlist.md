@@ -90,6 +90,6 @@ Reference ranges per sheet: Power 1xx, Driver 2xx, MCU 3xx, IO 4xx.
   TN no-connect. SN pad exists on the footprint only, leave unconnected.
   (no plug: ring shorted to GND -> "no pedal"; mono plug: also ring = 0 V).
   R405 1k: +3V3 -> PEDAL_RING_J.  R406 1k: PEDAL_RING_J -> PEDAL_RING.  C404 10 nF: PEDAL_RING - GND.
-  R407 100k: PEDAL_TIP_J -> GND (pull-down since 2026-11-13; was a pull-up to +3V3).  R408 1k: PEDAL_TIP_J -> PEDAL_TIP.  C405 10 nF: PEDAL_TIP - GND.
+  R407 4.7k: PEDAL_TIP_J -> GND (pull-down since 2026-11-13, 100k until 2026-12-28; was a pull-up to +3V3).  R408 1k: PEDAL_TIP_J -> PEDAL_TIP.  C405 10 nF: PEDAL_TIP - GND.
   U401 PESD5V0S2BT (C49338), symbol Device:D_TVS_Dual_AAC: PEDAL_TIP_J, PEDAL_RING_J, common -> GND.
 - MH401-MH404 M3 mounting holes (MountingHole:MountingHole_3.2mm_M3), not connected.
