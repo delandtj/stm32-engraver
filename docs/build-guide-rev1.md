@@ -1,6 +1,6 @@
 # Build guide: graver controller box, REV 1 boards
 
-Updated 2026-12-06. For the two rev 1 boards (tag `rev1-ordered`) that go
+Updated 2026-12-28. For the two rev 1 boards (tag `rev1-ordered`) that go
 to an outside builder. It is NOT the guide for rev 2 (`master`), which has
 an input eFuse, thermal relief, pin headers and a pedal pull-down on the
 board.
@@ -62,25 +62,26 @@ done, rule 2 at the start of Part B stays "never hot-plug, ramp from 0 V".
 
 ### A3 Pedal: lift R407, pull-down instead
 
-Decided 2026-12-06 (replaces the "100k at the socket" plan from 2026-11-04):
+Decided 2026-12-06; value changed from 100k to 4.7k on 2026-12-28 for the
+2-wire class pedal (120k foot off, 1k pressed). With 100k that pedal reads
+about 1.5 V with the foot off, which is part-pressed.
 
 - [ ] Lift R407 (0603, 100k, next to J402). Remove it completely.
-- [ ] Fit a 100k on the BOARD, on the bottom side between J402 pad 1 (T)
+- [ ] Fit a 4.7k on the BOARD, on the bottom side between J402 pad 1 (T)
       and pad 2 (RN), which is GND on rev 1. A leaded 1/4 W resistor
       soldered to the two header pins is fine; sleeve the legs.
-- [ ] No resistor at the GX12-3 socket (both fitted = 50k, which bends the
-      pedal curve).
+- [ ] No resistor at the pedal socket.
 
-Why on the board: with R407 gone and the 100k at the socket, a pedal loom
+Why on the board: with R407 gone and the resistor at the socket, a pedal loom
 that is unplugged or falls off at J402 leaves TIP floating (only C405
 10 nF and U401 on that pad), and a floating TIP can read as "pedal
 pressed". On the board the pull-down also covers a loose or missing loom,
-the same as rev 2. Pad 2 is unused by the TIG pedal wiring.
+the same as rev 2. Pad 2 is unused by the pedal wiring.
 
 - [ ] Check, no pedal plugged, loom connected: J402 pad 1 to GND reads
-      about 100k.
+      about 4.7k.
 
-`[PHOTO: R407 pads empty; the 100k on the J402 pins (bottom side)]`
+`[PHOTO: R407 pads empty; the 4.7k on the J402 pins (bottom side)]`
 
 ### A4 R202 and DFU: flash with 24 V unplugged
 
@@ -223,7 +224,7 @@ end ready.
 | Loom | Board end | Other end | Wires | Length |
 |---|---|---|---|---|
 | Handpiece | XH-4 plug for J201 (or soldered, A6) | tinned ends for the GX12-4 socket cups | 4 (3 if no NTC) | about 100 mm (ADR 0006) |
-| Pedal | XH-4 plug for J402, cavity 2 empty | tinned ends for the GX12-3 socket cups | 3 (pads 1, 3, 4) | TODO(Jan) |
+| Pedal | XH-4 plug for J402, cavity 2 empty | tinned ends for the GX12-3 socket cups | 2 (pads 1, 3) | TODO(Jan) |
 | Encoder | XH-4 plug for J403 | soldered to the encoder lugs by Jan | 4 | TODO(Jan) |
 | Display | XH-7 plug for J401 | 7-way female Dupont housing for the module header | 7 | TODO(Jan) |
 | Power | soldered into J101 by Jan (A7) | tinned ends for the barrel jack tabs | 2 | TODO(Jan), A7 |
@@ -246,19 +247,22 @@ end ready.
 
 ### A9 The pedal and its plug
 
-The TIG pedal's own plug is cut off and a GX12-3 MALE plug fitted. Its
-pinout is not standardised between brands: measure it first (pot value
-5k-50k, smooth sweep, switch closes near the start of the travel;
-HANDOFF "Pedal").
+The class pedal (decided 2026-12-28) is a 2-wire variable resistor on a
+2-contact jack plug: 120k foot off, 1k fully pressed. Measure each pedal at
+its plug before using it: about 120k released, about 1k pressed, a smooth
+change in between.
 
-Wiring (HANDOFF, TIG pedal):
+TODO(Jan): jack socket in the box, or cut the jack plug off and fit a GX12-3
+MALE plug. This guide and the box still assume the GX12-3, two pins used.
 
 | Pedal wire | Board J402 pad | GX12-3 pin |
 |---|---|---|
-| pot wiper | 1 TIP | TODO(Jan) |
-| pot top, through the pedal's microswitch | 3 RING (3V3 via 1k) | TODO(Jan) |
-| pot bottom | 4 SLV (GND) | TODO(Jan) |
-| - | 2 RN: unwired | - |
+| A: jack plug sleeve | 1 TIP | TODO(Jan) |
+| B: jack plug tip | 3 RING (3V3 via 1k) | TODO(Jan) |
+| - | 2 RN and 4 SLV: unwired | third pin empty |
+
+Neither pedal wire goes to GND. A short between the two wires reads as
+"fully pressed", so sleeve both joints.
 
 - [ ] TODO(Jan): fix the GX12-3 pin numbers above and use the same numbers
       in the box socket table (B5).
@@ -336,7 +340,7 @@ Three rules that protect the board:
 | 1 | GX12 3-pin panel socket (female) | pedal |
 | 1 | Panel-mount DC barrel jack, 12.3 mm thread, with its nut | power in, rear wall. TODO(Jan): part and nut size (A7) |
 | 1 | Handpiece loom (XH-4 plug, red/black/white/green) | from Jan |
-| 1 | Pedal loom (XH-4 plug, 3 wires) | from Jan |
+| 1 | Pedal loom (XH-4 plug, 2 wires) | from Jan |
 | 1 | Display loom (XH-7 to 7-way socket) | from Jan |
 | 8 | M3 heat-set inserts, short (e.g. M3 x 5.7 x 4.6) | |
 | 4 | M3 x 6 screws | board to tray |
@@ -486,20 +490,19 @@ pads T RN R S).
 
 | GX12-3 cup | Wire | Signal | Board J402 pad (silk) |
 |---|---|---|---|
-| TODO(Jan) | TODO(Jan) | pot wiper | 1 (T) |
-| TODO(Jan) | TODO(Jan) | pot top via the pedal switch | 3 (R) |
-| TODO(Jan) | TODO(Jan) | pot bottom, GND | 4 (S) |
+| TODO(Jan) | TODO(Jan) | pedal wire A (jack plug sleeve) | 1 (T) |
+| TODO(Jan) | TODO(Jan) | pedal wire B (jack plug tip) | 3 (R) |
+| third cup | - | empty | 4 (S), empty |
 | - | - | nothing | 2 (RN), empty |
 
-No resistor at this socket: the 100k pull-down is on the board (A3).
+No resistor at this socket: the 4.7k pull-down is on the board (A3).
 
 `[PHOTO: GX12-3 back with cup numbers]`
 `[PHOTO: GX12-3 finished]`
 
 Check each socket with the multimeter on beep, before it goes near the
 board: each cup beeps to its own wire end at the plug, and no two cups beep
-to each other (except through the 100k, which reads about 100k on ohms,
-not a beep).
+to each other.
 
 ### B6 Board into the tray
 

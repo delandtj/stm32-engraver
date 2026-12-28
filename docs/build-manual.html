@@ -118,7 +118,7 @@ footer{margin:60px 0 40px;border-top:3px solid var(--rule);padding-top:14px;colo
 <header class="wrap">
 <h1>Graver controller box: build manual for the two rev 1 boards</h1>
 <p class="lead">How to print the box, fit the board, solder the two round sockets, test it in four stages, and change or flash the firmware from a Windows PC.</p>
-<p class="meta">Updated 2026-12-06. For the two REV 1 boards (tag <code>rev1-ordered</code>). Not the guide for rev 2 (<code>master</code>), which has an input eFuse, thermal relief, pin headers and a pedal pull-down on the board. Project files: <a href="https://github.com/delandtj/stm32-engraver">github.com/delandtj/stm32-engraver</a>.</p>
+<p class="meta">Updated 2026-12-28. For the two REV 1 boards (tag <code>rev1-ordered</code>). Not the guide for rev 2 (<code>master</code>), which has an input eFuse, thermal relief, pin headers and a pedal pull-down on the board. Project files: <a href="https://github.com/delandtj/stm32-engraver">github.com/delandtj/stm32-engraver</a>.</p>
 <div class="untested"><strong>The Windows steps have not been tested on a Windows PC.</strong> They were written on Linux, from the documentation of each tool. The firmware itself builds and passes its checks; the Windows-specific steps, the PowerShell script <code>Firmware/graver-controller/tools/flash.ps1</code> and the GitHub Actions build have never been run. If a menu or a prompt looks different from what is written here, trust what is on your screen, and please tell Jan so the guide can be corrected.</div>
 </header>
 
@@ -179,7 +179,7 @@ footer{margin:60px 0 40px;border-top:3px solid var(--rule);padding-top:14px;colo
 <tr><td>1</td><td>GX12 3-pin panel socket (female)</td><td>pedal</td></tr>
 <tr><td>1</td><td>Panel-mount DC barrel jack, 12.3 mm thread, with its nut</td><td>power in, rear wall. <span class="jan short">part and nut size (A7)</span></td></tr>
 <tr><td>1</td><td>Handpiece loom (XH-4 plug, red/black/white/green)</td><td>from Jan</td></tr>
-<tr><td>1</td><td>Pedal loom (XH-4 plug, 3 wires)</td><td>from Jan</td></tr>
+<tr><td>1</td><td>Pedal loom (XH-4 plug, 2 wires)</td><td>from Jan</td></tr>
 <tr><td>1</td><td>Display loom (XH-7 to 7-way socket)</td><td>from Jan</td></tr>
 <tr><td>8</td><td>M3 heat-set inserts, short (e.g. M3 x 5.7 x 4.6)</td><td></td></tr>
 <tr><td>4</td><td>M3 x 6 screws</td><td>board to tray</td></tr>
@@ -336,16 +336,16 @@ footer{margin:60px 0 40px;border-top:3px solid var(--rule);padding-top:14px;colo
 <div class="scroll"><table>
 <thead><tr><th>GX12-3 cup</th><th>Wire</th><th>Signal</th><th>Board J402 pad (silk)</th></tr></thead>
 <tbody>
-<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pot wiper</td><td>1 (T)</td></tr>
-<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pot top via the pedal switch</td><td>3 (R)</td></tr>
-<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pot bottom, GND</td><td>4 (S)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pedal wire A (jack plug sleeve)</td><td>1 (T)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pedal wire B (jack plug tip)</td><td>3 (R)</td></tr>
+<tr><td>third cup</td><td>-</td><td>empty</td><td>4 (S), empty</td></tr>
 <tr><td>-</td><td>-</td><td>nothing</td><td>2 (RN), empty</td></tr>
 </tbody></table></div>
-<p><span class="jan">cup numbers and wire colours for the pedal socket (A9).</span> No resistor at this socket: the 100k pull-down is on the board (A3).</p>
+<p><span class="jan">cup numbers and wire colours for the pedal socket (A9).</span> No resistor at this socket: the 4.7k pull-down is on the board (A3).</p>
 <ul class="ck">
-<li>Pot wiper wire soldered and sleeved.</li>
-<li>Pot top (via pedal switch) wire soldered and sleeved.</li>
-<li>Pot bottom (GND) wire soldered and sleeved.</li>
+<li>Pedal wire A soldered and sleeved.</li>
+<li>Pedal wire B soldered and sleeved.</li>
+<li>Third cup left empty, and not touching the other two.</li>
 </ul>
 <div class="photo">Photo: GX12-3 back with cup numbers</div>
 <div class="photo">Photo: GX12-3 finished</div>
@@ -353,7 +353,7 @@ footer{margin:60px 0 40px;border-top:3px solid var(--rule);padding-top:14px;colo
 <p><strong>Check each socket with the multimeter on beep, before it goes near the board.</strong></p>
 <ul class="ck">
 <li>Handpiece socket: each cup beeps to its own wire end at the plug, and no two cups beep to each other.</li>
-<li>Pedal socket: each cup beeps to its own wire end at the plug, and no two cups beep to each other (except through the 100k, which reads about 100k on ohms, not a beep).</li>
+<li>Pedal socket: each cup beeps to its own wire end at the plug, and no two cups beep to each other.</li>
 </ul>
 
 <h3><span class="code">B6</span> Board into the tray</h3>
@@ -833,15 +833,15 @@ cargo run --release</code></pre></div>
 <p>The PTC has been chosen on paper. <span class="jan">record whether a PTC-reworked board has actually survived a live 24 V plug-in.</span> Until that is done, safety rule 2 stays "never hot-plug, ramp from 0 V".</p>
 
 <h3><span class="code">A3</span> Pedal: lift R407, pull-down instead</h3>
-<p>Decided 2026-12-06 (replaces the "100k at the socket" plan from 2026-11-04).</p>
+<p>Decided 2026-12-06; value changed from 100k to 4.7k on 2026-12-28 for the 2-wire class pedal (120k foot off, 1k pressed). With 100k that pedal reads about 1.5 V with the foot off, which is part-pressed.</p>
 <ul class="ck">
 <li>Lift R407 (0603, 100k, next to J402). Remove it completely.</li>
-<li>Fit a 100k on the BOARD, on the bottom side between J402 pad 1 (T) and pad 2 (RN), which is GND on rev 1. A leaded 1/4 W resistor soldered to the two header pins is fine; sleeve the legs.</li>
-<li>No resistor at the GX12-3 socket (both fitted = 50k, which bends the pedal curve).</li>
-<li>Check, no pedal plugged, loom connected: J402 pad 1 to GND reads about 100k.</li>
+<li>Fit a 4.7k on the BOARD, on the bottom side between J402 pad 1 (T) and pad 2 (RN), which is GND on rev 1. A leaded 1/4 W resistor soldered to the two header pins is fine; sleeve the legs.</li>
+<li>No resistor at the pedal socket.</li>
+<li>Check, no pedal plugged, loom connected: J402 pad 1 to GND reads about 4.7k.</li>
 </ul>
-<p>Why on the board: with R407 gone and the 100k at the socket, a pedal loom that is unplugged or falls off at J402 leaves TIP floating (only C405 10 nF and U401 on that pad), and a floating TIP can read as "pedal pressed". On the board the pull-down also covers a loose or missing loom, the same as rev 2. Pad 2 is unused by the TIG pedal wiring.</p>
-<div class="photo">Photo: R407 pads empty; the 100k on the J402 pins (bottom side)</div>
+<p>Why on the board: with R407 gone and the resistor at the socket, a pedal loom that is unplugged or falls off at J402 leaves TIP floating (only C405 10 nF and U401 on that pad), and a floating TIP can read as "pedal pressed". On the board the pull-down also covers a loose or missing loom, the same as rev 2. Pad 2 is unused by the pedal wiring.</p>
+<div class="photo">Photo: R407 pads empty; the 4.7k on the J402 pins (bottom side)</div>
 
 <h3><span class="code">A4</span> R202 and DFU: flash with 24 V unplugged</h3>
 <ul class="ck">
@@ -908,7 +908,7 @@ cargo run --release</code></pre></div>
 <thead><tr><th>Loom</th><th>Board end</th><th>Other end</th><th>Wires</th><th>Length</th></tr></thead>
 <tbody>
 <tr><td data-l="Loom">Handpiece</td><td data-l="Board end">XH-4 plug for J201 (or soldered, A6)</td><td data-l="Other end">tinned ends for the GX12-4 socket cups</td><td data-l="Wires">4 (3 if no NTC)</td><td data-l="Length">about 100 mm (ADR 0006)</td></tr>
-<tr><td data-l="Loom">Pedal</td><td data-l="Board end">XH-4 plug for J402, cavity 2 empty</td><td data-l="Other end">tinned ends for the GX12-3 socket cups</td><td data-l="Wires">3 (pads 1, 3, 4)</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Loom">Pedal</td><td data-l="Board end">XH-4 plug for J402, cavity 2 empty</td><td data-l="Other end">tinned ends for the GX12-3 socket cups</td><td data-l="Wires">2 (pads 1, 3)</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
 <tr><td data-l="Loom">Encoder</td><td data-l="Board end">XH-4 plug for J403</td><td data-l="Other end">soldered to the encoder lugs by Jan</td><td data-l="Wires">4</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
 <tr><td data-l="Loom">Display</td><td data-l="Board end">XH-7 plug for J401</td><td data-l="Other end">7-way female Dupont housing for the module header</td><td data-l="Wires">7</td><td data-l="Length"><span class="jan short">Jan</span></td></tr>
 <tr><td data-l="Loom">Power</td><td data-l="Board end">soldered into J101 by Jan (A7)</td><td data-l="Other end">tinned ends for the barrel jack tabs</td><td data-l="Wires">2</td><td data-l="Length"><span class="jan short">Jan (A7)</span></td></tr>
@@ -923,14 +923,13 @@ cargo run --release</code></pre></div>
 <div class="photo">Photo: the four looms laid out and labelled</div>
 
 <h3><span class="code">A9</span> The pedal and its plug</h3>
-<p>The TIG pedal's own plug is cut off and a GX12-3 MALE plug fitted. Its pinout is not standardised between brands: measure it first (pot value 5k-50k, smooth sweep, switch closes near the start of the travel; HANDOFF "Pedal").</p>
+<p>The class pedal (decided 2026-12-28) is a 2-wire variable resistor on a 2-contact jack plug: 120k foot off, 1k fully pressed. Measure each pedal at its plug before using it: about 120k released, about 1k pressed, a smooth change in between. <span class="jan">jack socket in the box, or cut the jack plug off and fit a GX12-3 MALE plug.</span> This guide still assumes the GX12-3, two pins used. Neither pedal wire goes to GND. A short between the two wires reads as "fully pressed", so sleeve both joints.</p>
 <div class="scroll"><table>
 <thead><tr><th>Pedal wire</th><th>Board J402 pad</th><th>GX12-3 pin</th></tr></thead>
 <tbody>
-<tr><td>pot wiper</td><td>1 TIP</td><td><span class="jan short">Jan</span></td></tr>
-<tr><td>pot top, through the pedal's microswitch</td><td>3 RING (3V3 via 1k)</td><td><span class="jan short">Jan</span></td></tr>
-<tr><td>pot bottom</td><td>4 SLV (GND)</td><td><span class="jan short">Jan</span></td></tr>
-<tr><td>-</td><td>2 RN: unwired</td><td>-</td></tr>
+<tr><td>A: jack plug sleeve</td><td>1 TIP</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>B: jack plug tip</td><td>3 RING (3V3 via 1k)</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>-</td><td>2 RN and 4 SLV: unwired</td><td>third pin empty</td></tr>
 </tbody></table></div>
 <ul class="ck">
 <li><span class="jan">fix the GX12-3 pin numbers above and use the same numbers in the box socket table (B5).</span></li>
@@ -976,7 +975,7 @@ cargo run --release</code></pre></div>
 <header class="wrap">
 <h1>Graver-besturingskast: bouwhandleiding voor de twee rev 1-printplaten</h1>
 <p class="lead">Hoe je de kast print, de printplaat inbouwt, de twee ronde bussen soldeert, alles in vier stappen test, en de firmware aanpast of flasht vanaf een Windows-pc.</p>
-<p class="meta">Bijgewerkt op 2026-12-06. Voor de twee REV 1-printplaten (tag <code>rev1-ordered</code>). Niet voor rev 2 (<code>master</code>): die heeft een eFuse op de ingang, thermal relief, pinheaders en een pull-down voor het pedaal op de printplaat. Projectbestanden: <a href="https://github.com/delandtj/stm32-engraver">github.com/delandtj/stm32-engraver</a>.</p>
+<p class="meta">Bijgewerkt op 2026-12-28. Voor de twee REV 1-printplaten (tag <code>rev1-ordered</code>). Niet voor rev 2 (<code>master</code>): die heeft een eFuse op de ingang, thermal relief, pinheaders en een pull-down voor het pedaal op de printplaat. Projectbestanden: <a href="https://github.com/delandtj/stm32-engraver">github.com/delandtj/stm32-engraver</a>.</p>
 <div class="untested"><strong>De Windows-stappen zijn nog niet getest op een Windows-pc.</strong> Ze zijn geschreven op Linux, op basis van de documentatie van elk programma. De firmware zelf bouwt en doorstaat zijn controles. Maar de Windows-stappen, het PowerShell-script <code>Firmware/graver-controller/tools/flash.ps1</code> en de build op GitHub Actions zijn nog nooit uitgevoerd. Ziet een menu of een vraag er anders uit dan hier staat? Vertrouw dan op wat je op je scherm ziet, en laat het Jan weten zodat de handleiding verbeterd kan worden.</div>
 </header>
 
@@ -1037,7 +1036,7 @@ cargo run --release</code></pre></div>
 <tr><td>1</td><td>GX12 3-polige inbouwbus (vrouwelijk)</td><td>pedaal</td></tr>
 <tr><td>1</td><td>DC-inbouwbus (barrel jack), schroefdraad 12,3 mm, met moer</td><td>voeding, achterwand. <span class="jan short">onderdeel en maat van de moer (A7)</span></td></tr>
 <tr><td>1</td><td>Kabelboom handstuk (XH-4-stekker, rood/zwart/wit/groen)</td><td>van Jan</td></tr>
-<tr><td>1</td><td>Kabelboom pedaal (XH-4-stekker, 3 draden)</td><td>van Jan</td></tr>
+<tr><td>1</td><td>Kabelboom pedaal (XH-4-stekker, 2 draden)</td><td>van Jan</td></tr>
 <tr><td>1</td><td>Kabelboom scherm (XH-7 naar 7-polige bus)</td><td>van Jan</td></tr>
 <tr><td>8</td><td>M3-inzetmoeren om in te smelten, kort (bv. M3 x 5,7 x 4,6)</td><td></td></tr>
 <tr><td>4</td><td>M3 x 6-schroeven</td><td>printplaat op de bak</td></tr>
@@ -1194,16 +1193,16 @@ cargo run --release</code></pre></div>
 <div class="scroll"><table>
 <thead><tr><th>GX12-3-cupje</th><th>Draad</th><th>Signaal</th><th>Pad op J402 (opdruk)</th></tr></thead>
 <tbody>
-<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>loper van de potmeter</td><td>1 (T)</td></tr>
-<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>bovenkant potmeter, via de pedaalschakelaar</td><td>3 (R)</td></tr>
-<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>onderkant potmeter, GND</td><td>4 (S)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pedaaldraad A (mantel van de jackplug)</td><td>1 (T)</td></tr>
+<tr><td><span class="jan short">Jan</span></td><td><span class="jan short">Jan</span></td><td>pedaaldraad B (tip van de jackplug)</td><td>3 (R)</td></tr>
+<tr><td>derde cupje</td><td>-</td><td>leeg</td><td>4 (S), leeg</td></tr>
 <tr><td>-</td><td>-</td><td>niets</td><td>2 (RN), leeg</td></tr>
 </tbody></table></div>
-<p><span class="jan">nummers van de cupjes en draadkleuren voor de pedaalbus (A9).</span> Geen weerstand aan deze bus: de pull-down van 100k zit op de printplaat (A3).</p>
+<p><span class="jan">nummers van de cupjes en draadkleuren voor de pedaalbus (A9).</span> Geen weerstand aan deze bus: de pull-down van 4,7k zit op de printplaat (A3).</p>
 <ul class="ck">
-<li>Draad van de loper gesoldeerd en met krimpkous.</li>
-<li>Draad van de bovenkant (via de pedaalschakelaar) gesoldeerd en met krimpkous.</li>
-<li>Draad van de onderkant (GND) gesoldeerd en met krimpkous.</li>
+<li>Pedaaldraad A gesoldeerd en met krimpkous.</li>
+<li>Pedaaldraad B gesoldeerd en met krimpkous.</li>
+<li>Derde cupje leeg gelaten, en het raakt de andere twee niet.</li>
 </ul>
 <div class="photo">Foto: achterkant GX12-3 met de nummers van de cupjes</div>
 <div class="photo">Foto: GX12-3 klaar</div>
@@ -1211,7 +1210,7 @@ cargo run --release</code></pre></div>
 <p><strong>Controleer elke bus met de multimeter op de piepstand, voor ze in de buurt van de printplaat komt.</strong></p>
 <ul class="ck">
 <li>Handstukbus: elk cupje piept naar zijn eigen draadeinde aan de stekker, en geen twee cupjes piepen naar elkaar.</li>
-<li>Pedaalbus: elk cupje piept naar zijn eigen draadeinde aan de stekker, en geen twee cupjes piepen naar elkaar (behalve via de 100k: die meet ongeveer 100k op de ohmstand, geen piep).</li>
+<li>Pedaalbus: elk cupje piept naar zijn eigen draadeinde aan de stekker, en geen twee cupjes piepen naar elkaar.</li>
 </ul>
 
 <h3><span class="code">B6</span> Printplaat in de bak</h3>
@@ -1693,15 +1692,15 @@ cargo run --release</code></pre></div>
 <p>De PTC is op papier gekozen. <span class="jan">noteer of een printplaat met PTC al echt een keer 24 V inpluggen onder spanning overleefd heeft.</span> Tot dan blijft veiligheidsregel 2 "nooit onder spanning inpluggen, opdraaien vanaf 0 V".</p>
 
 <h3><span class="code">A3</span> Pedaal: R407 eraf, pull-down in de plaats</h3>
-<p>Beslist op 2026-12-06 (vervangt het plan van 2026-11-04 met "100k aan de bus").</p>
+<p>Beslist op 2026-12-06; waarde op 2026-12-28 veranderd van 100k naar 4,7k voor het 2-draads pedaal van de klas (120k voet eraf, 1k ingedrukt). Met 100k leest dat pedaal ongeveer 1,5 V met de voet eraf, en dat is half ingedrukt.</p>
 <ul class="ck">
 <li>Haal R407 eraf (0603, 100k, naast J402). Verwijder ze volledig.</li>
-<li>Plaats een 100k op de PRINTPLAAT, aan de onderkant, tussen pad 1 (T) en pad 2 (RN) van J402; RN is GND op rev 1. Een bedrade weerstand van 1/4 W, gesoldeerd aan de twee pinnen van de header, is goed; doe krimpkous over de pootjes.</li>
-<li>Geen weerstand aan de GX12-3-bus (beide geplaatst = 50k, en dat buigt de curve van het pedaal).</li>
-<li>Controle, geen pedaal ingeplugd, kabelboom aangesloten: J402 pad 1 naar GND meet ongeveer 100k.</li>
+<li>Plaats een 4,7k op de PRINTPLAAT, aan de onderkant, tussen pad 1 (T) en pad 2 (RN) van J402; RN is GND op rev 1. Een bedrade weerstand van 1/4 W, gesoldeerd aan de twee pinnen van de header, is goed; doe krimpkous over de pootjes.</li>
+<li>Geen weerstand aan de pedaalbus.</li>
+<li>Controle, geen pedaal ingeplugd, kabelboom aangesloten: J402 pad 1 naar GND meet ongeveer 4,7k.</li>
 </ul>
-<p>Waarom op de printplaat: met R407 weg en de 100k aan de bus, laat een kabelboom van het pedaal die losgekoppeld is of loskomt bij J402 de TIP zweven (alleen C405 10 nF en U401 hangen aan die pad), en een zwevende TIP kan lezen als "pedaal ingedrukt". Op de printplaat dekt de pull-down ook een losse of ontbrekende kabelboom af, net als op rev 2. Pad 2 wordt niet gebruikt door de bedrading van het TIG-pedaal.</p>
-<div class="photo">Foto: pads van R407 leeg; de 100k op de pinnen van J402 (onderkant)</div>
+<p>Waarom op de printplaat: met R407 weg en de weerstand aan de bus, laat een kabelboom van het pedaal die losgekoppeld is of loskomt bij J402 de TIP zweven (alleen C405 10 nF en U401 hangen aan die pad), en een zwevende TIP kan lezen als "pedaal ingedrukt". Op de printplaat dekt de pull-down ook een losse of ontbrekende kabelboom af, net als op rev 2. Pad 2 wordt niet gebruikt door de bedrading van het pedaal.</p>
+<div class="photo">Foto: pads van R407 leeg; de 4,7k op de pinnen van J402 (onderkant)</div>
 
 <h3><span class="code">A4</span> R202 en DFU: flashen met de 24 V eruit</h3>
 <ul class="ck">
@@ -1768,7 +1767,7 @@ cargo run --release</code></pre></div>
 <thead><tr><th>Kabelboom</th><th>Kant printplaat</th><th>Andere kant</th><th>Draden</th><th>Lengte</th></tr></thead>
 <tbody>
 <tr><td data-l="Kabelboom">Handstuk</td><td data-l="Kant printplaat">XH-4-stekker voor J201 (of gesoldeerd, A6)</td><td data-l="Andere kant">vertinde uiteinden voor de cupjes van de GX12-4-bus</td><td data-l="Draden">4 (3 zonder NTC)</td><td data-l="Lengte">ongeveer 100 mm (ADR 0006)</td></tr>
-<tr><td data-l="Kabelboom">Pedaal</td><td data-l="Kant printplaat">XH-4-stekker voor J402, holte 2 leeg</td><td data-l="Andere kant">vertinde uiteinden voor de cupjes van de GX12-3-bus</td><td data-l="Draden">3 (pads 1, 3, 4)</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
+<tr><td data-l="Kabelboom">Pedaal</td><td data-l="Kant printplaat">XH-4-stekker voor J402, holte 2 leeg</td><td data-l="Andere kant">vertinde uiteinden voor de cupjes van de GX12-3-bus</td><td data-l="Draden">2 (pads 1, 3)</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
 <tr><td data-l="Kabelboom">Draaiknop</td><td data-l="Kant printplaat">XH-4-stekker voor J403</td><td data-l="Andere kant">door Jan aan de lipjes van de draaiknop gesoldeerd</td><td data-l="Draden">4</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
 <tr><td data-l="Kabelboom">Scherm</td><td data-l="Kant printplaat">XH-7-stekker voor J401</td><td data-l="Andere kant">7-polige vrouwelijke Dupont-behuizing voor de header van de module</td><td data-l="Draden">7</td><td data-l="Lengte"><span class="jan short">Jan</span></td></tr>
 <tr><td data-l="Kabelboom">Voeding</td><td data-l="Kant printplaat">door Jan in J101 gesoldeerd (A7)</td><td data-l="Andere kant">vertinde uiteinden voor de lipjes van de voedingsbus</td><td data-l="Draden">2</td><td data-l="Lengte"><span class="jan short">Jan (A7)</span></td></tr>
@@ -1783,14 +1782,13 @@ cargo run --release</code></pre></div>
 <div class="photo">Foto: de vier kabelbomen uitgelegd en gelabeld</div>
 
 <h3><span class="code">A9</span> Het pedaal en zijn stekker</h3>
-<p>De eigen stekker van het TIG-pedaal wordt eraf geknipt en er komt een MANNELIJKE GX12-3-stekker op. De pinindeling verschilt per merk: meet ze eerst (waarde van de potmeter 5k-50k, gelijkmatig verloop, schakelaar sluit vlak na het begin van de slag; HANDOFF "Pedal").</p>
+<p>Het pedaal van de klas (beslist op 2026-12-28) is een variabele weerstand met 2 draden op een jackplug met 2 contacten: 120k voet eraf, 1k helemaal ingedrukt. Meet elk pedaal aan zijn plug voor je het gebruikt: ongeveer 120k los, ongeveer 1k ingedrukt, met een gelijkmatig verloop ertussen. <span class="jan">jackbus in de kast, of de jackplug eraf knippen en een MANNELIJKE GX12-3-stekker monteren.</span> Deze handleiding gaat nog uit van de GX12-3, met twee pinnen in gebruik. Geen van beide pedaaldraden gaat naar GND. Kortsluiting tussen de twee draden leest als "helemaal ingedrukt", dus doe krimpkous over beide verbindingen.</p>
 <div class="scroll"><table>
 <thead><tr><th>Draad van het pedaal</th><th>Pad op J402</th><th>GX12-3-pin</th></tr></thead>
 <tbody>
-<tr><td>loper van de potmeter</td><td>1 TIP</td><td><span class="jan short">Jan</span></td></tr>
-<tr><td>bovenkant potmeter, via de microschakelaar van het pedaal</td><td>3 RING (3V3 via 1k)</td><td><span class="jan short">Jan</span></td></tr>
-<tr><td>onderkant potmeter</td><td>4 SLV (GND)</td><td><span class="jan short">Jan</span></td></tr>
-<tr><td>-</td><td>2 RN: niet aangesloten</td><td>-</td></tr>
+<tr><td>A: mantel van de jackplug</td><td>1 TIP</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>B: tip van de jackplug</td><td>3 RING (3V3 via 1k)</td><td><span class="jan short">Jan</span></td></tr>
+<tr><td>-</td><td>2 RN en 4 SLV: niet aangesloten</td><td>derde pin leeg</td></tr>
 </tbody></table></div>
 <ul class="ck">
 <li><span class="jan">leg de GX12-3-pinnummers hierboven vast en gebruik dezelfde nummers in de tabel van de bus in de kast (B5).</span></li>

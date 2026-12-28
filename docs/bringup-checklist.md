@@ -148,9 +148,10 @@ Reversed handpiece loom = 24 V on the NTC input; reversed display loom =
 - [ ] C4 OC trip: 27 ohm 10 W resistor in place of the coil at 24 V (about
       0.9 A), `--features bench` (20 x 3 ms): PB12 OC_TRIP goes high, pulses
       are cut, "overcurrent" latched on the screen, clears on pedal release
-- [ ] C5 Pedal unplug: rev 1 with the box socket wired per HANDOFF.md (100k
-      TIP to SLV at the socket) and R407 lifted (decided 2026-11-04); rev 2
-      as built (R407 is the pull-down, no socket resistor). Unplug the
+- [ ] C5 Pedal unplug: rev 1 with R407 lifted and 4.7k on the board, J402
+      pad 1 to pad 2 (build-guide-rev1.md A3); rev 2 as built (R407 is the
+      4.7k pull-down). Pedal plugged in, foot off: TIP about 0.12 V, fully
+      pressed about 2.3 V. Unplug the
       pedal and measure J402 pad 1 TIP: expect 0 V. With R407 still fitted
       it reads about 1.65 V (half pedal) - FAIL, do not fire.
 - [ ] C5b Gate in DFU: 24 V on VIN, hold BOOT0 and tap RESET, measure

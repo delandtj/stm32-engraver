@@ -1,9 +1,16 @@
 # Handoff: graver controller board
 
-Last updated 2026-12-18. Read this first in a new session; it says what
+Last updated 2026-12-28. Read this first in a new session; it says what
 exists, what is decided, how to work on it and what comes next.
 
 ## Start here
+
+**Session 2026-12-28: class pedal is a light 2-wire pedal, not the TIG pedal.**
+R407 went from 100k to 4.7k on rev 2 (values only, no copper; ERC and DRC 0,
+BOM and centroid files regenerated, gerbers unchanged) and the rev 1 rework
+resistor is 4.7k too. Values, wiring and what is still open: "Pedal" under
+Open items. docs/build-manual.html is updated in both languages but NOT yet
+republished. Older entries below that say 100k or TIG pedal are history.
 
 **Session 2026-12-06 .. 2026-12-18: a non-electronics builder (Bert).**
 
@@ -303,14 +310,14 @@ drill, BOM, CPL, STEP, assembly PDF, test sheet. None of it exists; nothing in
 **Two decisions are blocking**, both in "Open items": whether JLC's THT service
 still earns its fee, and a manufacturer STEP for J301 (without it the enclosure
 cannot be drawn around the USB opening, because that part is invisible in 3D).
-The pedal is settled (2026-10-13): a 5-pin TIG welding foot pedal, see
-"Pedal" under Open items; one sample must be measured before ordering the batch.
+The pedal is a 2-wire variable resistor since 2026-12-28, see "Pedal" under
+Open items.
 
 ## What this is
 
 A new controller for the ITS-LZ-1335 solenoid graver in this repo. Batch of
 8-10 boxes for a class (adults), each box = 24 V brick + this PCB + 1.3"
-ST7789 display + one handpiece + TIG foot pedal. PCB fully assembled by
+ST7789 display + one handpiece + 2-wire foot pedal. PCB fully assembled by
 JLCPCB, no soldering by the builders, under EUR 150 per box, enclosure to be
 3D printed (Creality K2 Max). Since 2026-10-01 Jan solders five wire looms
 per box when he assembles them; the class still receives finished boxes.
@@ -532,7 +539,7 @@ Key facts (details in the ADR):
   lives in the box. The circuit is unchanged: ring =
   3V3 through 1k, tip = wiper to PA1, ring sense on PA2, PESD5V0S2BT on tip
   and ring. RN (pad 2) is GND and only matters for a TRS socket with a
-  ring-normal contact. The chosen 5-pin TIG pedal does not use it - see
+  ring-normal contact. The chosen 2-wire pedal does not use it - see
   "Pedal" under Open items for the wiring.
 - Handpiece: 4-pin GX12 aviation socket on the box (pre-wired pigtail), its
   four wires crimped into an XH-4 plug for J201: 1 VIN, 2 COIL_NEG, 3 NTC
@@ -731,63 +738,42 @@ Hardware verification before layout is frozen:
 
 Decisions still open (ADR "Open Questions"):
 
-- **Pedal (decided 2026-10-13, one sample to measure before the batch).** A
-  bought 5-pin TIG welding foot pedal (e.g. "Vector Welding remote control
-  pedal, 1.5 m cable, 5 pin"): a pot plus a microswitch that closes early
-  in the travel, spring return, steel housing. Spring return is the reason
-  over an expression pedal, which stays where it was left. The 2+3 pin
-  variant has the same five wires on two plugs; avoid it. No board change -
-  the ordered board serves it as is. The box carries a GX12-3 socket in the
-  front wall, left of the handpiece socket (GX12-3 decided 2026-10-19, moved
-  from the rear 2026-11-13, ADR 0006): the pedal's own plug is cut off and a
-  GX12-3 plug fitted. Never GX12-4 - that would mate with the handpiece
-  socket and put 24 V on the pedal input. Wired to J402:
+- **Pedal (decided 2026-12-28; replaces the TIG pedal, which is too heavy).**
+  The class pedal is a 2-wire variable resistor on a 2-contact jack plug.
+  Jan measured 120k foot off and 1k fully pressed. Wiring, neither wire to
+  GND:
 
-  | Pedal wire | J402 pad |
-  |---|---|
-  | pot wiper | 1 TIP |
-  | pot top, through the pedal's microswitch | 3 RING (3V3 via 1k) |
-  | pot bottom | 4 SLV (GND) |
-  | - | 2 RN: leave unwired (GND, TRS normal contact only) |
+  | Jack plug | Signal | Rev 1 J402 | Rev 2 J402 |
+  |---|---|---|---|
+  | sleeve | TIP (to PA1) | pad 1 | pin 1 |
+  | tip | RING (3V3 via 1k) | pad 3 | pin 2 |
 
-  Plus ~100k from TIP to SLV at the box socket. The switch in series with
-  the pot top is a hardware interlock: foot off, the pot is unpowered and
-  the wiper reads 0 V whatever the pot does. Unplugged, the 100k pulls TIP
-  to 0 V, so the box reads heel-down and cannot fire. Cost: ring sense always
-  reads "pedal present", so the display cannot tell unplugged from foot-off
-  (the ADR 0001 section 8 detection is given up; fail-safe either way).
-  Measure on the first sample before buying the rest: pot value (5k-50k is
-  fine; 10k is typical), pinout (not standardised between brands), smooth
-  sweep, and that the switch closes near the start of the travel.
+  The pull-down from TIP to GND is **4.7k**, not 100k:
+  TIP = 3.3 V * Rpd / (Rpd + 1k + R_pedal).
 
-  Rev 2 (2026-11-13): R407 is a 100k pull-down on the board, see "Start
-  here". What follows is rev 1.
-  R407 is removed (decided 2026-11-04). It is a 100k pull-up from TIP to
-  +3V3; against the 100k TIP-SLV at the socket it holds an unplugged TIP at
-  about 1.65 V, which the firmware reads as half pedal and fires. With R407
-  gone the socket 100k holds TIP at 0 V. Ordered boards: lift R407 by hand.
-  Amended 2026-12-06: on rev 1 the 100k goes on the BOARD (J402 pad 1 to
-  pad 2, GND), not at the socket, so a loom that falls off J402 cannot
-  leave TIP floating. The socket formulas below hold for either place.
-  The alternative (~4.7k
-  TIP-SLV at the socket, R407 kept) was rejected: it loads the wiper and
-  bends the pedal curve.
+  | Rpd | foot off | pressed | unplugged |
+  |---|---|---|---|
+  | 100k | 1.49 V (part-pressed) | 3.24 V | 0 V |
+  | 4.7k | 0.12 V (about 153 counts, at rest even uncalibrated) | 2.31 V | 0 V |
 
-  Candidate second sample (2026-11-04): a sewing machine foot controller,
-  "ES01FC" (sold for Singer SC220 / 6160 / 6180 / 5400 / XL-400), label
-  DC 15V MAX. 3mA - a low-voltage signal pedal, not a mains rheostat. No
-  published pinout or values found. Likely a 2-wire variable resistance,
-  open released and falling as pressed. If so, wire it between 3 RING
-  (3V3 via 1k) and 1 TIP, keep the 100k TIP-SLV and R407 removed:
-  TIP = 3.3 V * 100k / (101k + R_pedal). Released or unplugged reads 0 V
-  (fail safe without a switch); the curve is non-linear and wants a
-  firmware lookup table. Never wire it between TIP and SLV with a pull-up -
-  released and unplugged would then read full power. Measure first: wire
-  count; resistance per pair at released, first movement, half and full
-  travel; smooth or stepped. Accept if released is open or > ~1M and full is
-  < ~20k; if full stays >= ~50k, re-pick the socket resistor to match; a
-  3-wire pot wires like the TIG pedal (no interlock); stepped or powered
-  electronics inside: reject.
+  Rev 2: R407 is 4.7k (C23162) in the schematic, board and both fab sets.
+  Rev 1: lift R407 (there it is a 100k pull-up) and fit 4.7k on the board,
+  J402 pad 1 to pad 2, bottom side. Not at the socket: a loom that falls off
+  J402 must not leave TIP floating. Heel and toe calibration is needed for
+  full range (pressed is about 70 % of the ADC span).
+  Known limits: no microswitch, so a short between the two pedal wires reads
+  as fully pressed (the at-rest proof catches it at power-up, not while the
+  box is READY). Unplugged reads as foot off, so the display shows READY.
+  A sleeve that touches ground reads as foot off, which is safe.
+  Open:
+  - Resistance at 1/4, 1/2 and 3/4 travel, and smooth or stepped. If it is
+    linear in travel, half pressed gives only about 5 % output and the
+    firmware must convert the voltage back to resistance (analog.rs,
+    pedal_travel). Not written yet.
+  - Socket: a jack socket in the box wall (needs the plug size and a new hole
+    in Box/), or cut the plug off and fit a GX12-3 (box unchanged, two pins
+    used). Box and build guide still assume the GX12-3. Never a GX12-4: it
+    mates with the handpiece socket and puts 24 V on the pedal input.
 - **A manufacturer STEP for J301 (new, 2026-10-01, blocks the enclosure).**
   KiCad 10 ships no 3D model anywhere for the HRO TYPE-C-31-M-12 and nothing
   in the library is the right shape to stand in, so the part is invisible in
@@ -895,7 +881,6 @@ bench-rig bring-up, enclosure) is done or superseded; see git history.
 7. **Rev 1 rework for the class boxes**: the PTC in F101 on every built
    board, before any of them sees a brick.
 8. **Rev 2 order** when the above settles: the fab set on `master` is
-   current (TPS26602 is a JLC extended part, about USD 2.3). Merge
-   `rev2-xh-connectors` first, and order the XHP-n housings and
+   current (TPS26602 is a JLC extended part, about USD 2.3). Order the XHP-n housings and
    SXH-001T-P0.6 crimps (or a crimp kit) with it - 12 of each pin count,
    plus a crimp tool if there is none.

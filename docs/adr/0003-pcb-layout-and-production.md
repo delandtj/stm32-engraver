@@ -247,7 +247,8 @@ first-article bring-up alone with an ST-LINK, the class never sees a probe.
       with no normalling contact since 2026-10-19, so pad 2 was dead copper; the
       firmware's `pedal_present` already reads "present" whatever is plugged in
       (`analog.rs`, HANDOFF "Pedal"), and the fail-safe when nothing is plugged
-      in is R407, the 100k pull-down on TIP added in rev 2. Three pins keep it
+      in is R407, the pull-down on TIP added in rev 2 (100k, 4.7k since
+      2026-12-28 for the 2-wire pedal, HANDOFF "Pedal"). Three pins keep it
       intact. PEDAL_RING's auto-generated net name follows its anchor pin and is
       now `Net-(J402-Pin_2)`. No firmware change.
     - **The encoder gets a fifth pin, a second GND, not a no-connect.** It fills
@@ -607,7 +608,9 @@ with the pedal's board side left at 4 pads so the socket question stays open.
 **Behavior definers**
 - [x] Terminal drill and Neutrik normalling contacts measured on loose parts:
       dropped 2026-10-01, both parts are off the board (Decision 9).
-- [ ] **Pedal socket.** Deliberately deferred; the board carries 4 pads that serve
+- [ ] **Pedal socket.** Update 2026-12-28: the class pedal is a 2-wire variable
+      resistor on a 2-contact jack plug (HANDOFF "Pedal"), so the choice is now a
+      jack socket in the box wall or the GX12-3 with a re-plugged pedal. Original text: deliberately deferred; the board carries 4 pads that serve
       either answer. A bought expression pedal has a moulded 6.35 mm TRS plug, so it
       needs a TRS socket in the box wall, and the plugged-in detection of ADR 0001
       section 8 then works unchanged. A GX12-3 needs the pedals built or re-leaded and
