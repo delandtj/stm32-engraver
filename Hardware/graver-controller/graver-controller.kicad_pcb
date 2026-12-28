@@ -5625,15 +5625,15 @@
 			(uuid "2cace980-14a5-4634-9d46-5e53439cea25")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
+		(model "${KIPRJMOD}/3d/USB_C_HRO_TYPE-C-31-M-12.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -1.05 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz 0 0 180)
 			)
 		)
 	)
@@ -29335,17 +29335,6 @@
 			)
 		)
 	)
-	(gr_text "J201"
-		(at 93.505 53.525 0)
-		(layer "F.SilkS")
-		(uuid "5f85e1a4-8c19-495d-87b2-ed4a05bd1f77")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "BL"
 		(at 95 107.2 0)
 		(layer "F.SilkS")
@@ -29537,6 +29526,17 @@
 		(at 86.88 65.08 90)
 		(layer "F.SilkS")
 		(uuid "7dd4587b-5313-4852-a0a7-2e3e62d5b2ae")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J201"
+		(at 98.59 53.8 90)
+		(layer "F.SilkS")
+		(uuid "5f85e1a4-8c19-495d-87b2-ed4a05bd1f77")
 		(effects
 			(font
 				(size 1 1)

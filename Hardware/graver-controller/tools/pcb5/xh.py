@@ -192,6 +192,43 @@ def legends(b):
     return n
 
 
+J201_LABEL = (98.59, 53.8)              # upright, between J301's silk and J201's
+USB_MODEL = '${KIPRJMOD}/3d/USB_C_HRO_TYPE-C-31-M-12.step'
+
+
+def j201_label(b):
+    """connlabels finds no room beside J201 and drops the label inside the USB
+    outline, where it names the wrong connector and the shell covers it. The
+    1.54 mm slot between the two silk outlines takes it upright. Run --post
+    again after pcbkit connlabels, which puts it back."""
+    for t in seq(b.GetDrawings()):
+        if t.GetClass() == 'PCB_TEXT' and t.GetText() == 'J201':
+            p = t.GetPosition()
+            if (round(mm(p.x), 2), round(mm(p.y), 2)) == J201_LABEL:
+                return 0
+            t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+            t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+            t.SetTextAngleDegrees(90)
+            t.SetPosition(pcbnew.VECTOR2I_MM(*J201_LABEL))
+            return 1
+    raise SystemExit('no J201 label on the board')
+
+
+def usb_model(b):
+    """KiCad ships no 3D model for J301. This is the one EasyEDA / LCSC serves
+    for C165948; rotation and offset put its pegs, legs and tails on the pads."""
+    models = b.FindFootprintByReference('J301').Models()
+    if len(models) == 1 and models[0].m_Filename == USB_MODEL:
+        return 0
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = USB_MODEL
+    m.m_Rotation = pcbnew.VECTOR3D(0, 0, 180)
+    m.m_Offset = pcbnew.VECTOR3D(0, -1.05, 0)
+    models.clear()
+    models.push_back(m)
+    return 1
+
+
 def seg(b, net, layer, a, c):
     hit = [t for t in tracks(b) if t.GetClass() == 'PCB_TRACK' and t.GetNetname() == net
            and b.GetLayerName(t.GetLayer()) == layer
@@ -223,6 +260,8 @@ def post():
         p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         n += 1
     n += legends(b)
+    n += j201_label(b)
+    n += usb_model(b)
     assert n, 'nothing to do (already applied, or another KRT run)'
     save(b, 'post: %d fixes applied' % n)
 

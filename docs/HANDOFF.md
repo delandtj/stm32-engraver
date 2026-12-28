@@ -782,15 +782,16 @@ Decisions still open (ADR "Open Questions"):
     in Box/), or cut the plug off and fit a GX12-3 (box unchanged, two pins
     used). Box and build guide still assume the GX12-3. Never a GX12-4: it
     mates with the handpiece socket and puts 24 V on the pedal input.
-- **A manufacturer STEP for J301 (new, 2026-10-01, blocks the enclosure).**
-  KiCad 10 ships no 3D model anywhere for the HRO TYPE-C-31-M-12 and nothing
-  in the library is the right shape to stand in, so the part is invisible in
-  the 3D view, in `kicad-cli pcb render` and in a STEP export. The board is
-  fine - it is populated, in the BOM and in the CPL - but you cannot cut an
-  accurate opening in the printed rear wall from a model that does not
-  contain the connector. Drop a vendor STEP into a project `3d/` folder.
-  Same loose part answers the other USB-C unknown: its mouth direction
-  against the real thing.
+- **USB-C 3D model: done 2026-12-28.** `Hardware/graver-controller/3d/` holds
+  the STEP that EasyEDA / LCSC serves for C165948 (not from HRO itself), set
+  on J301 by `tools/pcb5/xh.py --post`. Pegs, legs and tails land on the
+  pads. According to it the mouth sits 0.35 mm INSIDE the board edge and
+  3.3 mm behind the outside of the box wall; the 13 x 8 mm opening has to let
+  the cable's plug body in. The box script's own J301 block reaches 0.85 mm
+  further out than that. Check with a real cable on the first print. Still no
+  KiCad model: SW301, SW302, U103, U301 (picture only, all are assembled).
+- **J201 silk label moved 2026-12-28** out of the USB outline to the slot left
+  of J201. `pcbkit connlabels` puts it back, so run `xh.py --post` after it.
 - **Keep JLC's THT assembly service? (new, 2026-10-01)** After the rework the
   parts needing it are C101 and J302; wire pads are holes with no part. Note
   J301 is not pure SMD either - the HRO TYPE-C-31-M-12 is 16 SMD pads + 4
