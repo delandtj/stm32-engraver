@@ -38,7 +38,7 @@ use crate::config::{
     REFRESH, ROTATION, T_ON_HYST_US, TEMP_HYST_C, VIN_HYST_MV, VIN_WARN_MV, WIDTH,
 };
 use crate::control::{MENU_ROWS, MenuState, Status, UiState};
-use crate::settings::{Lang, Mode, Settings};
+use crate::settings::{Lang, Mode};
 use crate::text;
 
 /// A chip select that does nothing: the module has no CS pin and is
@@ -124,7 +124,7 @@ const HEADER_H: u32 = 28;
 const BAR_Y: i32 = 190;
 const BAR_H: u32 = 50;
 /// Menu rows. Nine rows have to fit under the header:
-/// MENU_Y + MENU_ROWS * MENU_PITCH = 32 + 9 * 23 = 239 <= HEIGHT.
+/// MENU_Y + MENU_ROWS * MENU_PITCH = 32 + 8 * 23 = 216 <= HEIGHT.
 const MENU_Y: i32 = 32;
 const MENU_PITCH: i32 = 23;
 const MENU_ROW_H: u32 = 22;
@@ -196,7 +196,8 @@ fn status_colour(status: Status, vin_mv: u32) -> Rgb565 {
 }
 
 /// Menu value column text for one item.
-fn menu_value(item: usize, s: &Settings, pedal_raw: u16) -> Text12 {
+fn menu_value(item: usize, m: &MenuState) -> Text12 {
+    let s = &m.settings;
     let mut t = Text12::new();
     match item {
         0 => {
@@ -212,15 +213,15 @@ fn menu_value(item: usize, s: &Settings, pedal_raw: u16) -> Text12 {
             let _ = write!(t, "{}", text::on_off(s.compensate, s.lang));
         }
         4 => {
-            let _ = write!(t, "{}<{}", s.pedal_min, pedal_raw);
+            let _ = write!(t, "{}", text::teach(m.teach, s.lang));
+            if m.teach.active() {
+                let _ = write!(t, " {}", m.pedal_raw);
+            }
         }
         5 => {
-            let _ = write!(t, "{}<{}", s.pedal_max, pedal_raw);
-        }
-        6 => {
             let _ = write!(t, "{} %", s.brightness_pct);
         }
-        7 => {
+        6 => {
             let _ = write!(t, "{}", text::lang_name(s.lang));
         }
         _ => {}
@@ -326,7 +327,7 @@ impl Painter {
             text::menu_label(row, m.settings.lang),
             MonoTextStyle::new(&PROFONT_18_POINT, fg),
         );
-        let value = menu_value(row, &m.settings, m.pedal_raw);
+        let value = menu_value(row, m);
         if !value.is_empty() {
             let colour = if selected && m.editing { WARN } else { fg };
             let x = WIDTH as i32 - 6 - value.len() as i32 * 12;
@@ -394,8 +395,7 @@ pub async fn ui_task(lcd: Lcd, mut backlight: SimplePwm<'static, TIM4>) {
                     let changed = lang_changed
                         || was_sel != is_sel
                         || (is_sel && prev.editing != menu.editing)
-                        || menu_value(row, &prev.settings, prev.pedal_raw)
-                            != menu_value(row, &menu.settings, menu.pedal_raw);
+                        || menu_value(row, &prev) != menu_value(row, menu);
                     if changed {
                         painter.draw_menu_row(row, menu);
                     }

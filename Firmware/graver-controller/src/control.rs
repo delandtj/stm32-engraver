@@ -14,13 +14,14 @@ use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::watch::Watch;
 use embassy_time::{Duration, Instant, Timer};
 
-use crate::analog::{self, PedalCal, Readings};
+use crate::analog::{self, Readings};
 use crate::config::{
     BRIGHTNESS_MAX_PCT, BRIGHTNESS_MIN_PCT, DEFAULT_BRIGHTNESS_PCT, DEFAULT_LANG, DEFAULT_MODE,
     DUTY_CAP_LIMIT_PCT, DUTY_CAP_MIN_PCT, F_MAX_LIMIT_HZ, F_MAX_MIN_HZ, F_MIN_HZ, PEDAL_FULL,
     SAVE_DELAY, TEMP_MAX_C, T_ON_MAX_US, T_ON_MIN_US, T_ON_STEP_US, VIN_MIN_FIRE_MV, V_NOMINAL_MV,
 };
 use crate::input::{EVENTS, InputEvent};
+use crate::pedal::Teach;
 use crate::settings::{Lang, Mode, Settings, Store};
 use crate::strike::{CLEAR_FAULT, COMMAND, OVERCURRENT, StrikeParams};
 
@@ -51,16 +52,15 @@ pub enum Status {
 }
 
 /// Number of menu rows. The labels are in `text::menu_label`, in this order.
-pub const MENU_ROWS: usize = 9;
+pub const MENU_ROWS: usize = 8;
 const MENU_MAX_FREQ: usize = 0;
 const MENU_DUTY: usize = 1;
 const MENU_DECAY: usize = 2;
 const MENU_COMP: usize = 3;
-const MENU_HEEL: usize = 4;
-const MENU_TOE: usize = 5;
-const MENU_BRIGHT: usize = 6;
-const MENU_LANG: usize = 7;
-const MENU_EXIT: usize = 8;
+const MENU_PEDAL: usize = 4;
+const MENU_BRIGHT: usize = 5;
+const MENU_LANG: usize = 6;
+const MENU_EXIT: usize = 7;
 
 /// Menu overlay state, or None for the run screen.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -71,6 +71,8 @@ pub struct MenuState {
     pub settings: Settings,
     /// Live pedal counts, shown while calibrating.
     pub pedal_raw: u16,
+    /// Progress of the pedal teach-in on the "Pedal cal" row.
+    pub teach: Teach,
 }
 
 /// Everything the display needs. Compared field by field by the UI task.
@@ -169,10 +171,7 @@ pub async fn control_task(
     let mut last_command: Option<StrikeParams> = None;
 
     decay.set_level(settings.decay_slow.into());
-    cal_tx.send(PedalCal {
-        min: settings.pedal_min,
-        max: settings.pedal_max,
-    });
+    cal_tx.send(settings.pedal_cal());
     ui_tx.send(last_ui);
 
     #[cfg(feature = "bench")]
@@ -184,10 +183,7 @@ pub async fn control_task(
                 if handle_event(event, &mut settings, &mut menu, readings.pedal_raw) {
                     dirty_since = Some(Instant::now());
                     decay.set_level(settings.decay_slow.into());
-                    cal_tx.send(PedalCal {
-                        min: settings.pedal_min,
-                        max: settings.pedal_max,
-                    });
+                    cal_tx.send(settings.pedal_cal());
                 }
             }
             Either::Second(()) => {}
@@ -355,6 +351,7 @@ fn handle_event(
                 editing: false,
                 settings: *settings,
                 pedal_raw,
+                teach: Teach::Idle,
             });
             defmt::info!("menu opened");
             false
@@ -362,7 +359,12 @@ fn handle_event(
         // --- menu ------------------------------------------------------------
         (InputEvent::Turn(steps), true) => {
             let m = menu.as_mut().unwrap();
+            if m.teach.active() {
+                // Ignore a bumped knob between two steps; a long press aborts.
+                return false;
+            }
             if !m.editing {
+                m.teach = Teach::Idle;
                 let n = MENU_ROWS as i32;
                 let sel = (m.selected as i32 + steps).clamp(0, n - 1);
                 m.selected = sel as usize;
@@ -401,15 +403,17 @@ fn handle_event(
                     defmt::info!("supply compensation: {}", settings.compensate);
                     true
                 }
-                MENU_HEEL => {
-                    settings.pedal_min = pedal_raw;
-                    defmt::info!("pedal heel = {}", pedal_raw);
-                    true
-                }
-                MENU_TOE => {
-                    settings.pedal_max = pedal_raw;
-                    defmt::info!("pedal toe = {}", pedal_raw);
-                    true
+                MENU_PEDAL => {
+                    let (next, cal) = m.teach.press(pedal_raw);
+                    m.teach = next;
+                    defmt::info!("pedal cal: press at {}", pedal_raw);
+                    if let Some(cal) = cal {
+                        settings.set_pedal_cal(cal);
+                        defmt::info!("pedal cal: {} / {} / {}", cal.min, cal.half, cal.max);
+                    } else if let Teach::Failed(_) = next {
+                        defmt::warn!("pedal cal: refused, old calibration kept");
+                    }
+                    cal.is_some()
                 }
                 MENU_LANG => {
                     settings.lang = settings.lang.next();

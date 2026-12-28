@@ -636,9 +636,11 @@ in stage 2.
 - [ ] Press the pedal: status FIRING (cyan). There is no handpiece, so
       nothing moves; that is expected.
 - [ ] Release: back to READY at once.
-- [ ] Calibrate the pedal: open the menu (long press), go to "Heel cal",
-      foot off, press the knob. Go to "Toe cal", hold the pedal fully down,
-      press the knob. Exit.
+- [ ] Calibrate the pedal: open the menu (long press), go to "Pedal cal"
+      and press the knob. The row then asks for three positions; press the
+      knob at each: UP (foot off), HALF (pedal half way), DOWN (fully down).
+      OK = stored. FAILED = try again. REVERSED = the pedal is wired the
+      wrong way round, call Jan. Exit.
 - [ ] Supply down to 0 V, off.
 
 #### Stage 4: handpiece

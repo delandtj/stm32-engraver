@@ -99,7 +99,11 @@ first-order IIR. Scaling constants live at the top of `analog.rs`:
 VIN = Vadc * 108.2 / 8.2; coil current = Vadc / (11 x 1 ohm); NTC is a 10k
 B3950 against a 10k pull-up, solved with the beta equation, and reads as "no
 NTC fitted" when the pin is open or shorted. Pedal travel is normalised to
-0..1000 from the stored heel/toe calibration with a 4 % deadband. The ring
+0..1000 with a 4 % deadband from a stored three-point calibration (foot up,
+half way, fully down; `src/pedal.rs`, 2026-12-28, was heel/toe). The curve
+through the three points makes an evenly wound 2-wire pedal linear. A set
+whose reading falls when the pedal is pressed is refused, because it would
+fire on lifting the foot. The ring
 sense decides "expression pedal present": above 1.0 V is a pedal, at ground is
 nothing or a mono plug.
 
@@ -127,9 +131,10 @@ pin map.
 Mode F: pedal sets frequency, knob sets strength. Mode S: pedal sets strength,
 knob sets frequency. Short press toggles the mode. Long press (> 600 ms) opens
 the menu: max frequency, duty cap, decay fast/slow, supply compensation on/off,
-pedal heel, pedal toe, brightness, exit. Turning moves the selection; a press
-enters or leaves edit mode for numeric items, toggles boolean items, captures
-the live pedal reading for the calibration items and closes the menu on exit.
+pedal cal, brightness, language, exit. Turning moves the selection; a press
+enters or leaves edit mode for numeric items, toggles boolean items, steps
+the pedal teach-in (up, half, down; stored only when all three are accepted)
+and closes the menu on exit.
 Firing is inhibited while the menu is open.
 
 ### Display

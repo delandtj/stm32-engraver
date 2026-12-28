@@ -20,9 +20,10 @@ use embassy_stm32::peripherals::FLASH;
 use crate::config::{
     BRIGHTNESS_MAX_PCT, BRIGHTNESS_MIN_PCT, DEFAULT_BRIGHTNESS_PCT, DEFAULT_COMPENSATE,
     DEFAULT_DECAY_SLOW, DEFAULT_DUTY_CAP_PCT, DEFAULT_F_MAX_HZ, DEFAULT_KNOB_F_HZ, DEFAULT_LANG,
-    DEFAULT_MODE, DEFAULT_PEDAL_MAX, DEFAULT_PEDAL_MIN, DEFAULT_STRENGTH_PCT, DUTY_CAP_LIMIT_PCT,
-    DUTY_CAP_MIN_PCT, F_MAX_LIMIT_HZ, F_MAX_MIN_HZ, F_MIN_HZ, PEDAL_CAL_MIN_SPAN,
+    DEFAULT_MODE, DEFAULT_PEDAL_HALF, DEFAULT_PEDAL_MAX, DEFAULT_PEDAL_MIN, DEFAULT_STRENGTH_PCT,
+    DUTY_CAP_LIMIT_PCT, DUTY_CAP_MIN_PCT, F_MAX_LIMIT_HZ, F_MAX_MIN_HZ, F_MIN_HZ,
 };
+use crate::pedal::PedalCal;
 
 /// Offsets are relative to FLASH_BASE (0x0800_0000). The flash journal layout
 /// is deliberately not in `config.rs`: it is matched to the chip's sector map
@@ -99,6 +100,8 @@ pub struct Settings {
     pub brightness_pct: u8,
     /// Pedal heel (rest) position, raw ADC counts.
     pub pedal_min: u16,
+    /// Pedal half-way position, raw ADC counts.
+    pub pedal_half: u16,
     /// Pedal toe (full) position, raw ADC counts.
     pub pedal_max: u16,
     /// Interface language.
@@ -118,6 +121,7 @@ impl Default for Settings {
             compensate: DEFAULT_COMPENSATE,
             brightness_pct: DEFAULT_BRIGHTNESS_PCT,
             pedal_min: DEFAULT_PEDAL_MIN,
+            pedal_half: DEFAULT_PEDAL_HALF,
             pedal_max: DEFAULT_PEDAL_MAX,
             lang: DEFAULT_LANG,
         }
@@ -125,6 +129,22 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// The three pedal points as the analog task wants them.
+    pub fn pedal_cal(&self) -> PedalCal {
+        PedalCal {
+            min: self.pedal_min,
+            half: self.pedal_half,
+            max: self.pedal_max,
+        }
+    }
+
+    /// Store a calibration that `PedalCal::check` accepted.
+    pub fn set_pedal_cal(&mut self, cal: PedalCal) {
+        self.pedal_min = cal.min;
+        self.pedal_half = cal.half;
+        self.pedal_max = cal.max;
+    }
+
     fn encode(&self) -> [u8; RECORD_SIZE as usize] {
         let mut r = [0xFFu8; RECORD_SIZE as usize];
         r[0..3].copy_from_slice(&MAGIC);
@@ -150,7 +170,9 @@ impl Settings {
             Lang::Nl => 1,
             Lang::Fr => 2,
         };
-        // 19..30 reserved, left at 0xFF so new fields can be added without a
+        // Byte 19 stays reserved so the half point is aligned at 20..22.
+        r[20..22].copy_from_slice(&self.pedal_half.to_le_bytes());
+        // 22..30 reserved, left at 0xFF so new fields can be added without a
         // version bump as long as 0xFF is a valid "unset".
         let crc = crc16(&r[0..RECORD_SIZE as usize - 2]);
         r[RECORD_SIZE as usize - 2..].copy_from_slice(&crc.to_le_bytes());
@@ -165,6 +187,8 @@ impl Settings {
         if crc != crc16(&r[0..RECORD_SIZE as usize - 2]) {
             return None;
         }
+        let pedal_min = u16::from_le_bytes([r[14], r[15]]);
+        let pedal_max = u16::from_le_bytes([r[16], r[17]]);
         let s = Self {
             mode: if r[4] == 0 { Mode::Frequency } else { Mode::Strength },
             strength_pct: r[5],
@@ -174,8 +198,14 @@ impl Settings {
             decay_slow: r[11] != 0,
             compensate: r[12] != 0,
             brightness_pct: r[13],
-            pedal_min: u16::from_le_bytes([r[14], r[15]]),
-            pedal_max: u16::from_le_bytes([r[16], r[17]]),
+            pedal_min,
+            // Unset in records from before the three-point calibration: half
+            // way between the ends is the straight line they were made with.
+            pedal_half: match u16::from_le_bytes([r[20], r[21]]) {
+                0xFFFF => pedal_min.midpoint(pedal_max),
+                half => half,
+            },
+            pedal_max,
             // 0xFF (an older record) and anything unknown mean English.
             lang: match r[18] {
                 1 => Lang::Nl,
@@ -202,8 +232,9 @@ impl Settings {
         self.brightness_pct = self
             .brightness_pct
             .clamp(BRIGHTNESS_MIN_PCT, BRIGHTNESS_MAX_PCT);
-        if self.pedal_max <= self.pedal_min + PEDAL_CAL_MIN_SPAN {
+        if self.pedal_cal().check().is_err() {
             self.pedal_min = DEFAULT_PEDAL_MIN;
+            self.pedal_half = DEFAULT_PEDAL_HALF;
             self.pedal_max = DEFAULT_PEDAL_MAX;
         }
         self

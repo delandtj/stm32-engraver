@@ -22,6 +22,7 @@ mod bootloader;
 mod config;
 mod control;
 mod input;
+mod pedal;
 mod settings;
 mod strike;
 mod text;

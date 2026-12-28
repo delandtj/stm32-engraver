@@ -16,11 +16,13 @@ use embassy_sync::watch::Watch;
 use embassy_time::{Duration, Ticker};
 
 use crate::config::{
-    ADC_MAX, DEFAULT_PEDAL_MAX, DEFAULT_PEDAL_MIN, FILTER_N, NTC_BETA, NTC_OPEN_MV,
+    ADC_MAX, FILTER_N, NTC_BETA, NTC_OPEN_MV,
     NTC_PULLUP_OHM, NTC_R25_OHM, NTC_SHORT_MV, NTC_STABLE_MV, NTC_STABLE_SAMPLES,
-    PEDAL_CAL_MIN_SPAN, PEDAL_DEADBAND, PEDAL_FILTER_N, PEDAL_FULL, PEDAL_RING_PRESENT_MV,
+    PEDAL_FILTER_N, PEDAL_FULL, PEDAL_RING_PRESENT_MV,
     PEDAL_STICKY, SENSE_GAIN, SHUNT_MILLIOHM, VIN_DIV_DEN, VIN_DIV_NUM, VREF_MV,
 };
+use crate::pedal::PedalCal;
+use crate::settings::Settings;
 
 /// Absolute zero in the beta equation's units. Physics, not a setting.
 const NTC_T0_K: f32 = 298.15;
@@ -29,26 +31,6 @@ const KELVIN_OFFSET: f32 = 273.15;
 /// Sample period. Not in `config.rs`: `NTC_STABLE_SAMPLES` and the display
 /// filters are expressed in samples, so they assume this rate.
 const PERIOD: Duration = Duration::from_hz(200);
-
-/// Pedal heel/toe calibration, published by the control task from settings.
-#[derive(Clone, Copy, PartialEq, Eq, defmt::Format)]
-pub struct PedalCal {
-    /// Raw ADC counts at the heel (rest) position.
-    pub min: u16,
-    /// Raw ADC counts at the toe (full) position.
-    pub max: u16,
-}
-
-impl Default for PedalCal {
-    fn default() -> Self {
-        // Conservative default: ignore the bottom and top 5% of the range so
-        // an uncalibrated pedal still reaches both ends.
-        Self {
-            min: DEFAULT_PEDAL_MIN,
-            max: DEFAULT_PEDAL_MAX,
-        }
-    }
-}
 
 /// One published set of measurements.
 #[derive(Clone, Copy, Default, PartialEq, Eq, defmt::Format)]
@@ -99,22 +81,6 @@ pub fn ntc_temp_c(mv: u32) -> Option<i16> {
     Some((1.0 / inv_t - KELVIN_OFFSET) as i16)
 }
 
-/// Map raw pedal counts to 0..PEDAL_FULL with a deadband at the heel.
-pub fn pedal_travel(raw: u16, cal: PedalCal) -> u16 {
-    let (min, max) = (cal.min.min(cal.max), cal.max.max(cal.min));
-    if max <= min + PEDAL_CAL_MIN_SPAN {
-        return 0;
-    }
-    let raw = raw.clamp(min, max);
-    let span = (max - min) as u32;
-    let travel = ((raw - min) as u32 * PEDAL_FULL as u32 / span) as u16;
-    if travel <= PEDAL_DEADBAND {
-        0
-    } else {
-        travel
-    }
-}
-
 fn iir(state: &mut u32, sample: u32, n: u32) {
     *state = (*state * (n - 1) + sample) / n;
 }
@@ -144,9 +110,11 @@ pub async fn analog_task(
 
     let tx = ANALOG.sender();
     let mut cal_rx = CALIBRATION.receiver().unwrap();
-    let mut cal = cal_rx.try_get().unwrap_or_default();
+    let mut cal = cal_rx.try_get().unwrap_or(Settings::default().pedal_cal());
 
-    let mut f_pedal = adc.blocking_read(&mut pedal, st) as u32;
+    // Kept as PEDAL_FILTER_N times the reading: near foot-up one count is up to
+    // 0.7 % of travel on a 2-wire pedal, and `iir` can settle a few counts low.
+    let mut f_pedal = adc.blocking_read(&mut pedal, st) as u32 * PEDAL_FILTER_N;
     let mut f_ring = adc.blocking_read(&mut ring, st) as u32;
     let mut f_vin = adc.blocking_read(&mut vin, st) as u32;
     let mut f_ntc = adc.blocking_read(&mut ntc, st) as u32;
@@ -167,7 +135,7 @@ pub async fn analog_task(
             cal = new;
         }
 
-        iir(&mut f_pedal, adc.blocking_read(&mut pedal, st) as u32, PEDAL_FILTER_N);
+        f_pedal = f_pedal - f_pedal / PEDAL_FILTER_N + adc.blocking_read(&mut pedal, st) as u32;
         iir(&mut f_ring, adc.blocking_read(&mut ring, st) as u32, FILTER_N);
         iir(&mut f_coil, adc.blocking_read(&mut coil, st) as u32, FILTER_N);
         iir(&mut f_vin, adc.blocking_read(&mut vin, st) as u32, FILTER_N);
@@ -183,12 +151,12 @@ pub async fn analog_task(
             ntc_n = 0;
         }
 
-        let pedal_raw = f_pedal as u16;
+        let pedal_raw = (f_pedal / PEDAL_FILTER_N) as u16;
         let ring_mv = counts_to_mv(f_ring);
         let readings = Readings {
             pedal_raw,
             pedal: {
-                let t = pedal_travel(pedal_raw, cal);
+                let t = cal.travel(pedal_raw);
                 if t == 0 || t == PEDAL_FULL || t.abs_diff(shown_travel) >= PEDAL_STICKY {
                     shown_travel = t;
                 }

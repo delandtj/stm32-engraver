@@ -177,11 +177,15 @@ pub const DEFAULT_BRIGHTNESS_PCT: u8 = 80;
 
 /// Starting pedal heel (foot up) position, in raw ADC counts, 0..4095.
 /// Deliberately not 0: an uncalibrated pedal still has to reach rest.
-/// The operator can overwrite this with the "Heel cal" menu row.
+/// The "Pedal cal" menu row overwrites this and the next two.
 pub const DEFAULT_PEDAL_MIN: u16 = 200;
 
+/// Starting half-way position, in raw ADC counts. Midway between the other
+/// two, which gives a straight line.
+pub const DEFAULT_PEDAL_HALF: u16 = 2050;
+
 /// Starting pedal toe (foot down) position, in raw ADC counts, 0..4095.
-/// Deliberately not 4095, for the same reason. "Toe cal" overwrites it.
+/// Deliberately not 4095, for the same reason as the heel.
 pub const DEFAULT_PEDAL_MAX: u16 = 3900;
 
 // ---------------------------------------------------------------------------
@@ -224,10 +228,20 @@ pub const PEDAL_STICKY: u16 = 8;
 /// bench, otherwise the firmware may believe a pedal is present.
 pub const PEDAL_RING_PRESENT_MV: u32 = 1000;
 
-/// Heel and toe calibration must be at least this many raw ADC counts apart
-/// to be believed; a narrower span falls back to
-/// `DEFAULT_PEDAL_MIN`/`DEFAULT_PEDAL_MAX`. Safe range 50..500.
+/// Foot-up and fully-down calibration must be at least this many raw ADC
+/// counts apart to be accepted. Safe range 50..500.
 pub const PEDAL_CAL_MIN_SPAN: u16 = 100;
+
+/// The half-way point must be at least this many raw ADC counts away from
+/// both ends to be accepted. Safe range 10..50. A higher value refuses
+/// 2-wire pedals with a very high foot-up resistance (above about 500k).
+pub const PEDAL_CAL_HALF_MARGIN: u16 = 20;
+
+/// Travel starts this many raw ADC counts above the calibrated foot-up
+/// reading, so a pedal that does not return to exactly the same spot still
+/// reads "foot up". Safe range 4..20. On a 120k 2-wire pedal, 8 counts is
+/// about the first 5 % of the travel.
+pub const PEDAL_REST_COUNTS: u16 = 8;
 
 // ---------------------------------------------------------------------------
 // Knob (rotary encoder) and its push switch

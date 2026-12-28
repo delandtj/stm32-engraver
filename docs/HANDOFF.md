@@ -10,7 +10,8 @@ R407 went from 100k to 4.7k on rev 2 (values only, no copper; ERC and DRC 0,
 BOM and centroid files regenerated, gerbers unchanged) and the rev 1 rework
 resistor is 4.7k too. Values, wiring and what is still open: "Pedal" under
 Open items. docs/build-manual.html is updated in both languages and
-republished 2026-12-28. Older entries below that say 100k or TIG pedal are history.
+republished 2026-12-28; its later "Pedal cal" step is NOT published yet,
+publish it when the boards are flashed with that firmware. Older entries below that say 100k or TIG pedal are history.
 
 **Session 2026-12-06 .. 2026-12-18: a non-electronics builder (Bert).**
 
@@ -759,17 +760,24 @@ Decisions still open (ADR "Open Questions"):
   Rev 2: R407 is 4.7k (C23162) in the schematic, board and both fab sets.
   Rev 1: lift R407 (there it is a 100k pull-up) and fit 4.7k on the board,
   J402 pad 1 to pad 2, bottom side. Not at the socket: a loom that falls off
-  J402 must not leave TIP floating. Heel and toe calibration is needed for
+  J402 must not leave TIP floating. Calibration ("Pedal cal") is needed for
   full range (pressed is about 70 % of the ADC span).
   Known limits: no microswitch, so a short between the two pedal wires reads
   as fully pressed (the at-rest proof catches it at power-up, not while the
   box is READY). Unplugged reads as foot off, so the display shows READY.
   A sleeve that touches ground reads as foot off, which is safe.
   Open:
-  - Resistance at 1/4, 1/2 and 3/4 travel, and smooth or stepped. If it is
-    linear in travel, half pressed gives only about 5 % output and the
-    firmware must convert the voltage back to resistance (analog.rs,
-    pedal_travel). Not written yet.
+  - Firmware three-point calibration (2026-12-28, src/pedal.rs, tests with
+    tools/test-pedal.sh): menu row "Pedal cal" asks for UP, HALF, DOWN and
+    corrects the curve, so one firmware serves 2-wire pedals and 3-wire pots
+    on the same 4.7k. Backwards pedals are refused. NOT run on a board yet.
+    By calculation it takes pots of 5k-50k and 2-wire pedals that are under
+    about 20k pressed and at least 5x higher released (up to about 500k).
+    Watch on the bench: near foot-up one ADC count is about 0.7 % of travel
+    on the 120k pedal, so check that it always comes back to READY; if not,
+    raise PEDAL_REST_COUNTS in config.rs.
+  - Idea, not written: detect the pedal type, a shorted cable and an
+    unplugged pedal by comparing the TIP and RING currents.
   - Socket: a jack socket in the box wall (needs the plug size and a new hole
     in Box/), or cut the plug off and fit a GX12-3 (box unchanged, two pins
     used). Box and build guide still assume the GX12-3. Never a GX12-4: it

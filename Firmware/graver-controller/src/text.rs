@@ -18,6 +18,7 @@
 //! glyphs, so "Francais" and "Luminosite" are spelled without them.
 
 use crate::control::Status;
+use crate::pedal::{CalError, Teach};
 use crate::settings::Lang;
 
 /// Pick one column of the table.
@@ -80,11 +81,24 @@ pub fn menu_label(row: usize, lang: Lang) -> &'static str {
         1 => pick(lang, "Duty cap", "Duty max", "Cycle max"),
         2 => pick(lang, "Decay", "Demping", "Retombee"),
         3 => pick(lang, "Supply comp", "Voedingscomp.", "Comp. tension"),
-        4 => pick(lang, "Heel cal", "Hiel cal", "Talon"),
-        5 => pick(lang, "Toe cal", "Teen cal", "Pointe"),
-        6 => pick(lang, "Brightness", "Helderheid", "Luminosite"),
-        7 => pick(lang, "Language", "Taal", "Langue"),
+        4 => pick(lang, "Pedal cal", "Pedaal cal", "Cal pedale"),
+        5 => pick(lang, "Brightness", "Helderheid", "Luminosite"),
+        6 => pick(lang, "Language", "Taal", "Langue"),
         _ => pick(lang, "Exit", "Terug", "Quitter"),
+    }
+}
+
+/// What the pedal teach-in asks for or reports. Together with the label and,
+/// while it is active, a space and four digits, this must fit 19 characters.
+pub fn teach(step: Teach, lang: Lang) -> &'static str {
+    match step {
+        Teach::Idle => "",
+        Teach::Up => pick(lang, "UP", "OP", "HAUT"),
+        Teach::Half { .. } => pick(lang, "HALF", "HALF", "MI"),
+        Teach::Down { .. } => pick(lang, "DOWN", "NEER", "BAS"),
+        Teach::Done => "OK",
+        Teach::Failed(CalError::Reversed) => pick(lang, "REVERSED", "OMGEKEERD", "INVERSE"),
+        Teach::Failed(CalError::BadPoints) => pick(lang, "FAILED", "MISLUKT", "ECHEC"),
     }
 }
 

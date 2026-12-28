@@ -105,6 +105,8 @@ friction). J101 is 5.4 mm pitch; use clip leads there.
 - [ ] Encoder A/B changes the value both ways, push works
 - [ ] Holding the encoder push at power-up enters DFU (lsusb 0483:df11)
 - [ ] Pedal: heel reads at rest, full travel reads full, smooth in between
+- [ ] Pedal cal: UP, HALF, DOWN gives OK; done in the wrong order (down first,
+      up last) gives REVERSED and the old calibration still works
 - [ ] VIN shown on screen matches the PSU within 0.5 V at 24 V
 - [ ] Below 15 V VIN the status bar shows the VIN block (sweep the PSU down to 16 V and 14.5 V)
 - [ ] NTC: shows about room temperature with the handpiece NTC fitted

@@ -64,7 +64,8 @@ colours - each with its unit and a safe range. Every user-visible string is in
 Deliberately not in `config.rs`, because moving them would be risky: the TIM1
 one-pulse engine (`src/strike.rs`), the watchdog pair and the clock tree
 (`src/main.rs`), the flash journal layout and the settings sanitiser
-(`src/settings.rs`), the ROM bootloader jump (`src/bootloader.rs`), and the
+(`src/settings.rs`), the pedal curve (`src/pedal.rs`, tested on the PC with
+`tools/test-pedal.sh`), the ROM bootloader jump (`src/bootloader.rs`), and the
 pixel layout that has to agree with the string lengths in `src/text.rs`
 (`src/ui.rs`). Each of those has a comment at the definition saying so.
 
